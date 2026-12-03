@@ -191,9 +191,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 1.5rem;
 .stat-l{font-size:.82rem;color:var(--text2);margin-top:.25rem}
 
 /* ── DORES ── */
-#dores{background:var(--bg)}
 .dores-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:3rem}
-.dif-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;margin-top:3rem}
+.dif-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:3rem}
+.dif-extra{font-size:1rem;color:var(--text2);margin-top:1.75rem;line-height:1.7}
 .dor-card{background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.15);
   border-radius:12px;padding:1.5rem;display:flex;gap:1rem;align-items:flex-start}
 .dor-icon{flex-shrink:0;margin-top:.15rem}.dor-icon svg{width:26px;height:26px;color:var(--red)}
@@ -210,7 +210,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 1.5rem;
 #depoimentos .tst-author strong{color:var(--accent);font-weight:600}
 
 /* ── SOLUÇÃO ── */
-#solucao{background:var(--bg2)}
 .solucao-split{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-top:3rem}
 .feature-list{display:flex;flex-direction:column;gap:1.25rem}
 .feature-item{display:flex;gap:1rem;align-items:flex-start}
@@ -241,7 +240,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 1.5rem;
   font-family:var(--mono);font-size:.65rem;padding:2px 8px;border-radius:4px}
 
 /* ── FUNCIONALIDADES ── */
-#features{background:var(--bg)}
 .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
 .feat-card{background:var(--surface);border:1px solid rgba(0,201,255,.14);border-radius:14px;
   padding:1.75rem;transition:.25s}
@@ -470,11 +468,11 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
       <div>
         <div class="hero-tag">Simulador OSCE · 2ª etapa · Padrão INEP</div>
         <h1 class="hero-title">Simulador da <em>2ª etapa</em> do Revalida: treine a prova prática falando</h1>
-        <div class="hero-turma">Para quem vai fazer a 2ª etapa do Revalida 2026.2</div><span class="hero-prova" id="hero-prova" hidden></span>
+        <div class="hero-turma">Passou na 1ª etapa? Treine a 2ª etapa do Revalida 2026.2</div><span class="hero-prova" id="hero-prova" hidden></span>
         <p class="hero-sub"><strong>Paciente virtual por voz</strong>, impressos como na prova e nota pelo PEP de 10 pontos, item a item. No celular ou no computador.</p>
         <div class="hero-btns">
           <a href="https://simulador.revalidaosce.com.br?signup=1" class="btn-primary">Testar 3 estações grátis →</a>
-          <a href="#solucao" class="btn-secondary">Ver como funciona</a>
+          <a href="#diferenca" class="btn-secondary">Ver como funciona</a>
         </div>
         <p style="margin-top:.9rem;font-size:.88rem;color:var(--text3)">Sem cartão, sem compromisso · ou <a href="#preco" style="color:#7d96a8;text-decoration:underline">assine o acesso completo por R$ 197/mês</a>.</p>
       </div>
@@ -766,7 +764,7 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
       <div><div class="stat-n" data-count="270" data-suffix="+">0</div><div class="stat-l">Estações no banco</div></div>
       <div><div class="stat-n" data-count="5">0</div><div class="stat-l">Áreas do Revalida</div></div>
       <div><div class="stat-n">IA</div><div class="stat-l">Avaliação automática</div></div>
-      <div><div class="stat-n" data-count="100" data-suffix="%">0%</div><div class="stat-l">Padrão INEP/Revalida</div></div>
+      <div><div class="stat-n" data-count="100" data-suffix="+">0</div><div class="stat-l">Estações oficiais do INEP</div></div>
     </div>
   </div>
 </div>
@@ -782,50 +780,12 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
   </div>
 </section>
 
-<!-- DORES -->
-<section id="dores">
-  <div class="container">
-    <div class="section-tag">O problema</div>
-    <h2>Por que médicos<br>reprovam na prova prática?</h2>
-    <p class="section-sub">A prova OSCE do Revalida exige muito mais do que conhecimento teórico — e a maioria dos candidatos não pratica da forma certa.</p>
-    <div class="dores-grid reveal">
-      <div class="dor-card">
-        <div class="dor-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-        <div>
-          <div class="dor-title">Falta de prática com pacientes simulados</div>
-          <div class="dor-text">Ler o caso clínico não é suficiente. Sem simular o atendimento real, a ansiedade paralisa na hora H.</div>
-        </div>
-      </div>
-      <div class="dor-card">
-        <div class="dor-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-        <div>
-          <div class="dor-title">Padrão Esperado de Procedimentos (PEP) ignorado na prática</div>
-          <div class="dor-text">Os candidatos estudam os critérios mas não sabem se estão cumprindo durante o atendimento — e perdem pontos óbvios.</div>
-        </div>
-      </div>
-      <div class="dor-card">
-        <div class="dor-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div>
-        <div>
-          <div class="dor-title">Sem noção do tempo da estação</div>
-          <div class="dor-text">10 minutos passam muito rápido. Sem treino cronometrado, o médico não consegue completar todas as etapas.</div>
-        </div>
-      </div>
-      <div class="dor-card">
-        <div class="dor-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-        <div>
-          <div class="dor-title">Feedback inexistente ou tardio</div>
-          <div class="dor-text">Cursos presenciais são caros e escassos. Sem feedback imediato, o candidato não sabe o que errou e repete os mesmos erros.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 
 <section id="diferenca">
   <div class="container">
     <div class="section-tag">Por que o RevalidaOSCE</div>
     <h2>O que nos separa<br>dos outros simuladores</h2>
-    <p class="section-sub">Não basta dizer que tem inteligência artificial. O que muda o seu treino são três coisas que só o RevalidaOSCE entrega de verdade.</p>
+    <p class="section-sub">Não basta dizer que tem inteligência artificial. O que muda o seu treino é isto:</p>
     <div class="dif-grid reveal">
       <div class="dor-card">
         <div class="dor-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
@@ -848,7 +808,15 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
           <div class="dor-text">Repita quantas vezes quiser, a qualquer hora — sem créditos, sem cota e sem precisar de outra pessoa para ser o ator. Treine sozinho até dominar a estação.</div>
         </div>
       </div>
+      <div class="dor-card">
+        <div class="dor-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg></div>
+        <div>
+          <div class="dor-title">Estações oficiais fiéis ao INEP</div>
+          <div class="dor-text">As estações das provas de 2020 a 2025 são conferidas com o caderno e o PEP definitivo publicados pelo INEP. E o nome da estação não entrega o diagnóstico: você descobre no atendimento, como na prova.</div>
+        </div>
+      </div>
     </div>
+    <p class="dif-extra">Faça uma estação por vez ou várias em sequência no Modo Maratona, no ritmo de um dia de prova.</p>
   </div>
 </section>
 
@@ -858,72 +826,6 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
   <div class="cta-mid-sub">Sem cartão · leva menos de 1 minuto</div>
 </div>
 
-<!-- SOLUÇÃO -->
-<section id="solucao">
-  <div class="container">
-    <div class="section-tag">A solução</div>
-    <h2>Simulação real,<br>feedback imediato</h2>
-    <div class="solucao-split reveal">
-      <div class="feature-list">
-        <div class="feature-item">
-          <div class="feature-check">✓</div>
-          <div>
-            <div class="feature-title">Ator virtual com IA + voz natural em português</div>
-            <div class="feature-desc">O paciente FALA em voz alta e responde de forma contextualizada, reagindo ao que você diz — exatamente como na prova real.</div>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-check">✓</div>
-          <div>
-            <div class="feature-title">Padrão Esperado de Procedimentos (PEP) avaliado automaticamente</div>
-            <div class="feature-desc">Ao encerrar a simulação, a IA avalia cada critério do Padrão Esperado de Procedimentos (PEP) e mostra exatamente qual trecho da sua fala foi considerado.</div>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-check">✓</div>
-          <div>
-            <div class="feature-title">Estações das provas oficiais do INEP, de 2020 a 2025</div>
-            <div class="feature-desc">Mais de 100 estações das provas oficiais do INEP, nas 5 áreas — Clínica, Cirurgia, Ginecologia/Obstetrícia, Pediatria e Medicina de Família —, mais as estações da curadoria no mesmo padrão.</div>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-check">✓</div>
-          <div>
-            <div class="feature-title">Interação por voz como na prova real</div>
-            <div class="feature-desc">Use o microfone para falar com o paciente virtual e ouça as respostas em voz natural. O treino fica idêntico à banca examinadora.</div>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-check">✓</div>
-          <div>
-            <div class="feature-title">Provas oficiais do Revalida INEP</div>
-            <div class="feature-desc">Estações das edições oficiais de 2020 a 2025. Use o Modo Maratona para treinar várias em sequência, como num simulado da prova.</div>
-          </div>
-        </div>
-      </div>
-      <div class="eval-card reveal">
-        <div class="eval-header">
-          <div>
-            <div class="eval-label">PONTUAÇÃO TOTAL</div>
-            <div class="eval-score">7.80</div>
-          </div>
-          <div style="text-align:right">
-            <div style="font-family:var(--mono);font-size:1.6rem;color:var(--green);font-weight:500">78%</div>
-            <div class="eval-label">/ 10.0 pts</div>
-          </div>
-        </div>
-        <div class="eval-bar"><div class="eval-bar-fill"></div></div>
-        <div class="eval-row"><span class="eval-item">Apresentação e identificação</span><span class="badge-g">Adequado</span></div>
-        <div class="eval-row"><span class="eval-item">Queixa principal</span><span class="badge-g">Adequado</span></div>
-        <div class="eval-row"><span class="eval-item">Anamnese direcionada</span><span class="badge-g">Adequado</span></div>
-        <div class="eval-row"><span class="eval-item">Exame físico verbalizado</span><span class="badge-y">Parcial</span></div>
-        <div class="eval-row"><span class="eval-item">Hipótese diagnóstica</span><span class="badge-g">Adequado</span></div>
-        <div class="eval-row"><span class="eval-item">Conduta terapêutica</span><span class="badge-r">Inadequado</span></div>
-        <div class="eval-row"><span class="eval-item">Orientações ao paciente</span><span class="badge-y">Parcial</span></div>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- PEP (12/11/2026: públicos "pep revalida" e "pep list") -->
 <section id="pep">
@@ -1022,51 +924,6 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
   </div>
 </section>
 
-<div class="cta-mid">
-  <p class="cta-mid-line">É assim que você treina — quantas vezes quiser, no seu ritmo.</p>
-  <a href="https://simulador.revalidaosce.com.br?signup=1" class="btn-primary">Começar grátis agora →</a>
-  <div><a href="#preco" class="cta-mid-alt">ou veja os planos</a></div>
-</div>
-
-<!-- FEATURES -->
-<section id="features">
-  <div class="container">
-    <div class="section-tag">Funcionalidades</div>
-    <h2>Tudo que você precisa<br>para passar</h2>
-    <div class="features-grid reveal">
-      <div class="feat-card">
-        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg></div>
-        <div class="feat-title">Conversa 100% por voz</div>
-        <div class="feat-desc">Fale naturalmente pelo microfone e ouça o paciente responder, como diante da banca. Funciona no celular e no computador — o teclado entra só como reserva se o microfone estiver bloqueado.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></div>
-        <div class="feat-title">Voz natural do paciente</div>
-        <div class="feat-desc">O paciente responde em voz alta com entonação natural em português, tornando o treino mais realista.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div>
-        <div class="feat-title">Cronômetro de 10 minutos</div>
-        <div class="feat-desc">Cada estação tem o mesmo tempo da prova real, treinando seu senso de urgência e gestão do tempo.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></div>
-        <div class="feat-title">Histórico de desempenho</div>
-        <div class="feat-desc">Acompanhe sua evolução ao longo do tempo e identifique quais áreas precisam de mais atenção.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
-        <div class="feat-title">Banco curado RevalidaOSCE</div>
-        <div class="feat-desc">São mais de 170 estações criadas pela curadoria médica do RevalidaOSCE, somadas a mais de 100 das provas oficiais do INEP — mais de 270 no total, ampliadas continuamente para você treinar pontos fracos específicos antes da prova.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg></div>
-        <div class="feat-title">Exames e impressos</div>
-        <div class="feat-desc">Solicite exames complementares durante o atendimento e receba os resultados como na prova real.</div>
-      </div>
-    </div>
-  </div>
-</section>
 
 <div class="cta-mid">
   <p class="cta-mid-line">Tudo isso por R$ 197/mês, com 7 dias de garantia.</p>
@@ -1319,16 +1176,23 @@ document.querySelectorAll('.reveal').forEach(function(el){ observer.observe(el);
 })();
 </script>
 <script>
-/* 12/11/2026 — data da prova prática (2ª etapa 2026.2). NAO preencher antes do edital do INEP.
-   Quando oficializar: PROVA_PRATICA = 'AAAA-MM-DD' e a faixa "Faltam N dias" aparece no hero. */
+/* Data da prova prática (2ª etapa 2026.2): 14/03/2027, do anúncio oficial do MEC/INEP de 12/11/2026.
+   Conta dias de calendário no horário de Brasília (UTC-3, sem horário de verão).
+   Antes da data: "faltam N dias"; no dia: "A prova prática é hoje"; depois: a faixa fica escondida. */
 (function(){
   try{
-    var PROVA_PRATICA = null;
+    var PROVA_PRATICA = '2027-03-14';
     if(!PROVA_PRATICA) return;
     var el = document.getElementById('hero-prova'); if(!el) return;
-    var dias = Math.ceil((new Date(PROVA_PRATICA + 'T08:00:00-03:00') - new Date()) / 86400000);
+    var p = PROVA_PRATICA.split('-');
+    var alvo = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    var br = new Date(Date.now() - 3 * 3600000);
+    var hoje = Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate());
+    var dias = Math.round((alvo - hoje) / 86400000);
     if(dias < 0) return;
-    el.textContent = dias === 0 ? 'A prova prática é hoje' : 'Faltam ' + dias + (dias === 1 ? ' dia' : ' dias') + ' para a prova prática';
+    var dataBR = p[2] + '/' + p[1] + '/' + p[0];
+    el.textContent = dias === 0 ? 'A prova prática é hoje'
+      : 'Prova prática em ' + dataBR + ' · ' + (dias === 1 ? 'falta 1 dia' : 'faltam ' + dias + ' dias');
     el.hidden = false;
   }catch(_e){}
 })();
