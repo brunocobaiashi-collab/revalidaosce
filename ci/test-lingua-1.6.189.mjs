@@ -13,6 +13,8 @@
 //    system em lista, sem nota/justificativa/devolutiva na entrada) e 1 PATCH de comentario_lingua,
 //    DEPOIS do insert da sessao, e desenha o card; sessao de ate 300 s, ou sem IA, nao chama;
 //    falha da IA nao tenta de novo e nao mostra card;
+//  - troca cujo "disse" nao aparece nas falas do medico (sem acento e sem maiuscula, como o
+//    _dicaNorm) e descartada; se nenhuma sobra, grava trocas: [] e o card nao aparece;
 //  - Conta: salvar Espanhol chama a RPC uma vez, mostra Salvo e registra lingua_set; com a RPC
 //    falhando (erro, ok:false ou excecao) o select volta ao valor anterior.
 // Requer jsdom:  npm install --no-save jsdom
@@ -90,7 +92,7 @@ const GANCHO = `
     runEval: function(){ return runEval(false); },
     render: function(id, p, o, s){ return renderLinguaCard(id, p, o, s); },
     hist: function(d){ return renderHistDetail(d); },
-    norm: function(x){ return _normLingua(x); },
+    norm: function(x, f){ return arguments.length > 1 ? _normLingua(x, f) : _normLingua(x); },
     sys: function(){ return PORTUGUES_PROVA_SYSTEM; },
     msg: function(d){ return buildPortuguesProvaUserMsg(d); },
     criticas: { loginWithGoogle: typeof loginWithGoogle, loginWithEmail: typeof loginWithEmail, checkSubscription: typeof checkSubscription,
@@ -300,6 +302,28 @@ function aiPadrao(opts = {}) {
   confere(/- Afere peso e altura \(subitens: peso \/ altura\)/.test(m), 'itens do PEP com texto e subitens');
   confere(!/JUSTIFICATIVA-SECRETA|DEVOLUTIVA-SECRETA|Adequado|75|7\.5/.test(m), 'sem nota, rotulo, justificativa nem devolutiva');
   confere(t.T.msg({ transcript: { conversation: [{ quem: 'paciente', fala: 'oi' }] }, eval_items: [] }) === '', 'sem fala do medico: mensagem vazia');
+  // filtro: "disse" tem de estar nas falas do medico (sem acento, sem maiuscula, espacos colapsados)
+  const FALAS = ['Bom dia, vou medir a talla e a tensión arterial.', 'A senhora tem embaraço?', 'Tem dor na barriga?'];
+  const tr = (disse) => ({ disse, diga: 'x', porque: '', provavel: false });
+  const ds = (r) => r ? r.trocas.map((x) => x.disse).join('|') : String(r);
+  let r = t.T.norm({ trocas: [tr('TENSION ARTERIAL'), tr('Embaraco'), tr('fiebre')] }, FALAS);
+  confere(ds(r) === 'TENSION ARTERIAL|Embaraco', 'filtro: sem acento e sem maiuscula casa; disse inventado sai', ds(r));
+  r = t.T.norm({ trocas: [tr('tensio\u0301n arterial')] }, FALAS);
+  confere(r.trocas.length === 1, 'filtro: disse em NFD casa com fala em NFC');
+  r = t.T.norm({ trocas: [tr('embaraço')] }, ['A senhora tem embarac\u0327o?']);
+  confere(r.trocas.length === 1, 'filtro: fala em NFD casa com disse em NFC');
+  r = t.T.norm({ trocas: [tr('  tensión    arterial ')] }, FALAS);
+  confere(r.trocas.length === 1, 'filtro: espacos a mais no disse nao derrubam a troca');
+  r = t.T.norm({ trocas: [tr('arterial. A senhora')] }, FALAS);
+  confere(r.trocas.length === 0, 'filtro: trecho que junta duas falas nao casa');
+  r = t.T.norm({ trocas: [tr('fiebre'), tr('tos'), tr('receta')] }, FALAS);
+  confere(r && r.versao === 1 && Array.isArray(r.trocas) && r.trocas.length === 0, 'filtro: nenhuma sobra -> {versao:1, trocas:[]}', JSON.stringify(r));
+  r = t.T.norm({ trocas: [tr('fiebre'), tr('talla'), tr('tensión arterial'), tr('embaraço'), tr('dor')] }, FALAS);
+  confere(ds(r) === 'talla|tensión arterial|embaraço', 'filtro: descartada nao ocupa vaga das 3', ds(r));
+  r = t.T.norm({ trocas: [tr('talla')] }, []);
+  confere(r.trocas.length === 0, 'filtro: sem fala do medico nada sobra');
+  r = t.T.norm({ trocas: [tr('fiebre')] });
+  confere(r.trocas.length === 1, 'sem falas (render do gravado): nao filtra');
   const s = t.T.sys();
   confere(/^Você ajuda médicos cuja língua materna é o espanhol/.test(s) && /\{"versao":1,"trocas":\[\{"disse":"\.\.\.","diga":"\.\.\.","porque":"\.\.\.","provavel":false\}\]\}/.test(s), 'prompt com o formato de saida');
   t.dom.window.close();
@@ -376,6 +400,24 @@ for (const perfil of Object.keys(PERFIS)) {
     confere(!r.lancou && r.lingua.length === 1 && !r.card && !r.restFull.some((x) => /comentario_lingua/.test(x.body)), `es com IA ${rot}: 1 tentativa so, sem card, nada gravado`, r.ai.join(','));
     r.t.dom.window.close();
   }
+  // e2e: "disse" que nao esta nas falas do medico (inventado ou fala do paciente) sai antes de gravar
+  const misto = await sessao('trial', 'es', { lingua: JSON.stringify({ versao: 1, trocas: [
+    { disse: 'fiebre', diga: 'febre', porque: 'inventado', provavel: false },
+    { disse: 'doutor', diga: 'medico', porque: 'fala do paciente', provavel: false },
+    { disse: 'TALLA', diga: 'altura', porque: 'ok', provavel: false },
+    { disse: 'embaraco', diga: 'gravidez', porque: 'ok', provavel: true }] }) });
+  const pm = misto.restFull.find((x) => x.m === 'PATCH' && /comentario_lingua/.test(x.body));
+  const gm = pm ? JSON.parse(pm.body).comentario_lingua.trocas.map((x) => x.disse).join('|') : '';
+  confere(gm === 'TALLA|embaraco', 'es: grava so as trocas cujo disse esta nas falas do medico', gm);
+  confere(misto.card && misto.t.d.querySelectorAll('#eval-lingua .lingua-item').length === 2 && !/fiebre|doutor/.test(misto.t.d.getElementById('eval-lingua').textContent),
+    'es: card so com as trocas que sobraram');
+  misto.t.dom.window.close();
+  const inventado = await sessao('pagante', 'es', { lingua: JSON.stringify({ versao: 1, trocas: [
+    { disse: 'fiebre', diga: 'febre', porque: '', provavel: false }, { disse: 'Tudo bem, doutor', diga: 'x', porque: '', provavel: false }] }) });
+  const pi = inventado.restFull.find((x) => x.m === 'PATCH' && /comentario_lingua/.test(x.body));
+  confere(!!pi && JSON.stringify(JSON.parse(pi.body).comentario_lingua) === '{"versao":1,"trocas":[]}' && !inventado.card,
+    'es: nenhuma troca nas falas do medico -> grava trocas: [] e o card nao aparece', pi && pi.body);
+  inventado.t.dom.window.close();
   const vazio = await sessao('pagante', 'es', { lingua: '{"versao":1,"trocas":[]}' });
   confere(!vazio.card, 'es com trocas vazio: card nao aparece');
   vazio.t.dom.window.close();
