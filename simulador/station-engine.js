@@ -283,13 +283,26 @@
      • Nao muda: buildSys1, buildSys2 e buildSysAudit (byte a byte iguais a 1.4.7), preValidate,
        softWarnings, audit() (refatorado: _auditorIA isolado, mesmo comportamento), modelos, soma 10.0.
        ENGINE_VERSION 1.4.8. Exports novos: buildSysRepair, aplicarOperacoes, achadosParaCorrecao.
+   LACUNA SO NO TOPO NAO E DEFEITO (2026-12-08, pedido do Bruno). Primeira estacao da 1.4.8 (trauma
+   abdominal, Cirurgia Geral): "solicita o FAST e interpreta os dois achados" / "... apenas um dos
+   achados" / "nao solicita ... ou solicita sem interpretar nenhum achado", com 3 subitens, deu
+   'faixas_lacuna' em 3 (o "dois" conta as interpretacoes, nao os subitens). Dois HIGH falsos; a
+   correcao automatica rodou sobre criterios certos, foi descartada por piorar e gastou 5 chamadas.
+     • mapaFaixas: acerto sem faixa ACIMA do maior valor coberto pelo adequado pertence ao adequado
+       (quem acerta mais do que o adequado exige e adequado), como o zero sem faixa pertence ao
+       inadequado (1.4.7). 'faixas_lacuna' (HIGH) fica so para o buraco entre faixas: valor sem faixa
+       abaixo do adequado e acima de zero. Sem aviso novo para o topo.
+     • Nao muda: 'faixas_sobrepostas', leitura dos criterios (_faixaValores, substantivos de contagem),
+       prompts (buildSys1, buildSys2, buildSysAudit e buildSysRepair byte a byte iguais a 1.4.8),
+       codigo do preValidate e do softWarnings, correcao automatica, modelos, soma 10.0.
+       ENGINE_VERSION 1.4.9.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.8'; // 2026-12-08 — correcao automatica (uma rodada) antes da revisao humana
+  var ENGINE_VERSION = '1.4.9'; // 2026-12-08 — lacuna so no topo (acima do adequado) nao e defeito
 
   // ─────────────────────────────────────────────────────────────────────────
   // PROMPTS CANÔNICOS
@@ -1781,10 +1794,15 @@
     // Numeral maior que o total de subitens: o aviso 'limiar_inalcancavel' ja cobre; nao conclui.
     if (fx.some(function (f) { return f[1].excede; })) { out.excede = true; return out; }
     out.verificavel = true;
+    // 1.4.9: maior numero de acertos que o adequado cobre. Acima dele, sem outra faixa, e adequado.
+    var topoAdeq = -1;
+    for (var ka in fx[2][1].vals) { if (fx[2][1].vals.hasOwnProperty(ka) && +ka > topoAdeq) topoAdeq = +ka; }
     for (var k = 0; k <= total; k++) {
       var em = fx.filter(function (f) { return f[1].vals[k]; }).map(function (f) { return f[0]; });
-      // Zero acerto nunca e lacuna: sem faixa, ele pertence ao inadequado.
-      if (!em.length) { if (k > 0) out.lacunas.push(k); }
+      // Zero acerto nunca e lacuna: sem faixa, ele pertence ao inadequado. Acerto acima do maior valor
+      // do adequado tambem nao (1.4.9): quem acerta mais do que o adequado exige e adequado. Lacuna e
+      // so o buraco entre faixas, abaixo do adequado e acima de zero.
+      if (!em.length) { if (k > 0 && !(topoAdeq >= 0 && k > topoAdeq)) out.lacunas.push(k); }
       else if (em.length > 1) out.sobrepostas.push({ acertos: k, faixas: em });
     }
     return out;
