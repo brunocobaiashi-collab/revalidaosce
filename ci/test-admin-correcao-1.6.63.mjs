@@ -121,7 +121,8 @@ let c = await clique([BASE, [IT1, IT7], AUD_OK, { operacoes: [{ op: 'item_texto'
 confere(c.n === 5 && c.sobrou === 0 && chamadas.filter((x) => x.purpose === 'gen_repair').length === 1, '(a) esgotado: 5 chamadas no clique, uma de correção (purpose gen_repair)');
 confere(passo() === 3 && alertas.length === 0, '(a) esgotado: não chama generate de novo, abre a prévia sem alerta');
 const dest = d.getElementById('gen-achados');
-confere(dest && dest.textContent.includes('A correção automática não resolveu tudo.') && dest.textContent.includes('faixas_lacuna') && dest.textContent.includes('Refazer'),
+// 1.6.64: o aviso de esgotado e de piorou passou para o bloco Correções automáticas (#gen-correcoes)
+confere(dest && d.getElementById('gen-correcoes').textContent.includes('A correção automática não resolveu tudo.') && dest.textContent.includes('faixas_lacuna') && d.getElementById('gen-correcoes').textContent.includes('Refazer'),
   '(a) achados em destaque na prévia (faixas_lacuna)');
 confere(bRef.style.display === '', '(a) botão Refazer visível');
 confere(w.genStationData && w.genStationData.checklist[0].text === 'Anamnese da dor ' + HOSTIL, '(a) a prévia mostra a estação corrigida');
@@ -135,7 +136,7 @@ confere(dh && dh.querySelectorAll('img, script').length === 0 && dh.textContent.
 c = await clique([BASE, [IT1, IT7b], { status: 'WARN', score: 7, issues: [med('ator_sem_resposta'), med('coerencia')] },
   { operacoes: [{ op: 'ator_resposta', chave: 'inicio', resposta: 'Ontem.' }] }, { status: 'FAIL', score: 3, issues: [high('ator_contradiz')] }]);
 confere(c.n === 5 && c.sobrou === 0 && passo() === 3 && alertas.length === 0, '(b) piorou: 5 chamadas, sem refazer, prévia aberta');
-confere(d.getElementById('gen-achados').textContent.includes('piorava a estação e foi descartada') && bRef.style.display === ''
+confere(d.getElementById('gen-correcoes').textContent.includes('descartada porque piorava a estação') && d.getElementById('gen-achados').textContent.includes('ator_sem_resposta') && bRef.style.display === ''
   && !('inicio' in w.genStationData.orientAtor.se_perguntado_sobre), '(b) piorou: versão original, achados da rodada 1 e Refazer visível');
 
 // (e) passa na primeira: prévia limpa
@@ -157,7 +158,7 @@ confere(c.n === 7 && c.sobrou === 0 && chamadas.filter((x) => x.purpose === 'gen
 // pior caso: correção falha na 1ª (4) e o refazer corrige sem resolver tudo (5) = 9, e para ali
 c = await clique([BASE, [IT1, IT7], AUD_OK, { http: 500 }, BASE, [IT1, IT7], AUD_OK, { operacoes: [{ op: 'item_texto', id: '1', text: 'w' }] }, AUD_OK]);
 confere(c.n === 9 && c.sobrou === 0 && chamadas.filter((x) => x.purpose === 'gen_repair').length === 2 && passo() === 3 && alertas.length === 0
-  && d.getElementById('gen-achados').textContent.includes('não resolveu tudo') && bRef.style.display === '',
+  && d.getElementById('gen-correcoes').textContent.includes('não resolveu tudo') && !!d.getElementById('gen-achados') && bRef.style.display === '',
   '(d) pior caso: 9 chamadas no clique (4 + 5), sem terceira tentativa, prévia com achados e Refazer');
 // erro do auditor sem achado determinístico: refazer de hoje
 c = await clique([BASE, [IT1, IT7b], { http: 503 }, BASE, [IT1, IT7b], AUD_OK]);
