@@ -28,10 +28,10 @@ function mkResp(text, stop) {
 }
 
 (async () => {
-  // 1) default 4000 no orçamento do auditor
+  // 1) default 6000 no orçamento do auditor (era 4000 até a 1.4.6; a 1.4.7 subiu com a camada de coerência)
   let captured = null;
   await SE.audit(ST, async p => { captured = p; return mkResp('{"status":"OK","score":9,"issues":[]}'); }, 'claude-fable-5', PEPOK, 'Intermediário');
-  ok(captured && captured.max_tokens === 4000, 'audit: default max_tokens=4000', 'veio ' + (captured && captured.max_tokens));
+  ok(captured && captured.max_tokens === 6000, 'audit: default max_tokens=6000', 'veio ' + (captured && captured.max_tokens));
 
   // 2) configurável via parâmetro / opts.maxTokensAudit
   captured = null;
@@ -40,7 +40,7 @@ function mkResp(text, stop) {
 
   // 3) truncamento -> AUDIT_ERROR auditor_truncado (fail-closed, mensagem com o orçamento)
   const rTrunc = await SE.audit(ST, async () => mkResp('{"status":"OK","score":9,"issues":[{"severity":"high","cat', 'max_tokens'), 'claude-fable-5', PEPOK, 'Intermediário');
-  ok(rTrunc.passed === false && rTrunc.status === 'AUDIT_ERROR' && rTrunc.issues[0].category === 'auditor_truncado' && /4000/.test(rTrunc.issues[0].message),
+  ok(rTrunc.passed === false && rTrunc.status === 'AUDIT_ERROR' && rTrunc.issues[0].category === 'auditor_truncado' && /6000/.test(rTrunc.issues[0].message),
      'audit: stop_reason max_tokens -> auditor_truncado', JSON.stringify(rTrunc.issues));
 
   // 3b) PROVA DO BURACO FAIL-OPEN na v1.1.0 (cenario estreito porem real): status OK ja emitido,
@@ -64,13 +64,13 @@ function mkResp(text, stop) {
      'generate: orçamentos [16000, 8000, opts.maxTokensAudit]', JSON.stringify(mts));
   ok(res.audit.passed === true, 'generate: fluxo completo OK com orçamento customizado', JSON.stringify(res.audit.issues));
 
-  // 5) generate sem opts.maxTokensAudit -> 4000 na auditoria
+  // 5) generate sem opts.maxTokensAudit -> 6000 na auditoria (1.4.7)
   mts = [];
   await SE.generate({
     aiCall: async p => { mts.push(p.max_tokens); return mkResp(mts.length === 1 ? CALL1 : (mts.length === 2 ? CALL2 : '{"status":"OK","score":9,"issues":[]}')); },
     pepPolicy: 'normalize', fewShotExamples: ''
   });
-  ok(mts[2] === 4000, 'generate: default do auditor = 4000', JSON.stringify(mts));
+  ok(mts[2] === 6000, 'generate: default do auditor = 6000', JSON.stringify(mts));
 
   console.log('\n=== ' + pass + ' OK / ' + fail + ' FAIL ===');
   process.exit(fail === 0 ? 0 : 1);

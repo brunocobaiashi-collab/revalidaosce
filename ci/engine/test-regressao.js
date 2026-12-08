@@ -2,14 +2,16 @@
 // preValidate de uma estação de exemplo têm de sair byte a byte idênticos aos da
 // referência.
 //
-// Parte A — referência = última versão publicada (baselines/station-engine.1.4.3.js).
+// Parte A — referência = última versão publicada (baselines/station-engine.1.4.6.js).
 //   Divergência só é aceita se a função estiver em PERMITIDAS, com a versão e o
 //   motivo. Mudar prompt exige pedido explícito do Bruno; a entrada em PERMITIDAS
 //   é a prova, no diff do pull request, de que a mudança foi intencional.
 //   Quando a versão nova for publicada, a baseline dela entra em baselines/ e a
 //   lista volta a ficar vazia.
+//   1.4.7: divergência permitida só vale se, tirando os trechos da 1.4.7
+//   (_blocos-1.4.7.js), o prompt voltar a ser byte a byte o da 1.4.6.
 //
-// Parte B — histórica: Intermediário e Avançado sem âncora seguem idênticos ao
+// Parte B — histórica (sem os trechos da 1.4.7): Intermediário e Avançado sem âncora seguem idênticos ao
 //   arquivo anterior à 1.1.0 (d0e4f62) no buildSys1 e no buildSysAudit. O Básico
 //   mudou de propósito na 1.4.0 (11/08) e o buildSys2 na 1.4.1/1.4.2 (15/11, bloco
 //   do binário conjuntivo, aprovado pelo Bruno): os dois ficam fora desta parte. O
@@ -17,7 +19,7 @@
 //   test-binario-conjuntivo.js, e o ancorado da 1.4.3 como "1.4.2 + o trecho do
 //   diagnóstico do gabarito" em test-diagnostico-gabarito.js.
 //
-// Parte A também compara os três prompts ANCORADOS (1.4.3). A chave do ancorado é
+// Parte A também compara os três prompts ANCORADOS. A chave do ancorado é
 //   separada ('buildSys2(ancorado)'): permitir o ancorado não afrouxa o sem âncora.
 const fs = require('fs');
 const vm = require('vm');
@@ -33,31 +35,51 @@ function load(path) {
 // Ex.: { 'buildSys2()': '1.4.1 — regra do binário conjuntivo (pedido do Bruno, dd/mm)' }
 const MOTIVO_145 = '1.4.5 — impresso com interpretacao/diagnostico vira MEDIUM impresso_fora_do_nivel, nao HIGH (decisao do Bruno, 21/11)';
 const MOTIVO_146 = '1.4.6 — regra 3 cobre alergias (decisão do Bruno, 16/11)';
+const MOTIVO_147 = '1.4.7 — blocos aditivos de coerência (roteiro, faixas, impressos, camada B do auditor; pedido do Bruno, 08/12)';
 const PERMITIDAS = {
-  'buildSys1(["Clínica Médica","Emergência","Intermediário"])': MOTIVO_146,
-  'buildSys1(["Ginecologia e Obstetrícia","UBS","Avançado"])': MOTIVO_146,
-  'buildSys1(["Pediatria","","Básico"])': MOTIVO_146,
-  'buildSys1(["","",""])': MOTIVO_146,
-  'buildSys1(ancorado)': MOTIVO_146,
-  'buildSysAudit("Intermediário")': MOTIVO_145,
-  'buildSysAudit("Avançado")': MOTIVO_145,
-  'buildSysAudit("Básico")': MOTIVO_145,
-  'buildSysAudit("")': MOTIVO_145,
-  'buildSysAudit("medium")': MOTIVO_145,
-  'buildSysAudit(ancorado)': MOTIVO_145,
+  'buildSys1(["Clínica Médica","Emergência","Intermediário"])': MOTIVO_147,
+  'buildSys1(["Ginecologia e Obstetrícia","UBS","Avançado"])': MOTIVO_147,
+  'buildSys1(["Pediatria","","Básico"])': MOTIVO_147,
+  'buildSys1(["","",""])': MOTIVO_147,
+  'buildSys1(ancorado)': MOTIVO_147,
+  'buildSys2()': MOTIVO_147,
+  'buildSys2(ancorado)': MOTIVO_147,
+  'buildSysAudit("Intermediário")': MOTIVO_147,
+  'buildSysAudit("Avançado")': MOTIVO_147,
+  'buildSysAudit("Básico")': MOTIVO_147,
+  'buildSysAudit("")': MOTIVO_147,
+  'buildSysAudit("medium")': MOTIVO_147,
+  'buildSysAudit(ancorado)': MOTIVO_147,
+};
+// Parte B: o que mudou de propósito desde o arquivo anterior à 1.1.0 (já sem os trechos da 1.4.7).
+const PERMITIDAS_HIST = {
+  'pre: buildSys1(["Clínica Médica","Emergência","Intermediário"])': MOTIVO_146,
+  'pre: buildSys1(["Ginecologia e Obstetrícia","UBS","Avançado"])': MOTIVO_146,
+  'pre: buildSysAudit("Intermediário")': MOTIVO_145,
+  'pre: buildSysAudit("Avançado")': MOTIVO_145,
 };
 
-const REF = load(P.base('1.4.3'));
+const { sem147, FALHA } = require('./_blocos-1.4.7');
+const REF = load(P.base('1.4.6'));
 const PRE = load(P.base('pre-1.1.0'));
 const NEW = load(P.ENGINE);
 
 let fails = 0;
 let permitidas = 0;
-function cmp(nome, a, b, lista) {
+// tipo ('sys1' | 'sys2' | 'audit'): divergência permitida só passa se, sem os trechos da 1.4.7, o
+// prompt novo for idêntico à referência.
+function cmp(nome, a, b, lista, tipo) {
   if (a === b) { console.log('OK   ' + nome + ' (idêntico, ' + a.length + ' chars)'); return; }
   if (lista && lista[nome]) {
+    if (tipo && sem147(b, tipo) !== a) {
+      fails++;
+      const sb = sem147(b, tipo);
+      console.log('DIFF ' + nome + ' — permitida (' + lista[nome] + '), mas sem os trechos da 1.4.7 ainda difere'
+        + (sb === FALHA ? ': trecho ausente ou repetido' : ''));
+      return;
+    }
     permitidas++;
-    console.log('PERM ' + nome + ' — divergência permitida: ' + lista[nome]);
+    console.log('PERM ' + nome + ' — divergência permitida: ' + lista[nome] + (tipo ? ' (sem os trechos: idêntico)' : ''));
     return;
   }
   fails++;
@@ -88,14 +110,14 @@ const st = {
   exams: [{ title: 'EXAME FISICO', rows: ['PA: 120x80 mmHg'], images: [], trigger_keywords: ['exame fisico','fisico geral','sinais vitais'] }]
 };
 
-console.log('--- Parte A: contra a 1.4.3 publicada ---');
+console.log('--- Parte A: contra a 1.4.6 publicada ---');
 for (const [area, nivel, few, dif] of casos) {
   cmp('buildSys1(' + JSON.stringify([area, nivel, dif]) + ')',
-      REF.buildSys1(area, nivel, few, dif), NEW.buildSys1(area, nivel, few, dif), PERMITIDAS);
+      REF.buildSys1(area, nivel, few, dif), NEW.buildSys1(area, nivel, few, dif), PERMITIDAS, 'sys1');
 }
-cmp('buildSys2()', REF.buildSys2(), NEW.buildSys2(), PERMITIDAS);
+cmp('buildSys2()', REF.buildSys2(), NEW.buildSys2(), PERMITIDAS, 'sys2');
 for (const dif of difsAudit) {
-  cmp('buildSysAudit(' + JSON.stringify(dif) + ')', REF.buildSysAudit(dif), NEW.buildSysAudit(dif), PERMITIDAS);
+  cmp('buildSysAudit(' + JSON.stringify(dif) + ')', REF.buildSysAudit(dif), NEW.buildSysAudit(dif), PERMITIDAS, 'audit');
 }
 const ANCHOR = {
   image_file: 'exemplo_a1b2c3d4.png', modality: 'radiografia de tórax', incidence: 'PA',
@@ -104,28 +126,21 @@ const ANCHOR = {
 };
 const ancRef = REF.normalizeAnchor(ANCHOR), ancNew = NEW.normalizeAnchor(ANCHOR);
 cmp('buildSys1(ancorado)', REF.buildSys1('Clínica Médica', 'Emergência', 'FEWSHOT', 'Avançado', ancRef),
-    NEW.buildSys1('Clínica Médica', 'Emergência', 'FEWSHOT', 'Avançado', ancNew), PERMITIDAS);
-cmp('buildSys2(ancorado)', REF.buildSys2(ancRef), NEW.buildSys2(ancNew), PERMITIDAS);
-cmp('buildSysAudit(ancorado)', REF.buildSysAudit('Avançado', ancRef), NEW.buildSysAudit('Avançado', ancNew), PERMITIDAS);
+    NEW.buildSys1('Clínica Médica', 'Emergência', 'FEWSHOT', 'Avançado', ancNew), PERMITIDAS, 'sys1');
+cmp('buildSys2(ancorado)', REF.buildSys2(ancRef), NEW.buildSys2(ancNew), PERMITIDAS, 'sys2');
+cmp('buildSysAudit(ancorado)', REF.buildSysAudit('Avançado', ancRef), NEW.buildSysAudit('Avançado', ancNew), PERMITIDAS, 'audit');
 cmp('preValidate(sem anchor)',
     JSON.stringify(REF.preValidate(st, { ok: true, total: 10 }, 'Intermediário')),
     JSON.stringify(NEW.preValidate(st, { ok: true, total: 10 }, 'Intermediário')), PERMITIDAS);
 
-console.log('--- Parte B: Intermediário e Avançado contra o arquivo anterior à 1.1.0 ---');
+console.log('--- Parte B: Intermediário e Avançado (sem os trechos da 1.4.7) contra o arquivo anterior à 1.1.0 ---');
 for (const [area, nivel, few, dif] of casos) {
   if (dif === 'Básico' || dif === '') continue;
   cmp('pre: buildSys1(' + JSON.stringify([area, nivel, dif]) + ')',
-      PRE.buildSys1(area, nivel, few, dif), NEW.buildSys1(area, nivel, few, dif), PERMITIDAS_PRE());
+      PRE.buildSys1(area, nivel, few, dif), sem147(NEW.buildSys1(area, nivel, few, dif), 'sys1'), PERMITIDAS_HIST);
 }
 for (const dif of ['Intermediário', 'Avançado']) {
-  cmp('pre: buildSysAudit(' + JSON.stringify(dif) + ')', PRE.buildSysAudit(dif), NEW.buildSysAudit(dif), PERMITIDAS_PRE());
-}
-
-// Na parte B, uma função permitida na parte A também é aceita (o mesmo motivo vale).
-function PERMITIDAS_PRE() {
-  const out = {};
-  for (const k of Object.keys(PERMITIDAS)) out['pre: ' + k] = PERMITIDAS[k];
-  return out;
+  cmp('pre: buildSysAudit(' + JSON.stringify(dif) + ')', PRE.buildSysAudit(dif), sem147(NEW.buildSysAudit(dif), 'audit'), PERMITIDAS_HIST);
 }
 
 console.log(fails === 0
