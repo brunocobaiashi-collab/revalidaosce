@@ -1,4 +1,4 @@
-// Roda os 8 portões em sequência e devolve um resumo.
+// Roda os 9 portões em sequência e devolve um resumo.
 // Uso (sempre a partir da RAIZ do repositório):  node ci/run-all.mjs
 //
 // Sai com código 1 se qualquer portão reprovar. Cada portão roda em processo
@@ -22,6 +22,7 @@ const PORTOES = [
   ['6 · gerador', 'ci/check-engine.mjs'],
   ['7 · números públicos', 'ci/check-numeros-publicos.mjs'],
   ['8 · consentimento', 'ci/check-consentimento.mjs'],
+  ['9 · buscadores', 'ci/check-seo.mjs'],
 ];
 
 const reprovados = [];
