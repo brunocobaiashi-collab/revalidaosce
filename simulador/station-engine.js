@@ -16,8 +16,10 @@
        maxTokensAudit,                  // default: 6000 (1.4.7; era 4000) — orcamento de SAIDA da auditoria (Fable 5
                                         // emite thinking no MESMO orcamento; 1500 truncava o JSON)
        onFallback,                      // ({from,to,response}) => void  (observabilidade do fallback)
-       onProgress                       // (stepIndex:int) => void   (UI fica no wrapper)
-     }) => { station, audit }           // wrapper decide: preview ou autosave
+       correcaoAutomatica,              // default: true (1.4.8) — false desliga a chamada de correcao
+       onProgress                       // (stepIndex:int) => void   (UI fica no wrapper; 5 = correcao,
+                                        // 6 = nova auditoria, so quando a correcao roda)
+     }) => { station, audit, imageAnchor, repair }   // wrapper decide: preview ou autosave
 
    ENDURECIMENTO DE RUBRICA (2026-07-09) — normalizacao INEP no proprio gerador:
      • buildSys2: PEP so pode ter 2 (binario) ou 3 faixas — NUNCA 4/5 ("Insuficiente"/
@@ -252,13 +254,37 @@
      • Nao muda: modelos, sem temperature, soma 10.0, quantizacao, parcial na metade, binario
        conjuntivo, item de 0.25, alergia, criterio do local, modo ancorado, fluxo e retorno do generate.
        ENGINE_VERSION 1.4.7. Exports novos: mapaFaixas, limparSaudacao.
+   CORRECAO AUTOMATICA ANTES DA REVISAO HUMANA (2026-12-08, pedido do Bruno; PR A2 do doc "gerador que
+   se corrige antes da revisao humana"). O que ainda escapa e corrigido pelo proprio gerador, com conserto
+   localizado e nova auditoria, em vez de jogar a estacao fora.
+     • generate: depois da rodada 1 (Call 1, Call 2, processPEP, auditoria), se ha achado CORRIGIVEL
+       (issues high/medium de REPARO_CATEGORIAS, qualquer que seja o status, ou aviso de REPARO_AVISOS) e
+       nao houve truncamento, roda UMA chamada de correcao (buildSysRepair, opts.modelGen, max_tokens
+       6000, purpose 'gen_repair', sem temperature) que devolve SO operacoes; o codigo aplica as
+       operacoes permitidas numa copia (aplicarOperacoes), refaz normalizeChecklistItems/processPEP (e
+       enforceAnchorImpresso no ancorado) e audita de novo, inteiro. Uma rodada so: no maximo 5
+       chamadas por geracao (Call 1, Call 2, auditoria, correcao, nova auditoria), fora as repeticoes
+       do fallback por recusa.
+     • Rodada 1 com o preValidate reprovado e achado deterministico corrigivel: roda TAMBEM o auditor
+       de IA e junta os achados (a correcao ve os dois conjuntos). Sem correcao, o retorno antecipado
+       de hoje fica. A rodada 2 roda sempre o auditor de IA.
+     • Regra de nao piorar: status pior (OK < WARN < FAIL; AUDIT_ERROR conta como FAIL), mais HIGH ou
+       HIGH de categoria nova na rodada 2 -> devolve a rodada 1 intacta, repair.motivo 'piorou'.
+       Rodada 2 em FAIL sem piorar -> estacao corrigida com repair.esgotado. Falha da correcao (HTTP,
+       JSON, truncamento, lista vazia, nada aplicavel) -> rodada 1 intacta com repair.erro.
+     • Retorno ganha repair: { aplicada, motivo, esgotado, erro, rodada1, operacoes, descartadas,
+       nao_corrigido, conteudo_novo, antes_depois, rodada2 }; sem correcao, { aplicada: false }.
+     • opts.correcaoAutomatica === false desliga a correcao (o refazer automatico do wrapper usa).
+     • Nao muda: buildSys1, buildSys2 e buildSysAudit (byte a byte iguais a 1.4.7), preValidate,
+       softWarnings, audit() (refatorado: _auditorIA isolado, mesmo comportamento), modelos, soma 10.0.
+       ENGINE_VERSION 1.4.8. Exports novos: buildSysRepair, aplicarOperacoes, achadosParaCorrecao.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.7'; // 2026-12-08 — portoes de faixas/exames/impressos, prompts de coerencia e camada B do auditor
+  var ENGINE_VERSION = '1.4.8'; // 2026-12-08 — correcao automatica (uma rodada) antes da revisao humana
 
   // ─────────────────────────────────────────────────────────────────────────
   // PROMPTS CANÔNICOS
@@ -2103,6 +2129,27 @@
     var local = preValidate(stObj, pepResult, dificuldade, anchor);
     var warnings = softWarnings(stObj, dificuldade, anchor);
     if (local.length > 0) return { passed: false, status: 'FAIL', score: 0, issues: local, warnings: warnings };
+    return _auditorIA(stObj, aiCall, modelAudit, dificuldade, anchor, maxTokensAudit, warnings);
+  }
+
+  // AUDITORIA COMPLETA (1.4.8): preValidate, softWarnings e auditor de IA SEMPRE, com os achados juntos.
+  // So a correcao automatica usa (rodada 1 com preValidate reprovado e achado corrigivel; rodada 2).
+  // Com achado deterministico o status e FAIL (o preValidate so emite high); erro do auditor nesse caso
+  // fica em erro_auditor, sem entrar em issues.
+  async function _auditoriaCompleta(stObj, aiCall, modelAudit, pepResult, dificuldade, anchor, maxTokensAudit) {
+    var local = preValidate(stObj, pepResult, dificuldade, anchor);
+    var warnings = softWarnings(stObj, dificuldade, anchor);
+    var ia = await _auditorIA(stObj, aiCall, modelAudit, dificuldade, anchor, maxTokensAudit, warnings);
+    if (!local.length) return ia;
+    var erroIA = ia.status === 'AUDIT_ERROR';
+    var out = { passed: false, status: 'FAIL', score: 0, issues: local.concat(erroIA ? [] : (ia.issues || [])), warnings: ia.warnings || warnings };
+    if (erroIA) out.erro_auditor = (ia.issues && ia.issues[0]) || null;
+    return out;
+  }
+
+  // Auditor de IA (isolado na 1.4.8, mesmo comportamento de antes). warnings: os do softWarnings, que
+  // recebem tambem os 'impresso_fora_do_nivel' devolvidos pela IA.
+  async function _auditorIA(stObj, aiCall, modelAudit, dificuldade, anchor, maxTokensAudit, warnings) {
     // Fable 5 gasta thinking no mesmo orcamento (media 1.860); 1500 truncava. 1.4.7: 4000 -> 6000 — a
     // camada de coerencia manda recalcular toda conta e cruzar ator, impressos e PEP (mais raciocinio e
     // mais achados). Truncamento reprova (AUDIT_ERROR) e custa retry; folga so custa se for usada.
@@ -2156,6 +2203,420 @@
       return { passed: false, status: 'AUDIT_ERROR', score: 0, warnings: warnings,
         issues: [{ severity: 'high', category: 'auditor_excecao', message: 'Erro na auditoria: ' + (e && e.message ? e.message : e) }] };
     }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // CORRECAO AUTOMATICA (1.4.8): uma chamada devolve operacoes; o codigo aplica so as permitidas.
+  // ─────────────────────────────────────────────────────────────────────────
+  // Corrigivel = issues high/medium destas categorias (do preValidate ou do auditor de IA). As genericas
+  // do auditor (coerencia, alinhamento, pep, estrutura) entram: a chamada corrige ou poe em nao_corrigido.
+  var REPARO_CATEGORIAS = [
+    'faixas_lacuna', 'faixas_sobrepostas', 'crit_adeq_vazio', 'crit_parc_vazio', 'limiar_inalcancavel', 'limiar_sobreposto',
+    'exame_pago_sem_gatilho', 'impresso_citado_inexistente', 'gatilho_contraria_chefe', 'orientator_ref_quebrada',
+    'impresso_sem_instrucao_entrega', 'exame_sem_cobertura', 'pep_exame_ausente',
+    'pep_sem_suporte', 'impressos_contraditorios', 'conta_errada',
+    'ator_sem_resposta', 'ator_entrega_junto', 'ator_contradiz', 'roteiro_sem_alergia',
+    'pep_contraditorio', 'personagem_inconsistente', 'chefe_vaza', 'cenario_inconsistente',
+    'coerencia', 'alinhamento', 'pep', 'estrutura'
+  ];
+  // Avisos do softWarnings que sao defeito concreto (nao opiniao) e tambem disparam a correcao.
+  var REPARO_AVISOS = ['gatilho_contraria_chefe', 'pep_exame_ausente', 'limiar_inalcancavel', 'limiar_sobreposto',
+    'orientator_ref_quebrada', 'impresso_sem_instrucao_entrega'];
+  var REPARO_OPS = ['item_criterio', 'item_texto', 'exame_mover_linhas', 'exame_novo', 'exame_editar', 'exame_remover_linhas',
+    'ator_resposta', 'ator_campo'];
+  var REPARO_CAMPOS_ATOR = {
+    fala_inicial_espontanea: 'Fala inicial',
+    se_perguntado_sobre_exame_fisico: 'Exame físico e entrega de impressos (Chefe)',
+    fim_da_consulta: 'Perguntas finais'
+  };
+  // Campo que nenhuma operacao pode trazer: pontuacao, identidade do item, caso e personagens.
+  var REPARO_PROIBIDOS = ['scores', 'max', 'novo_id', 'id_novo', 'labels', 'area', 'name', 'tema', 'complexity',
+    'trial_available', 'fonte', 'status', 'pNome', 'pIdade', 'acompNome', 'acompRelacao'];
+  var REPARO_FAIXA = { crit_adeq: 'adequado', crit_parc: 'parcial', crit_inad: 'inadequado' };
+
+  function _sevDe(i) { return String((i && i.severity) || '').toLowerCase(); }
+
+  // Achados que vao para a correcao (lista vazia = a correcao nao roda). faixas_nao_verificavel so vai
+  // junto com outro achado HIGH; sozinho nao dispara.
+  function achadosParaCorrecao(auditR) {
+    var issues = (auditR && Array.isArray(auditR.issues)) ? auditR.issues : [];
+    var warns = (auditR && Array.isArray(auditR.warnings)) ? auditR.warnings : [];
+    var copia = function (i) {
+      var o = { category: i.category, severity: _sevDe(i) || 'warn', message: String(i.message || '') };
+      if (i.item_id != null) o.item_id = i.item_id;
+      if (i.impresso != null) o.impresso = i.impresso;
+      return o;
+    };
+    var out = [];
+    issues.forEach(function (i) {
+      if (!i) return;
+      var s = _sevDe(i);
+      if ((s === 'high' || s === 'medium') && REPARO_CATEGORIAS.indexOf(i.category) >= 0) out.push(copia(i));
+    });
+    warns.forEach(function (w) { if (w && REPARO_AVISOS.indexOf(w.category) >= 0) out.push(copia(w)); });
+    if (out.length && issues.some(function (i) { return _sevDe(i) === 'high'; })) {
+      warns.forEach(function (w) { if (w && w.category === 'faixas_nao_verificavel') out.push(copia(w)); });
+    }
+    return out;
+  }
+
+  function buildSysRepair() {
+    return [
+      'Voce corrige uma estacao OSCE do Revalida (INEP) que um auditor reprovou. Voce recebe a estacao em',
+      'JSON e a lista de achados. Corrija SO o que os achados apontam, com a menor mudanca possivel, e',
+      'devolva apenas a lista de operacoes no formato pedido.',
+      '',
+      'REGRAS',
+      '1. Nao mude o caso, o diagnostico, a conduta premiada, a pontuacao, os ids dos itens nem os',
+      '   personagens. Se a correcao exigir isso, ponha o achado em "nao_corrigido" com o motivo.',
+      '2. Faixas de um item de 3 faixas: cada numero de acertos de 0 ao total cai em exatamente uma',
+      '   faixa. Escreva o limiar com numero ("cinco ou mais", "tres ou quatro", "dois ou menos").',
+      '3. Exame que o PEP paga por solicitar: tem impresso proprio, com titulo do exame e 4 a 8 gatilhos',
+      '   com as formas naturais de pedir. Se o dado ja esta dentro de outro impresso, use',
+      '   "exame_mover_linhas" com as linhas exatas, sem reescreve-las. So use "exame_novo" quando o dado',
+      '   nao existir em lugar nenhum da estacao.',
+      '4. Toda instrucao do Chefe de estacao cita o titulo exato de um impresso que existe. As instrucoes',
+      '   do Chefe ficam em "se_perguntado_sobre_exame_fisico" e nas respostas de "se_perguntado_sobre".',
+      '   Nao crie campo novo no roteiro. Impresso criado ou renomeado exige a instrucao de entrega dele.',
+      '5. Roteiro do ator: uma chave por informacao; tudo o que o PEP paga perguntar tem resposta; a',
+      '   resposta nao contradiz o caso, os impressos nem a conduta premiada.',
+      '6. Contas e valores: recalcule e deixe o impresso coerente com o PEP e com os outros impressos.',
+      '7. Nao invente dado novo que mude o raciocinio clinico do caso. Prefira ajustar o texto para o que',
+      '   a estacao ja sustenta. Se for inevitavel criar um resultado, crie o minimo coerente com o caso:',
+      '   ele sera conferido pela curadoria.',
+      '8. Nao crie problema novo para resolver um antigo. Uma correcao que deixe a estacao pior sera',
+      '   descartada.',
+      '9. Se a mensagem indicar um impresso-ancora, nao proponha operacao sobre ele: nem editar, nem tirar',
+      '   linhas, nem mover linhas dele ou para ele.',
+      '10. Achado que as operacoes abaixo nao corrigem vai para "nao_corrigido", com a categoria e o motivo.',
+      '',
+      'OPERACOES PERMITIDAS (qualquer outra e descartada pelo sistema; os exemplos sao ficticios):',
+      '- item_criterio: {"op":"item_criterio","id":"<id do item>","crit_adeq":"...","crit_parc":"...","crit_inad":"..."}',
+      '  Reescreve os criterios (as faixas) do item. Mande so os criterios que mudam. Nunca ponha',
+      '  crit_parc em item de 2 faixas: isso mudaria a pontuacao.',
+      '  Ex.: {"op":"item_criterio","id":"3","crit_adeq":"Investiga quatro ou cinco antecedentes.","crit_parc":"Investiga dois ou tres antecedentes.","crit_inad":"Investiga um ou nenhum antecedente."}',
+      '- item_texto: {"op":"item_texto","id":"<id do item>","text":"...","subitens":"..."}',
+      '  Reescreve o enunciado e/ou os subitens do item. Mande so o que muda.',
+      '  Ex.: {"op":"item_texto","id":"2","subitens":"(1) inicio da dor;\\n(2) localizacao;\\n(3) irradiacao."}',
+      '- exame_mover_linhas: {"op":"exame_mover_linhas","de_title":"...","para_title":"...","linhas":["..."],"trigger_keywords":["..."]}',
+      '  Move linhas de um impresso para outro. Copie cada linha EXATAMENTE como esta na origem. Se o',
+      '  impresso de destino nao existir, ele e criado: mande entao os trigger_keywords dele.',
+      '  Ex.: {"op":"exame_mover_linhas","de_title":"EXAMES LABORATORIAIS","para_title":"ELETROCARDIOGRAMA","linhas":["ECG: ritmo sinusal, FC 88 bpm, sem alteracao de ST."],"trigger_keywords":["ecg","eletrocardiograma","eletro","eletrocardiograma de 12 derivacoes"]}',
+      '- exame_novo: {"op":"exame_novo","title":"...","rows":["..."],"trigger_keywords":["..."]}',
+      '  Cria impresso com conteudo que NAO existe em lugar nenhum da estacao.',
+      '  Ex.: {"op":"exame_novo","title":"GLICEMIA CAPILAR","rows":["Glicemia capilar: 112 mg/dL"],"trigger_keywords":["glicemia capilar","dextro","hgt","glicemia de ponta de dedo"]}',
+      '- exame_editar: {"op":"exame_editar","title_atual":"...","title":"...","rows":["..."],"trigger_keywords":["..."]}',
+      '  Edita impresso existente. Mande so o que muda; "rows" substitui TODAS as linhas do impresso.',
+      '  Ex.: {"op":"exame_editar","title_atual":"SINAIS VITAIS","trigger_keywords":["sinais vitais","pressao arterial","frequencia cardiaca","saturacao"]}',
+      '- exame_remover_linhas: {"op":"exame_remover_linhas","title_atual":"...","linhas":["..."]}',
+      '  Tira linhas de um impresso. Copie cada linha EXATAMENTE como esta no impresso.',
+      '  Ex.: {"op":"exame_remover_linhas","title_atual":"EXAME FISICO","linhas":["Mucosas hipocoradas (2+/4+)."]}',
+      '- ator_resposta: {"op":"ator_resposta","chave":"...","resposta":"..."}',
+      '  Cria ou reescreve uma chave de orientAtor.se_perguntado_sobre.',
+      '  Ex.: {"op":"ator_resposta","chave":"volume_do_fluxo","resposta":"Uso uns tres absorventes por dia, como sempre."}',
+      '- ator_campo: {"op":"ator_campo","campo":"fala_inicial_espontanea"|"se_perguntado_sobre_exame_fisico"|"fim_da_consulta","valor":"..."}',
+      '  Reescreve, inteiro, um destes tres campos do roteiro. Nenhum outro campo do roteiro e editavel.',
+      '  Ex.: {"op":"ator_campo","campo":"se_perguntado_sobre_exame_fisico","valor":"Caso solicite exame fisico, entregue o IMPRESSO 1 — EXAME FISICO. Caso solicite ECG, entregue o IMPRESSO 2 — ELETROCARDIOGRAMA."}',
+      'O sistema recusa qualquer mudanca de scores, max, id de item, quantidade de itens do PEP, area, name,',
+      'tema, complexity, trial_available, fonte, status, pNome, pIdade, acompNome ou acompRelacao.',
+      '',
+      'FORMATO — responda EXCLUSIVAMENTE um JSON valido, comecando com { e terminando com }. Sem markdown',
+      'e sem texto fora do JSON:',
+      '{"operacoes":[{"op":"...", ...}],"nao_corrigido":[{"category":"...","motivo":"..."}]}'
+    ].join(NL);
+  }
+
+  function _linhaN(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function _strNaoVazia(v) { return typeof v === 'string' && v.trim().length > 0; }
+  function _listaStr(v) {
+    return Array.isArray(v) && v.length > 0 && v.every(function (x) { return _strNaoVazia(x); }) ? v.map(function (x) { return String(x).trim(); }) : null;
+  }
+  // Indice do impresso pelo titulo: exato (sem espaco sobrando) e, se nao achar, sem acento e sem caixa.
+  function _idxExame(exams, titulo) {
+    var t = _linhaN(titulo);
+    if (!t) return -1;
+    var i;
+    for (i = 0; i < exams.length; i++) if (exams[i] && _linhaN(exams[i].title) === t) return i;
+    var tn = engNorm(t);
+    for (i = 0; i < exams.length; i++) if (exams[i] && engNorm(_linhaN(exams[i].title)) === tn) return i;
+    return -1;
+  }
+  // Indices das linhas pedidas no impresso (palavra por palavra; so o espaco e normalizado).
+  function _acharLinhas(rows, linhas) {
+    var usados = {}, achadas = [], faltam = [];
+    linhas.forEach(function (l) {
+      var alvo = _linhaN(l), k = -1;
+      for (var j = 0; j < rows.length; j++) {
+        if (!usados[j] && _linhaN(rows[j]) === alvo) { k = j; break; }
+      }
+      if (k < 0) faltam.push(l); else { usados[k] = 1; achadas.push(k); }
+    });
+    return { achadas: achadas, faltam: faltam };
+  }
+  function _txtCurto(t) { t = _linhaN(t); return t.length > 60 ? t.substring(0, 57) + '...' : t; }
+
+  // Aplica as operacoes numa COPIA da estacao. Descarta o que nao e permitido, refaz o PEP (e a ancora)
+  // e confere que pontuacao, ids e campos protegidos nao mudaram.
+  // opts: { anchor (normalizado), pepPolicy }. Devolve { station, pep, aplicadas, descartadas,
+  // conteudo_novo, antes_depois, erro }.
+  function aplicarOperacoes(station, operacoes, opts) {
+    opts = opts || {};
+    var anchor = opts.anchor || null;
+    var st = JSON.parse(JSON.stringify(station || {}));
+    if (!Array.isArray(st.checklist)) st.checklist = [];
+    if (!Array.isArray(st.exams)) st.exams = [];
+    var aplicadas = [], descartadas = [], conteudoNovo = [], antesDepois = [];
+    var exams = st.exams, cl = st.checklist;
+    var tituloAncora = null;
+    if (anchor) exams.forEach(function (e) {
+      if (tituloAncora === null && e && Array.isArray(e.images) && e.images.indexOf(anchor.image_file) >= 0) tituloAncora = engNorm(_linhaN(e.title));
+    });
+    var ehAncora = function (titulo) { return tituloAncora !== null && _strNaoVazia(titulo) && engNorm(_linhaN(titulo)) === tituloAncora; };
+    var oa = null;
+    var roteiro = function () {
+      if (oa) return oa;
+      var o = st.orientAtor;
+      if (typeof o === 'string') { try { o = JSON.parse(o); } catch (_e) { o = null; } }
+      if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+      st.orientAtor = o;
+      oa = o;
+      return oa;
+    };
+    var registra = function (op, onde, antes, depois, novo, textoNovo) {
+      antesDepois.push({ op: op, onde: onde, antes: antes, depois: depois, conteudo_novo: !!novo });
+      if (novo) conteudoNovo.push({ op: op, onde: onde, texto: textoNovo == null ? depois : textoNovo });
+    };
+    var rotItem = function (it) { return 'Item ' + (cl.indexOf(it) + 1) + ' — ' + _txtCurto(it.text); };
+
+    (Array.isArray(operacoes) ? operacoes : []).forEach(function (op) {
+      var descarta = function (motivo, extra) { descartadas.push(Object.assign({ op: op, motivo: motivo }, extra || {})); };
+      if (!op || typeof op !== 'object' || Array.isArray(op)) { descarta('operacao em formato invalido'); return; }
+      if (REPARO_OPS.indexOf(op.op) < 0) { descarta('operacao desconhecida: ' + String(op.op)); return; }
+      var proib = REPARO_PROIBIDOS.filter(function (k) { return Object.prototype.hasOwnProperty.call(op, k); });
+      if (proib.length) { descarta('campo protegido: ' + proib.join(', ') + ' (a correcao nao muda pontuacao, ids, caso nem personagens)'); return; }
+      var tipo = op.op;
+
+      if (tipo === 'item_criterio' || tipo === 'item_texto') {
+        var it = null;
+        cl.forEach(function (x) { if (!it && x && String(x.id) === String(op.id)) it = x; });
+        if (!it) { descarta('item inexistente: id ' + String(op.id)); return; }
+        var campos = (tipo === 'item_criterio' ? ['crit_adeq', 'crit_parc', 'crit_inad'] : ['text', 'subitens'])
+          .filter(function (k) { return _strNaoVazia(op[k]) && String(op[k]).trim() !== String(it[k] == null ? '' : it[k]).trim(); });
+        if (!campos.length) { descarta('nada muda no item ' + String(op.id)); return; }
+        if (campos.indexOf('crit_parc') >= 0 && Array.isArray(it.scores) && it.scores.length < 3) {
+          descarta('crit_parc em item de 2 faixas mudaria a pontuacao do item ' + String(op.id)); return;
+        }
+        var rot = rotItem(it);
+        campos.forEach(function (k) {
+          var antes = String(it[k] == null ? '' : it[k]);
+          it[k] = String(op[k]).trim();
+          var onde = tipo === 'item_criterio' ? rot + ': ' + REPARO_FAIXA[k] : 'Item ' + (cl.indexOf(it) + 1) + ': ' + (k === 'text' ? 'enunciado' : 'subitens');
+          registra(tipo, onde, antes || '(vazio)', it[k], false);
+        });
+        aplicadas.push(op);
+        return;
+      }
+
+      if (tipo === 'exame_mover_linhas') {
+        var iDe = _idxExame(exams, op.de_title);
+        if (iDe < 0) { descarta('impresso de origem inexistente: ' + String(op.de_title)); return; }
+        if (!_strNaoVazia(op.para_title)) { descarta('sem para_title'); return; }
+        if (ehAncora(op.de_title) || ehAncora(op.para_title)) { descarta('impresso-ancora nao pode ser alterado'); return; }
+        var iPara = _idxExame(exams, op.para_title);
+        if (iPara === iDe) { descarta('origem e destino sao o mesmo impresso'); return; }
+        var linhasM = _listaStr(op.linhas);
+        if (!linhasM) { descarta('sem linhas'); return; }
+        var deEx = exams[iDe];
+        var rowsDe = Array.isArray(deEx.rows) ? deEx.rows : [];
+        var fm = _acharLinhas(rowsDe, linhasM);
+        fm.faltam.forEach(function (l) { descarta('linha nao existe, palavra por palavra, no impresso de origem', { linha: l }); });
+        if (!fm.achadas.length) return;
+        var temImgDe = Array.isArray(deEx.images) && deEx.images.length > 0;
+        if (fm.achadas.length >= rowsDe.length && !temImgDe) {
+          descarta('esvaziaria o impresso de origem ' + String(deEx.title)); return;
+        }
+        var kwsM = _listaStr(op.trigger_keywords);
+        if (iPara < 0 && !kwsM) { descarta('impresso de destino novo sem trigger_keywords'); return; }
+        var movidas = fm.achadas.slice().sort(function (a, b) { return a - b; }).map(function (k) { return rowsDe[k]; });
+        deEx.rows = rowsDe.filter(function (_r, k) { return fm.achadas.indexOf(k) < 0; });
+        var novoDestino = iPara < 0;
+        var paraEx = novoDestino ? { title: _linhaN(op.para_title), rows: [], images: [], trigger_keywords: kwsM } : exams[iPara];
+        if (novoDestino) exams.push(paraEx);
+        if (!Array.isArray(paraEx.rows)) paraEx.rows = [];
+        movidas.forEach(function (l) {
+          paraEx.rows.push(l);
+          registra(tipo, 'Linha movida de ' + deEx.title + ' para ' + paraEx.title + (novoDestino ? ' (impresso novo)' : ''), String(l), String(l), false);
+        });
+        aplicadas.push(op);
+        return;
+      }
+
+      if (tipo === 'exame_novo') {
+        if (!_strNaoVazia(op.title)) { descarta('sem title'); return; }
+        if (_idxExame(exams, op.title) >= 0) { descarta('ja existe impresso com o titulo ' + String(op.title) + ' (use exame_editar ou exame_mover_linhas)'); return; }
+        var rowsN = _listaStr(op.rows), kwsN = _listaStr(op.trigger_keywords);
+        if (!rowsN) { descarta('impresso novo sem rows'); return; }
+        if (!kwsN) { descarta('impresso novo sem trigger_keywords'); return; }
+        var tN = _linhaN(op.title);
+        exams.push({ title: tN, rows: rowsN, images: [], trigger_keywords: kwsN });
+        registra(tipo, 'Impresso novo: ' + tN, '—', rowsN.join('\n'), true);
+        aplicadas.push(op);
+        return;
+      }
+
+      if (tipo === 'exame_editar' || tipo === 'exame_remover_linhas') {
+        var iE = _idxExame(exams, op.title_atual);
+        if (iE < 0) { descarta('impresso inexistente: ' + String(op.title_atual)); return; }
+        if (ehAncora(op.title_atual) || (tipo === 'exame_editar' && ehAncora(op.title))) { descarta('impresso-ancora nao pode ser alterado'); return; }
+        var ex = exams[iE];
+        var rowsE = Array.isArray(ex.rows) ? ex.rows : [];
+        var temImgE = Array.isArray(ex.images) && ex.images.length > 0;
+        if (tipo === 'exame_remover_linhas') {
+          var linhasR = _listaStr(op.linhas);
+          if (!linhasR) { descarta('sem linhas'); return; }
+          var fr = _acharLinhas(rowsE, linhasR);
+          fr.faltam.forEach(function (l) { descarta('linha nao existe, palavra por palavra, no impresso', { linha: l }); });
+          if (!fr.achadas.length) return;
+          if (fr.achadas.length >= rowsE.length && !temImgE) { descarta('esvaziaria o impresso ' + String(ex.title)); return; }
+          fr.achadas.slice().sort(function (a, b) { return a - b; }).forEach(function (k) {
+            registra(tipo, 'Impresso ' + ex.title, String(rowsE[k]), '(removida)', false);
+          });
+          ex.rows = rowsE.filter(function (_r, k) { return fr.achadas.indexOf(k) < 0; });
+          aplicadas.push(op);
+          return;
+        }
+        var novoTit = _strNaoVazia(op.title) ? _linhaN(op.title) : null;
+        var novasRows = op.rows === undefined ? null : _listaStr(op.rows);
+        var novasKws = op.trigger_keywords === undefined ? null : _listaStr(op.trigger_keywords);
+        if (op.rows !== undefined && !novasRows) { descarta('rows vazias ou invalidas'); return; }
+        if (op.trigger_keywords !== undefined && !novasKws) { descarta('trigger_keywords vazias ou invalidas'); return; }
+        if (novoTit && novoTit === _linhaN(ex.title)) novoTit = null;
+        if (novoTit) { var iCol = _idxExame(exams, novoTit); if (iCol >= 0 && iCol !== iE) { descarta('ja existe outro impresso com o titulo ' + novoTit); return; } }
+        var velhasN = rowsE.map(_linhaN), novasNorm = novasRows ? novasRows.map(_linhaN) : null;
+        var saem = novasRows ? rowsE.filter(function (r) { return novasNorm.indexOf(_linhaN(r)) < 0; }) : [];
+        var entram = novasRows ? novasRows.filter(function (r) { return velhasN.indexOf(_linhaN(r)) < 0; }) : [];
+        var kwsVelhas = Array.isArray(ex.trigger_keywords) ? ex.trigger_keywords : [];
+        var mudaKws = novasKws && JSON.stringify(novasKws) !== JSON.stringify(kwsVelhas);
+        var mudaRows = novasRows && (saem.length || entram.length || JSON.stringify(novasNorm) !== JSON.stringify(velhasN));
+        if (!novoTit && !mudaRows && !mudaKws) { descarta('nada muda no impresso ' + String(ex.title)); return; }
+        var titAntes = ex.title;
+        if (novoTit) { ex.title = novoTit; registra(tipo, 'Impresso ' + titAntes + ': título', String(titAntes), novoTit, false); }
+        if (mudaRows) {
+          ex.rows = novasRows;
+          registra(tipo, 'Impresso ' + ex.title, saem.length ? saem.join('\n') : '(nenhuma linha saiu)',
+            entram.length ? entram.join('\n') : (saem.length ? '(removida)' : '(mesmas linhas, outra ordem)'), entram.length > 0, entram.join('\n'));
+        }
+        if (mudaKws) { registra(tipo, 'Impresso ' + ex.title + ': gatilhos', kwsVelhas.join(', '), novasKws.join(', '), false); ex.trigger_keywords = novasKws; }
+        aplicadas.push(op);
+        return;
+      }
+
+      if (tipo === 'ator_resposta') {
+        if (!_strNaoVazia(op.chave) || !_strNaoVazia(op.resposta)) { descarta('sem chave ou sem resposta'); return; }
+        var o = roteiro();
+        if (!o.se_perguntado_sobre || typeof o.se_perguntado_sobre !== 'object' || Array.isArray(o.se_perguntado_sobre)) o.se_perguntado_sobre = {};
+        var ch = String(op.chave).trim(), resp = String(op.resposta).trim();
+        var tinha = Object.prototype.hasOwnProperty.call(o.se_perguntado_sobre, ch);
+        var antesR = tinha ? String(o.se_perguntado_sobre[ch] == null ? '' : o.se_perguntado_sobre[ch]) : null;
+        if (antesR !== null && antesR.trim() === resp) { descarta('nada muda na chave ' + ch); return; }
+        o.se_perguntado_sobre[ch] = resp;
+        registra(tipo, 'Paciente, se perguntado sobre ' + ch, antesR === null ? '(não havia)' : antesR, resp, true);
+        aplicadas.push(op);
+        return;
+      }
+
+      if (tipo === 'ator_campo') {
+        if (!Object.prototype.hasOwnProperty.call(REPARO_CAMPOS_ATOR, op.campo)) { descarta('campo do roteiro nao editavel: ' + String(op.campo)); return; }
+        if (!_strNaoVazia(op.valor)) { descarta('sem valor'); return; }
+        var o2 = roteiro();
+        var val = String(op.valor).trim();
+        if (op.campo === 'fala_inicial_espontanea') val = limparSaudacao(val);
+        var antesC = o2[op.campo] == null ? '' : (typeof o2[op.campo] === 'string' ? o2[op.campo] : JSON.stringify(o2[op.campo]));
+        if (antesC.trim() === val) { descarta('nada muda em ' + op.campo); return; }
+        o2[op.campo] = val;
+        registra(tipo, REPARO_CAMPOS_ATOR[op.campo], antesC || '(vazio)', val, true);
+        aplicadas.push(op);
+        return;
+      }
+    });
+
+    var out = { station: st, pep: null, aplicadas: aplicadas, descartadas: descartadas, conteudo_novo: conteudoNovo, antes_depois: antesDepois, erro: null };
+    if (!aplicadas.length) return out;
+    // PEP e ancora refeitos pelo mesmo codigo da geracao.
+    var pep = processPEP(normalizeChecklistItems(st.checklist), opts.pepPolicy || 'normalize');
+    st.checklist = pep.checklist;
+    if (anchor) out.station = st = enforceAnchorImpresso(st, anchor);
+    out.pep = pep;
+    // Rede: nenhuma operacao mexe em pontuacao, ids, quantidade de itens ou campos protegidos.
+    var assinatura = function (s) {
+      var c = Array.isArray(s.checklist) ? s.checklist : [];
+      var o = { itens: c.map(function (it) { return [String(it && it.id), JSON.stringify(it && it.scores)]; }) };
+      REPARO_PROIBIDOS.forEach(function (k) { if (k !== 'scores' && k !== 'max') o[k] = s[k]; });
+      return JSON.stringify(o);
+    };
+    if (assinatura(st) !== assinatura(station || {})) out.erro = 'A correcao mudaria pontuacao, ids ou campos protegidos; descartada inteira.';
+    return out;
+  }
+
+  var _RANK_STATUS = { OK: 0, WARN: 1, FAIL: 2 };
+  function _rankStatus(s) { return Object.prototype.hasOwnProperty.call(_RANK_STATUS, s) ? _RANK_STATUS[s] : 2; }
+  function _highsDe(a) { return ((a && a.issues) || []).filter(function (i) { return _sevDe(i) === 'high'; }); }
+  // Regra de nao piorar: status pior, mais HIGH, ou HIGH de categoria que nao existia na rodada 1.
+  function _piorou(a1, a2) {
+    if (_rankStatus(a2.status) > _rankStatus(a1.status)) return true;
+    var h1 = _highsDe(a1), h2 = _highsDe(a2);
+    if (h2.length > h1.length) return true;
+    var cats1 = h1.map(function (i) { return i.category; });
+    return h2.some(function (i) { return cats1.indexOf(i.category) < 0; });
+  }
+  function _resumoRodada(a) {
+    var r = { status: a.status, issues: a.issues || [], warnings: a.warnings || [] };
+    if (a.erro_auditor) r.erro_auditor = a.erro_auditor;
+    else if (a.status === 'AUDIT_ERROR') r.erro_auditor = (a.issues && a.issues[0]) || null;
+    return r;
+  }
+
+  // Uma chamada de correcao + nova auditoria. Devolve { station, audit, repair }.
+  async function _corrigir(c) {
+    var rodada1 = _resumoRodada(c.audit);
+    var falha = function (msg, extra) {
+      return { station: c.station, audit: c.audit, repair: Object.assign({ aplicada: false, erro: msg, rodada1: rodada1 }, extra || {}) };
+    };
+    var pedido = { achados: c.achados, estacao: c.station };
+    if (c.anchor) {
+      var ancT = null;
+      (c.station.exams || []).forEach(function (e) { if (ancT === null && e && Array.isArray(e.images) && e.images.indexOf(c.anchor.image_file) >= 0) ancT = e.title; });
+      if (ancT !== null) pedido.impresso_ancora = ancT;
+    }
+    c.onProgress(5);
+    var data;
+    try {
+      var r = await c.aiCall({ model: c.modelGen, max_tokens: 6000, purpose: 'gen_repair', system: buildSysRepair(),
+        messages: [{ role: 'user', content: 'Corrija esta estacao OSCE. Achados e estacao:\n' + JSON.stringify(pedido, null, 2) }] });
+      if (!r || !r.ok) return falha('HTTP ' + ((r && r.status) || 0) + ' na chamada de correcao.');
+      try { data = await r.json(); } catch (_e1) { return falha('Correcao com resposta ilegivel.'); }
+    } catch (e) {
+      return falha('Erro na chamada de correcao: ' + (e && e.message ? e.message : e));
+    }
+    if (data && data.stop_reason === 'max_tokens') return falha('Correcao truncada por max_tokens (6000).');
+    var parsed;
+    try { parsed = parseLoose(extractText(data)); } catch (_e2) { return falha('Correcao com JSON ilegivel.'); }
+    var naoCorr = (parsed && Array.isArray(parsed.nao_corrigido)) ? parsed.nao_corrigido : [];
+    var ops = (parsed && Array.isArray(parsed.operacoes)) ? parsed.operacoes : null;
+    if (!ops || !ops.length) return falha('Correcao sem operacoes.', { nao_corrigido: naoCorr });
+    var ap = aplicarOperacoes(c.station, ops, { anchor: c.anchor, pepPolicy: c.pepPolicy });
+    var registro = { operacoes: ap.aplicadas, descartadas: ap.descartadas, nao_corrigido: naoCorr,
+      conteudo_novo: ap.conteudo_novo, antes_depois: ap.antes_depois };
+    if (!ap.aplicadas.length) return falha('Nenhuma operacao aplicavel: todas descartadas.', registro);
+    if (ap.erro) return falha(ap.erro, registro);
+    c.onProgress(6);
+    var a2 = await _auditoriaCompleta(ap.station, c.aiCall, c.modelAudit, ap.pep, c.dificuldade, c.anchor, c.maxTokensAudit);
+    var base = Object.assign({ rodada1: rodada1 }, registro, { rodada2: _resumoRodada(a2) });
+    if (_piorou(c.audit, a2)) {
+      return { station: c.station, audit: c.audit, repair: Object.assign({ aplicada: false, motivo: 'piorou', esgotado: false }, base) };
+    }
+    return { station: ap.station, audit: a2,
+      repair: Object.assign({ aplicada: true, esgotado: !(a2.status === 'OK' || a2.status === 'WARN') }, base) };
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -2298,7 +2759,29 @@
 
     // ── Auditoria (fail-closed) ──
     onProgress(3);
-    var auditResult = await audit(station, aiCall, modelAudit, pep, difUse, anchor, opts.maxTokensAudit);
+    // 1.4.8: a correcao automatica nunca roda com truncamento (estacao truncada vai para refazer).
+    var corrigir = opts.correcaoAutomatica !== false && !trunc1 && !trunc2;
+    var auditResult;
+    var _local1 = corrigir ? preValidate(station, pep, difUse, anchor) : [];
+    if (_local1.length && achadosParaCorrecao({ issues: _local1, warnings: softWarnings(station, difUse, anchor) }).length) {
+      // preValidate reprovou com achado corrigivel: o auditor de IA roda tambem nesta rodada 1, para a
+      // correcao ver os dois conjuntos. Sem achado corrigivel, o retorno antecipado de hoje fica.
+      auditResult = await _auditoriaCompleta(station, aiCall, modelAudit, pep, difUse, anchor, opts.maxTokensAudit);
+    } else {
+      auditResult = await audit(station, aiCall, modelAudit, pep, difUse, anchor, opts.maxTokensAudit);
+    }
+
+    // ── Correcao automatica (1.4.8): uma rodada so, gatilho pelo achado ──
+    var repair = { aplicada: false };
+    if (corrigir) {
+      var achados = achadosParaCorrecao(auditResult);
+      if (achados.length) {
+        var rc = await _corrigir({ station: station, audit: auditResult, achados: achados, aiCall: aiCall,
+          modelGen: modelGen, modelAudit: modelAudit, pepPolicy: pepPolicy, dificuldade: difUse, anchor: anchor,
+          maxTokensAudit: opts.maxTokensAudit, onProgress: onProgress });
+        station = rc.station; auditResult = rc.audit; repair = rc.repair;
+      }
+    }
 
     // ── Truncamento (max_tokens) força reprovacao -> retry no wrapper ──
     if (trunc1 || trunc2) {
@@ -2312,7 +2795,8 @@
     onProgress(4);
     // imageAnchor no retorno: o wrapper pode exibir o gabarito p/ o gate 2 da Angelica
     // (comparar item de interpretacao vs. finding_truth). undefined quando nao ancorado.
-    return { station: station, audit: auditResult, imageAnchor: anchor || undefined };
+    // repair (1.4.8): { aplicada: false } quando a correcao nao rodou; detalhes no topo do arquivo.
+    return { station: station, audit: auditResult, imageAnchor: anchor || undefined, repair: repair };
   }
 
   global.StationEngine = {
@@ -2326,6 +2810,7 @@
     canonArea: canonArea, eixosDaArea: eixosDaArea,
     nivelBasico: nivelBasico, citaDiagnostico: citaDiagnostico, numeralCriterio: numeralCriterio,
     binarioConjuntivo: binarioConjuntivo,
-    mapaFaixas: mapaFaixas, limparSaudacao: limparSaudacao
+    mapaFaixas: mapaFaixas, limparSaudacao: limparSaudacao,
+    buildSysRepair: buildSysRepair, aplicarOperacoes: aplicarOperacoes, achadosParaCorrecao: achadosParaCorrecao
   };
 })(typeof window !== 'undefined' ? window : this);
