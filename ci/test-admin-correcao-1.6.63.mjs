@@ -5,8 +5,9 @@
 //
 // Prova: (a) correção esgotada → o wrapper NÃO chama generate de novo, abre a prévia com os achados em
 // destaque e o botão Refazer, 5 chamadas no clique; (b) correção descartada por piorar → idem, com a
-// versão original; (c) truncamento → o refazer automático de hoje continua (uma vez, sem correção);
-// (d) correção que falhou → regra de hoje para a rodada 1 (refaz uma vez, sem correção); (e) estação
+// versão original; (c) truncamento → o refazer automático continua (uma vez), agora com correção;
+// (d) correção que falhou → regra de hoje para a rodada 1 (refaz uma vez, com correção), pior caso de
+// 9 chamadas no clique, sem terceira tentativa; (e) estação
 // que passa → prévia sem destaque e sem Refazer; (f) Refazer = clique novo, com correção de novo;
 // (g) repetição por recusa fica fora da conta; (h) texto vindo da IA entra escapado.
 import fs from 'node:fs';
@@ -141,17 +142,23 @@ confere(d.getElementById('gen-achados').textContent.includes('piorava a estaçã
 c = await clique([BASE, [IT1, IT7b], AUD_OK]);
 confere(c.n === 3 && passo() === 3 && !d.getElementById('gen-achados') && bRef.style.display === 'none', '(e) aprovada: 3 chamadas, sem destaque e sem Refazer');
 
-// (c) truncamento: o refazer automático de hoje continua, uma vez e sem correção
+// (c) truncamento: o refazer automático continua, uma vez, agora com correção
 c = await clique([Object.assign({ stop: 'max_tokens' }, { body: BASE }), [IT1, IT7b], AUD_OK, BASE, [IT1, IT7b], AUD_OK]);
 confere(c.n === 6 && c.sobrou === 0 && chamadas.every(naoRepara) && passo() === 3 && alertas.length === 0, '(c) truncamento: refaz sozinho uma vez (3 + 3) e abre a prévia');
-c = await clique([Object.assign({ stop: 'max_tokens' }, { body: BASE }), [IT1, IT7b], AUD_OK, BASE, [IT1, IT7]]);
-confere(c.n === 5 && c.sobrou === 0 && chamadas.every(naoRepara) && alertas.length === 1 && passo() === 1,
-  '(c) a segunda tentativa roda sem correção (lacuna → 2 chamadas, sem auditor) e, reprovada, cai no alerta de hoje');
+c = await clique([Object.assign({ stop: 'max_tokens' }, { body: BASE }), [IT1, IT7b], AUD_OK, BASE, [IT1, IT7], AUD_OK,
+  { operacoes: [{ op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' }] }, AUD_OK]);
+confere(c.n === 8 && c.sobrou === 0 && chamadas.slice(0, 3).every(naoRepara) && chamadas[6].purpose === 'gen_repair' && alertas.length === 0
+  && passo() === 3 && !d.getElementById('gen-achados'), '(c) a segunda tentativa roda com correção (3 + 5) e a estação corrigida abre na prévia');
 
-// (d) correção que falhou (HTTP 500): regra de hoje para a rodada 1
+// (d) correção que falhou (HTTP 500): regra de hoje para a rodada 1, refazer com correção
 c = await clique([BASE, [IT1, IT7], AUD_OK, { http: 500 }, BASE, [IT1, IT7b], AUD_OK]);
 confere(c.n === 7 && c.sobrou === 0 && chamadas.filter((x) => x.purpose === 'gen_repair').length === 1 && passo() === 3,
-  '(d) correção com falha: refaz uma vez, sem correção (4 + 3)');
+  '(d) correção com falha: refaz uma vez; a nova estação passa sem precisar de correção (4 + 3)');
+// pior caso: correção falha na 1ª (4) e o refazer corrige sem resolver tudo (5) = 9, e para ali
+c = await clique([BASE, [IT1, IT7], AUD_OK, { http: 500 }, BASE, [IT1, IT7], AUD_OK, { operacoes: [{ op: 'item_texto', id: '1', text: 'w' }] }, AUD_OK]);
+confere(c.n === 9 && c.sobrou === 0 && chamadas.filter((x) => x.purpose === 'gen_repair').length === 2 && passo() === 3 && alertas.length === 0
+  && d.getElementById('gen-achados').textContent.includes('não resolveu tudo') && bRef.style.display === '',
+  '(d) pior caso: 9 chamadas no clique (4 + 5), sem terceira tentativa, prévia com achados e Refazer');
 // erro do auditor sem achado determinístico: refazer de hoje
 c = await clique([BASE, [IT1, IT7b], { http: 503 }, BASE, [IT1, IT7b], AUD_OK]);
 confere(c.n === 6 && chamadas.every(naoRepara) && passo() === 3, '(d) erro do auditor: refaz uma vez, sem correção');

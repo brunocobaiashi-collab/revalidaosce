@@ -5,7 +5,8 @@
 //   campo fora da lista; 6 operações proibidas; 7 modo ancorado; 8 uma rodada só (esgotado); 9 não piorar;
 //   10 preValidate reprovado roda também o auditor de IA (5 chamadas); 11 gatilho pelo achado; 13 sem
 //   correção quando não deve; 14 falha da correção; 15 antes_depois; 16 regressão dos prompts e o prompt
-//   novo (buildSysRepair) com as regras e um exemplo fictício de cada operação.
+//   novo (buildSysRepair) com as regras e um exemplo fictício de cada operação. Também: remoção marcada
+//   (conferir: true e repair.removido) e chaves reservadas no ator_resposta.
 // Fixtures: trechos mínimos montados a partir da descrição do pedido (repositório público), nunca a
 // cópia de uma estação do banco. Sem IA: aiCall é um roteiro de respostas.
 const fs = require('fs');
@@ -408,13 +409,55 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
       ['ator_resposta', 'Paciente, se perguntado sobre alergias', 'Nao tenho alergia a remedio.', 'Sou alergico a dipirona.', true],
       ['ator_campo', 'Exame físico e entrega de impressos (Chefe)', base1312().orientAtor.se_perguntado_sobre_exame_fisico, 'Caso solicite ECG, entregue o IMPRESSO 3 — ELETROCARDIOGRAMA.', true],
     ];
+    const conferir = [false, false, false, false, false, true, false, false];
     espera.forEach((e, k) => {
       const x = ad[k] || {};
-      ok(x.op === e[0] && x.onde === e[1] && x.antes === e[2] && x.depois === e[3] && x.conteudo_novo === e[4], '15. ' + e[0] + ': onde, antes, depois e conteudo_novo', J(x));
+      ok(x.op === e[0] && x.onde === e[1] && x.antes === e[2] && x.depois === e[3] && x.conteudo_novo === e[4] && x.conferir === conferir[k],
+         '15. ' + e[0] + ': onde, antes, depois, conteudo_novo e conferir', J(x));
     });
+    ok(J(ap.removido) === J([{ op: 'exame_remover_linhas', onde: 'Impresso LABORATORIO', texto: 'Troponina: 0,8 ng/mL' }]),
+       '15. repair.removido com a linha tirada pelo exame_remover_linhas (mover linha não conta)', J(ap.removido));
     ok(soma(ap.station.checklist) === 10 && J(ap.station.checklist.map((i) => i.scores)) === J(st.checklist.map((i) => i.scores)), '15. pontuação intacta depois de tudo');
     const nova = SE.aplicarOperacoes(estacao({ checklist: [IT1] }), [{ op: 'ator_resposta', chave: 'inicio', resposta: 'Ontem.' }], {});
     ok(nova.antes_depois[0].antes === '(não havia)', '15. chave nova: antes "(não havia)"');
+  }
+
+  // ── remoção marcada ────────────────────────────────────────────────────────
+  {
+    const st = estacao({ checklist: [IT1], exams: [
+      { title: 'EXAME FISICO', rows: ['PA: 120x80 mmHg', 'FC: 80 bpm', 'Mucosas hipocoradas (2+/4+).'], images: [], trigger_keywords: ['exame fisico', 'fisico geral', 'sinais vitais'] }
+    ] });
+    const ap = SE.aplicarOperacoes(st, [{ op: 'exame_editar', title_atual: 'EXAME FISICO', rows: ['PA: 120x80 mmHg'] }], {});
+    ok(J(ap.station.exams[0].rows) === J(['PA: 120x80 mmHg']), 'remoção: exame_editar encolhe o impresso de 3 linhas para 1');
+    ok(J(ap.removido) === J([
+      { op: 'exame_editar', onde: 'Impresso EXAME FISICO', texto: 'FC: 80 bpm' },
+      { op: 'exame_editar', onde: 'Impresso EXAME FISICO', texto: 'Mucosas hipocoradas (2+/4+).' }
+    ]), 'remoção: as 2 linhas removidas em repair.removido, com op, onde e texto', J(ap.removido));
+    ok(ap.antes_depois.length === 1 && ap.antes_depois[0].conferir === true && ap.antes_depois[0].conteudo_novo === false
+       && ap.antes_depois[0].antes === 'FC: 80 bpm\nMucosas hipocoradas (2+/4+).' && ap.antes_depois[0].depois === '(removida)',
+       'remoção: a entrada de antes_depois leva conferir: true', J(ap.antes_depois));
+    ok(ap.conteudo_novo.length === 0, 'remoção: conteudo_novo continua só com conteúdo novo');
+    const troca = SE.aplicarOperacoes(st, [{ op: 'exame_editar', title_atual: 'EXAME FISICO', rows: ['PA: 120x80 mmHg', 'FC: 80 bpm', 'Mucosas coradas.'] }], {});
+    ok(troca.antes_depois[0].conferir === true && troca.antes_depois[0].conteudo_novo === true && J(troca.removido.map((r) => r.texto)) === J(['Mucosas hipocoradas (2+/4+).'])
+       && J(troca.conteudo_novo.map((r) => r.texto)) === J(['Mucosas coradas.']), 'remoção: linha trocada conta como removida e como conteúdo novo', J([troca.removido, troca.conteudo_novo]));
+    const so = SE.aplicarOperacoes(st, [{ op: 'exame_editar', title_atual: 'EXAME FISICO', trigger_keywords: ['exame fisico', 'sinais vitais', 'fisico geral', 'exame do abdome'] },
+      { op: 'exame_editar', title_atual: 'EXAME FISICO', rows: ['Mucosas hipocoradas (2+/4+).', 'PA: 120x80 mmHg', 'FC: 80 bpm'] }], {});
+    ok(so.removido.length === 0 && so.antes_depois.every((e) => e.conferir === false), 'remoção: gatilhos e reordenação não marcam conferir', J(so.antes_depois));
+    const { r } = await gerar(estacao(), [IT1, IT1310], [AUD_OK, { operacoes: [
+      { op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' },
+      { op: 'exame_remover_linhas', title_atual: 'EXAME FISICO', linhas: ['PA: 120x80 mmHg'] }] }, AUD_OK]);
+    ok(r.repair.aplicada && J(r.repair.removido) === J([]) && r.repair.descartadas.length === 1 && /esvaziaria/.test(r.repair.descartadas[0].motivo),
+       'remoção: no generate, repair.removido presente (vazio quando a remoção é descartada)', J(r.repair));
+  }
+
+  // ── chaves reservadas ──────────────────────────────────────────────────────
+  {
+    const st = estacao({ checklist: [IT1] });
+    for (const chave of ['__proto__', 'constructor', 'prototype', ' __proto__ ']) {
+      const ap = SE.aplicarOperacoes(st, [{ op: 'ator_resposta', chave, resposta: 'x' }], {});
+      ok(ap.aplicadas.length === 0 && ap.descartadas.length === 1 && /reservada/.test(ap.descartadas[0].motivo)
+         && J(ap.station) === J(st) && ({}).x === undefined, 'chave reservada ' + J(chave) + ' → descartadas', J(ap.descartadas));
+    }
   }
 
   // ── fallback por recusa na correção ────────────────────────────────────────
@@ -441,7 +484,7 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
     for (const frag of ['Corrija SO o que os achados apontam', 'nao_corrigido', 'exatamente uma', '"cinco ou mais", "tres ou quatro", "dois ou menos"',
       '"exame_mover_linhas" com as linhas exatas', 'So use "exame_novo" quando o dado', 'titulo exato de um impresso que existe',
       '"se_perguntado_sobre_exame_fisico"', 'Nao crie campo novo no roteiro', 'uma chave por informacao', 'recalcule',
-      'Nao invente dado novo', 'conferido pela curadoria', 'Nao crie problema novo', 'impresso-ancora', '{"operacoes":[{"op":"...", ...}],"nao_corrigido":[{"category":"...","motivo":"..."}]}'])
+      'Nao invente dado novo', 'conferido pela curadoria', 'Repita em rows todas as linhas que nao mudam. Para tirar poucas linhas, prefira exame_remover_linhas.', 'Nao crie problema novo', 'impresso-ancora', '{"operacoes":[{"op":"...", ...}],"nao_corrigido":[{"category":"...","motivo":"..."}]}'])
       ok(sr.indexOf(frag) >= 0, '16. buildSysRepair contém ' + J(frag));
     for (const op of ['item_criterio', 'item_texto', 'exame_mover_linhas', 'exame_novo', 'exame_editar', 'exame_remover_linhas', 'ator_resposta', 'ator_campo']) {
       ok(new RegExp('\\n- ' + op + ': \\{"op":"' + op + '"').test(sr) && new RegExp('\\n  Ex\\.: \\{"op":"' + op + '"').test(sr), '16. buildSysRepair: operação ' + op + ' com formato e exemplo');

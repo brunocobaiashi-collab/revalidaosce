@@ -273,8 +273,13 @@
        Rodada 2 em FAIL sem piorar -> estacao corrigida com repair.esgotado. Falha da correcao (HTTP,
        JSON, truncamento, lista vazia, nada aplicavel) -> rodada 1 intacta com repair.erro.
      • Retorno ganha repair: { aplicada, motivo, esgotado, erro, rodada1, operacoes, descartadas,
-       nao_corrigido, conteudo_novo, antes_depois, rodada2 }; sem correcao, { aplicada: false }.
-     • opts.correcaoAutomatica === false desliga a correcao (o refazer automatico do wrapper usa).
+       nao_corrigido, conteudo_novo, removido, antes_depois, rodada2 }; sem correcao, { aplicada: false }.
+     • opts.correcaoAutomatica === false desliga a correcao (nenhum chamador desliga hoje: o refazer
+       automatico do admin tambem corrige).
+     • Remocao marcada: toda entrada de antes_depois leva conferir; true quando tira linha de impresso
+       (exame_remover_linhas, ou exame_editar cujas rows novas nao tem uma linha antiga), e repair.removido
+       traz {op, onde, texto} de cada linha removida. ator_resposta com chave __proto__, constructor ou
+       prototype vai para descartadas.
      • Nao muda: buildSys1, buildSys2 e buildSysAudit (byte a byte iguais a 1.4.7), preValidate,
        softWarnings, audit() (refatorado: _auditorIA isolado, mesmo comportamento), modelos, soma 10.0.
        ENGINE_VERSION 1.4.8. Exports novos: buildSysRepair, aplicarOperacoes, achadosParaCorrecao.
@@ -2307,6 +2312,7 @@
       '  Ex.: {"op":"exame_novo","title":"GLICEMIA CAPILAR","rows":["Glicemia capilar: 112 mg/dL"],"trigger_keywords":["glicemia capilar","dextro","hgt","glicemia de ponta de dedo"]}',
       '- exame_editar: {"op":"exame_editar","title_atual":"...","title":"...","rows":["..."],"trigger_keywords":["..."]}',
       '  Edita impresso existente. Mande so o que muda; "rows" substitui TODAS as linhas do impresso.',
+      '  Repita em rows todas as linhas que nao mudam. Para tirar poucas linhas, prefira exame_remover_linhas.',
       '  Ex.: {"op":"exame_editar","title_atual":"SINAIS VITAIS","trigger_keywords":["sinais vitais","pressao arterial","frequencia cardiaca","saturacao"]}',
       '- exame_remover_linhas: {"op":"exame_remover_linhas","title_atual":"...","linhas":["..."]}',
       '  Tira linhas de um impresso. Copie cada linha EXATAMENTE como esta no impresso.',
@@ -2365,7 +2371,7 @@
     var st = JSON.parse(JSON.stringify(station || {}));
     if (!Array.isArray(st.checklist)) st.checklist = [];
     if (!Array.isArray(st.exams)) st.exams = [];
-    var aplicadas = [], descartadas = [], conteudoNovo = [], antesDepois = [];
+    var aplicadas = [], descartadas = [], conteudoNovo = [], antesDepois = [], removido = [];
     var exams = st.exams, cl = st.checklist;
     var tituloAncora = null;
     if (anchor) exams.forEach(function (e) {
@@ -2382,8 +2388,12 @@
       oa = o;
       return oa;
     };
-    var registra = function (op, onde, antes, depois, novo, textoNovo) {
-      antesDepois.push({ op: op, onde: onde, antes: antes, depois: depois, conteudo_novo: !!novo });
+    // linhasRemovidas: linhas de impresso que a operacao tira (exame_remover_linhas; exame_editar cujas rows
+    // novas nao tem a linha antiga). A entrada leva conferir: true e cada linha vai para repair.removido.
+    var registra = function (op, onde, antes, depois, novo, textoNovo, linhasRemovidas) {
+      var rem = Array.isArray(linhasRemovidas) ? linhasRemovidas : [];
+      antesDepois.push({ op: op, onde: onde, antes: antes, depois: depois, conteudo_novo: !!novo, conferir: rem.length > 0 });
+      rem.forEach(function (l) { removido.push({ op: op, onde: onde, texto: String(l) }); });
       if (novo) conteudoNovo.push({ op: op, onde: onde, texto: textoNovo == null ? depois : textoNovo });
     };
     var rotItem = function (it) { return 'Item ' + (cl.indexOf(it) + 1) + ' — ' + _txtCurto(it.text); };
@@ -2479,7 +2489,7 @@
           if (!fr.achadas.length) return;
           if (fr.achadas.length >= rowsE.length && !temImgE) { descarta('esvaziaria o impresso ' + String(ex.title)); return; }
           fr.achadas.slice().sort(function (a, b) { return a - b; }).forEach(function (k) {
-            registra(tipo, 'Impresso ' + ex.title, String(rowsE[k]), '(removida)', false);
+            registra(tipo, 'Impresso ' + ex.title, String(rowsE[k]), '(removida)', false, null, [rowsE[k]]);
           });
           ex.rows = rowsE.filter(function (_r, k) { return fr.achadas.indexOf(k) < 0; });
           aplicadas.push(op);
@@ -2504,7 +2514,7 @@
         if (mudaRows) {
           ex.rows = novasRows;
           registra(tipo, 'Impresso ' + ex.title, saem.length ? saem.join('\n') : '(nenhuma linha saiu)',
-            entram.length ? entram.join('\n') : (saem.length ? '(removida)' : '(mesmas linhas, outra ordem)'), entram.length > 0, entram.join('\n'));
+            entram.length ? entram.join('\n') : (saem.length ? '(removida)' : '(mesmas linhas, outra ordem)'), entram.length > 0, entram.join('\n'), saem);
         }
         if (mudaKws) { registra(tipo, 'Impresso ' + ex.title + ': gatilhos', kwsVelhas.join(', '), novasKws.join(', '), false); ex.trigger_keywords = novasKws; }
         aplicadas.push(op);
@@ -2513,6 +2523,7 @@
 
       if (tipo === 'ator_resposta') {
         if (!_strNaoVazia(op.chave) || !_strNaoVazia(op.resposta)) { descarta('sem chave ou sem resposta'); return; }
+        if (['__proto__', 'constructor', 'prototype'].indexOf(String(op.chave).trim()) >= 0) { descarta('chave reservada: ' + String(op.chave).trim()); return; }
         var o = roteiro();
         if (!o.se_perguntado_sobre || typeof o.se_perguntado_sobre !== 'object' || Array.isArray(o.se_perguntado_sobre)) o.se_perguntado_sobre = {};
         var ch = String(op.chave).trim(), resp = String(op.resposta).trim();
@@ -2540,7 +2551,7 @@
       }
     });
 
-    var out = { station: st, pep: null, aplicadas: aplicadas, descartadas: descartadas, conteudo_novo: conteudoNovo, antes_depois: antesDepois, erro: null };
+    var out = { station: st, pep: null, aplicadas: aplicadas, descartadas: descartadas, conteudo_novo: conteudoNovo, antes_depois: antesDepois, removido: removido, erro: null };
     if (!aplicadas.length) return out;
     // PEP e ancora refeitos pelo mesmo codigo da geracao.
     var pep = processPEP(normalizeChecklistItems(st.checklist), opts.pepPolicy || 'normalize');
@@ -2606,7 +2617,7 @@
     if (!ops || !ops.length) return falha('Correcao sem operacoes.', { nao_corrigido: naoCorr });
     var ap = aplicarOperacoes(c.station, ops, { anchor: c.anchor, pepPolicy: c.pepPolicy });
     var registro = { operacoes: ap.aplicadas, descartadas: ap.descartadas, nao_corrigido: naoCorr,
-      conteudo_novo: ap.conteudo_novo, antes_depois: ap.antes_depois };
+      conteudo_novo: ap.conteudo_novo, removido: ap.removido, antes_depois: ap.antes_depois };
     if (!ap.aplicadas.length) return falha('Nenhuma operacao aplicavel: todas descartadas.', registro);
     if (ap.erro) return falha(ap.erro, registro);
     c.onProgress(6);
