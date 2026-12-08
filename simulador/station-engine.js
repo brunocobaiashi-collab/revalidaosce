@@ -316,13 +316,32 @@
        correcao nao), correcao truncada (falha da propria correcao, rodada 1 intacta), os quatro prompts
        (buildSys1, buildSys2, buildSysAudit e buildSysRepair byte a byte iguais a 1.4.9), modelos, sem
        temperature, orcamento do auditor (6000), soma 10.0. ENGINE_VERSION 1.4.10.
+   LEITOR DE FAIXAS DEIXA DE REPROVAR (2026-12-08, pedido do Bruno). PROVISORIO, ate o censo das
+   redacoes do acervo. Terceira classe de falso 'faixas_lacuna' em um dia, em estacoes reais geradas no
+   admin: em "A ou B dos N" por extenso ("realiza um ou dois dos tres itens", "institui quatro ou cinco
+   dos cinco itens", "tres ou quatro dos quatro") o mapaFaixas le so o B. Cada falso HIGH reprovava a
+   estacao e disparava a correcao sobre criterios certos (descartada por piorar, 5 chamadas por clique).
+   Um leitor por expressao regular nao tem precisao para bloquear: passa a AVISAR. Quem reprova faixa
+   com buraco e o auditor de IA (regra 6 da camada de coerencia, HIGH 'faixas_lacuna'). O leitor so volta
+   a bloquear depois de passar, sem nenhum falso positivo, pelo censo das redacoes do acervo.
+     • preValidate: nao emite mais 'faixas_lacuna' nem 'faixas_sobrepostas' a partir do mapaFaixas
+       (lacuna, sobreposicao e limiar que mistura duas acoes).
+     • softWarnings: o que o preValidate emitia vira o aviso 'faixas_suspeita' (warn, com item_id), com a
+       mesma mensagem e o final "Suspeita do leitor automatico: confira. O auditor decide."
+     • 'faixas_suspeita' nao dispara a correcao (fora de REPARO_AVISOS e de REPARO_CATEGORIAS).
+     • 'limiar_sobreposto' deixa de ser suprimido quando o mapaFaixas le o item (o HIGH que justificava a
+       supressao nao existe mais).
+     • Nao muda: mapaFaixas (o caso "A ou B dos N" nao foi corrigido), 'faixas_nao_verificavel',
+       'limiar_inalcancavel', 'faixas_lacuna' do auditor de IA (HIGH e corrigivel), os quatro prompts
+       (buildSys1, buildSys2, buildSysAudit e buildSysRepair byte a byte iguais a 1.4.10), modelos, sem
+       temperature, orcamentos, soma 10.0. ENGINE_VERSION 1.4.11.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.10'; // 2026-12-08 — orcamento de saida e truncamento sem erro cru
+  var ENGINE_VERSION = '1.4.11'; // 2026-12-08 — leitor de faixas deixa de reprovar (provisorio, ate o censo)
   // Orcamentos de SAIDA da geracao (1.4.10). O modelo de geracao padrao do admin (claude-opus-5) gasta
   // raciocinio no mesmo orcamento da saida: em 08/12 a Call 2 bateu nos 8000 e a correcao chegou a 5237
   // de 6000. So gasta o que usar.
@@ -1419,29 +1438,9 @@
           message: 'Item "' + rot + '" tem 3 faixas mas nao tem crit_parc — a banda parcial fica sem limiar. Preencha o crit_parc ou torne o item binario.' });
       }
     });
-    // FAIXAS COMPLETAS (1.4.7): so bloqueia quando o mapa 0..N foi lido com seguranca (mapaFaixas).
-    // Ilegivel = aviso 'faixas_nao_verificavel' no softWarnings; o auditor decide (regra 6).
-    clCheck.forEach(function (it, i) {
-      if (!it || !String(it.crit_adeq || '').trim() || !String(it.crit_parc || '').trim()) return; // ja reprovado acima
-      var mf = mapaFaixas(it);
-      if (!mf.aplica) return;
-      var rot = (it.text || ('#' + (i + 1)));
-      var crits = ' (adequado: "' + (it.crit_adeq || '') + '"; parcial: "' + (it.crit_parc || '') + '"; inadequado: "' + (it.crit_inad || '') + '")';
-      if (mf.acoes) {
-        issues.push({ severity: 'high', category: 'faixas_lacuna', item_id: it.id,
-          message: 'Item "' + rot + '": o limiar mistura duas acoes ("' + mf.acoes[0] + ' e ' + mf.acoes[1] + '") e o crit_inad so nega "' + mf.acoes[0] + '" — quem ' + mf.acoes[0] + ' mas nao ' + mf.acoes[1] + ' fica sem faixa' + crits + '.' });
-        return;
-      }
-      if (!mf.verificavel) return;
-      if (mf.lacunas.length) {
-        issues.push({ severity: 'high', category: 'faixas_lacuna', item_id: it.id,
-          message: 'Item "' + rot + '": com ' + mf.lacunas.join(' ou ') + ' acerto(s) de ' + mf.total + ' subitens o candidato nao cai em faixa nenhuma' + crits + '. Cada numero de acertos de 0 a ' + mf.total + ' tem de cair em exatamente uma faixa.' });
-      }
-      if (mf.sobrepostas.length) {
-        issues.push({ severity: 'high', category: 'faixas_sobrepostas', item_id: it.id,
-          message: 'Item "' + rot + '": ' + mf.sobrepostas.map(function (s) { return 'com ' + s.acertos + ' acerto(s) o candidato cai em ' + s.faixas.join(' e '); }).join('; ') + crits + '. Cada numero de acertos tem de cair em exatamente uma faixa.' });
-      }
-    });
+    // FAIXAS COMPLETAS: desde a 1.4.11 o mapaFaixas nao bloqueia mais (falsos positivos em redacoes
+    // corretas). O que ele acha vira o aviso 'faixas_suspeita' no softWarnings; quem reprova faixa com
+    // buraco e o auditor de IA (regra 6, HIGH 'faixas_lacuna'). Provisorio, ate o censo do acervo.
     // Impresso sem dados (rows vazios e sem imagem) = estacao incompleta (provavel truncamento) -> reprova
     var examsArr = Array.isArray(stObj.exams) ? stObj.exams : [];
     var vazios = examsArr.filter(function (e) {
@@ -2049,14 +2048,32 @@
         warns.push({ severity: 'warn', category: 'limiar_inalcancavel',
           message: 'Item "' + rot + '": o crit_adeq exige ' + nAdeq + ' mas o item tem apenas ' + nSub + ' subiten(s) — o limiar e inalcancavel e o item nunca pode ser adequado. Alinhe o numeral aos subitens.' });
       }
-      // 1.4.7: quando o mapa de faixas foi lido (mapaFaixas), ele e a autoridade — a sobreposicao
-      // vira HIGH 'faixas_sobrepostas' no preValidate, e este aviso nao se repete.
       var _mf = mapaFaixas(it);
       if (_mf.aplica && _mf.numeroIlegivel && !_mf.acoes && !_mf.excede && String(it.crit_parc || '').trim() && String(it.crit_adeq || '').trim()) {
         warns.push({ severity: 'warn', category: 'faixas_nao_verificavel', item_id: it.id,
           message: 'Item "' + rot + '": o criterio tem numero, mas nao foi possivel ler com seguranca o limiar das tres faixas' + (_mf.total ? '' : ' (subitens nao numerados)') + ' — confira se cada numero de acertos cai em exatamente uma faixa. O auditor confere.' });
       }
-      if (nAdeq > 0 && nParc > 0 && nParc >= nAdeq && !(_mf.aplica && _mf.verificavel)) {
+      // FAIXAS SUSPEITAS (1.4.11): o que o preValidate reprovava (1.4.7 a 1.4.10) agora so avisa. O
+      // leitor por expressao regular erra redacao correta ("um ou dois dos tres itens"); o auditor decide.
+      if (_mf.aplica && String(it.crit_parc || '').trim() && String(it.crit_adeq || '').trim()) {
+        var _crits = ' (adequado: "' + (it.crit_adeq || '') + '"; parcial: "' + (it.crit_parc || '') + '"; inadequado: "' + (it.crit_inad || '') + '")';
+        var _fim = ' Suspeita do leitor automatico: confira. O auditor decide.';
+        if (_mf.acoes) {
+          warns.push({ severity: 'warn', category: 'faixas_suspeita', item_id: it.id,
+            message: 'Item "' + rot + '": o limiar mistura duas acoes ("' + _mf.acoes[0] + ' e ' + _mf.acoes[1] + '") e o crit_inad so nega "' + _mf.acoes[0] + '" — quem ' + _mf.acoes[0] + ' mas nao ' + _mf.acoes[1] + ' fica sem faixa' + _crits + '.' + _fim });
+        } else if (_mf.verificavel) {
+          if (_mf.lacunas.length) {
+            warns.push({ severity: 'warn', category: 'faixas_suspeita', item_id: it.id,
+              message: 'Item "' + rot + '": com ' + _mf.lacunas.join(' ou ') + ' acerto(s) de ' + _mf.total + ' subitens o candidato nao cai em faixa nenhuma' + _crits + '. Cada numero de acertos de 0 a ' + _mf.total + ' tem de cair em exatamente uma faixa.' + _fim });
+          }
+          if (_mf.sobrepostas.length) {
+            warns.push({ severity: 'warn', category: 'faixas_suspeita', item_id: it.id,
+              message: 'Item "' + rot + '": ' + _mf.sobrepostas.map(function (s) { return 'com ' + s.acertos + ' acerto(s) o candidato cai em ' + s.faixas.join(' e '); }).join('; ') + _crits + '. Cada numero de acertos tem de cair em exatamente uma faixa.' + _fim });
+          }
+        }
+      }
+      // 1.4.11: sem a supressao da 1.4.7 (quando o mapa lia o item, o HIGH 'faixas_sobrepostas' cobria).
+      if (nAdeq > 0 && nParc > 0 && nParc >= nAdeq) {
         warns.push({ severity: 'warn', category: 'limiar_sobreposto',
           message: 'Item "' + rot + '": o limiar parcial (' + nParc + ') nao e MENOR que o adequado (' + nAdeq + ') — as faixas se sobrepoem e o corretor nao consegue separa-las.' });
       }
@@ -2267,6 +2284,7 @@
     'coerencia', 'alinhamento', 'pep', 'estrutura'
   ];
   // Avisos do softWarnings que sao defeito concreto (nao opiniao) e tambem disparam a correcao.
+  // 'faixas_suspeita' (1.4.11) fica de fora: e suspeita do leitor automatico, nao defeito confirmado.
   var REPARO_AVISOS = ['gatilho_contraria_chefe', 'pep_exame_ausente', 'limiar_inalcancavel', 'limiar_sobreposto',
     'orientator_ref_quebrada', 'impresso_sem_instrucao_entrega'];
   var REPARO_OPS = ['item_criterio', 'item_texto', 'exame_mover_linhas', 'exame_novo', 'exame_editar', 'exame_remover_linhas',

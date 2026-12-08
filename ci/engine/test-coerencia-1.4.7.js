@@ -15,6 +15,10 @@
 //  (g) auditor: as 9 regras e as categorias novas na lista do formato, com as antigas mantidas;
 //  (h) payload do auditor com nivel, pNome, acompNome, acompRelacao e a instrução do Chefe; audit() reprova
 //      pelos portões novos sem chamar a IA.
+// 1.4.11 (pedido do Bruno, 08/12): o leitor de faixas deixa de reprovar. O que (a) esperava como HIGH
+//   faixas_lacuna/faixas_sobrepostas do preValidate agora é o aviso faixas_suspeita do softWarnings, com a
+//   mesma informação; audit() da 1310 vai para a IA em vez de reprovar sozinho; e limiar_sobreposto deixa
+//   de ser suprimido quando o mapa lê o item. O mapaFaixas não mudou.
 // Fixtures: trechos mínimos montados a partir da descrição do pedido (repositório público), nunca a
 // cópia de uma estação do banco. Sem IA: aiCall é um stub.
 const fs = require('fs');
@@ -76,18 +80,20 @@ function stubOK() {
   // ── (a) faixas ────────────────────────────────────────────────────────────
   const it1310 = item(S3, 'interpreta as três alterações', 'interpreta apenas uma', 'não interpreta');
   const pre1310 = SE.preValidate(comItem(it1310), PEP_OK, 'Intermediário');
-  const lac = cat(pre1310, 'faixas_lacuna');
-  ok(lac.length === 1 && lac[0].severity === 'high', '(a) 1310: faixas_lacuna high', J(pre1310));
+  // 1.4.11: era faixas_lacuna high no preValidate; agora é o aviso faixas_suspeita.
+  const lac = cat(SE.softWarnings(comItem(it1310), 'Intermediário'), 'faixas_suspeita');
+  ok(lac.length === 1 && lac[0].severity === 'warn', '(a) 1310: faixas_suspeita (warn)', J(lac));
   ok(lac[0] && /com 2 acerto\(s\) de 3 subitens/.test(lac[0].message) && lac[0].item_id === '7', '(a) 1310: lacuna em 2, com o id do item', lac[0] && lac[0].message);
-  ok(pre1310.length === 1, '(a) 1310: nenhuma outra issue', J(pre1310));
+  ok(pre1310.length === 0, '(a) 1310: preValidate sem issue (1.4.11)', J(pre1310));
   chamouIA = 0;
   const au1310 = await SE.audit(comItem(it1310), stubOK(), 'stub', PEP_OK, 'Intermediário');
-  ok(au1310.status === 'FAIL' && chamouIA === 0, '(a) 1310: audit() reprova sem chamar a IA', J([au1310.status, chamouIA]));
+  ok(au1310.status === 'OK' && chamouIA === 1, '(a) 1310: audit() não reprova sozinho, vai para a IA (1.4.11)', J([au1310.status, chamouIA]));
 
   const it886 = item('(1) hemograma\n(2) PCR\n(3) hemocultura', 'solicita e interpreta dois ou três exames', 'solicita e interpreta um exame', 'não solicita exames');
-  const l886 = cat(SE.preValidate(comItem(it886), PEP_OK, 'Intermediário'), 'faixas_lacuna');
-  ok(l886.length === 1 && /mistura duas acoes/.test(l886[0].message) && /quem solicita mas nao interpreta/.test(l886[0].message),
-     '(a) 886: limiar mistura "solicita e interpreta" e o crit_inad só nega "solicita" → faixas_lacuna', J(l886));
+  const l886 = cat(SE.softWarnings(comItem(it886), 'Intermediário'), 'faixas_suspeita');
+  ok(l886.length === 1 && /mistura duas acoes/.test(l886[0].message) && /quem solicita mas nao interpreta/.test(l886[0].message)
+     && SE.preValidate(comItem(it886), PEP_OK, 'Intermediário').length === 0,
+     '(a) 886: limiar mistura "solicita e interpreta" e o crit_inad só nega "solicita" → faixas_suspeita (1.4.11; era faixas_lacuna)', J(l886));
 
   for (const [rot, it] of [
     ['8 subitens "cinco ou mais / quatro / três ou menos"', item(S8, 'cinco ou mais', 'quatro', 'três ou menos')],
@@ -106,10 +112,11 @@ function stubOK() {
   const itSob = item(S3, 'realiza dois ou mais', 'realiza dois', 'nenhum');
   const stSob = comItem(itSob);
   const preSob = SE.preValidate(stSob, PEP_OK, 'Intermediário');
-  ok(cat(preSob, 'faixas_sobrepostas').length === 1 && /com 2 acerto\(s\) o candidato cai em parcial e adequado/.test(cat(preSob, 'faixas_sobrepostas')[0].message),
-     '(a) "dois ou mais" × "dois" → faixas_sobrepostas high em 2', J(preSob));
-  ok(cat(preSob, 'faixas_lacuna').length === 1, '(a) "dois ou mais" × "dois" × "nenhum" → lacuna em 1 também', J(preSob));
-  ok(cat(SE.softWarnings(stSob, 'Intermediário'), 'limiar_sobreposto').length === 0, '(a) limiar_sobreposto não repete o que o mapa leu');
+  const wSob = cat(SE.softWarnings(stSob, 'Intermediário'), 'faixas_suspeita');
+  ok(preSob.length === 0 && wSob.some((w) => /com 2 acerto\(s\) o candidato cai em parcial e adequado/.test(w.message)),
+     '(a) "dois ou mais" × "dois" → faixas_suspeita de sobreposição em 2 (1.4.11; era faixas_sobrepostas high)', J([preSob, wSob]));
+  ok(wSob.length === 2 && wSob.some((w) => /com 1 acerto\(s\) de 3 subitens/.test(w.message)), '(a) "dois ou mais" × "dois" × "nenhum" → lacuna em 1 também (faixas_suspeita)', J(wSob));
+  ok(cat(SE.softWarnings(stSob, 'Intermediário'), 'limiar_sobreposto').length === 1, '(a) limiar_sobreposto volta a aparecer (1.4.11: a supressão saiu com o HIGH)');
 
   const itQual = item(S3, 'três ou mais medidas incluindo cirurgia', 'uma ou duas medidas', 'nenhuma');
   const stQual = comItem(itQual);
@@ -149,8 +156,8 @@ function stubOK() {
      '(a) critério puramente qualitativo ("solicita e interpreta corretamente" / "solicita mas não interpreta" / "não solicita") → sem achado e sem aviso',
      J([SE.preValidate(comItem(itQualPuro), PEP_OK, 'Intermediário'), SE.softWarnings(comItem(itQualPuro), 'Intermediário')]));
   const itZeroEOutra = item(subN(4), 'investiga quatro aspectos', 'investiga dois aspectos', 'investiga um aspecto');
-  const lZ = cat(SE.preValidate(comItem(itZeroEOutra), PEP_OK, 'Intermediário'), 'faixas_lacuna');
-  ok(lZ.length === 1 && /com 3 acerto\(s\) de 4/.test(lZ[0].message), '(a) zero fica no inadequado, mas a lacuna em 3 continua apontada', J(lZ));
+  const lZ = cat(SE.softWarnings(comItem(itZeroEOutra), 'Intermediário'), 'faixas_suspeita');
+  ok(lZ.length === 1 && /com 3 acerto\(s\) de 4/.test(lZ[0].message), '(a) zero fica no inadequado, mas a lacuna em 3 continua apontada (faixas_suspeita desde a 1.4.11)', J(lZ));
   const itBin = { id: '8', text: 'Solicita radiografia', scores: [0, 1], labels: ['a', 'b'], crit_adeq: 'solicita radiografia', crit_inad: 'nao solicita' };
   ok(SE.mapaFaixas(itBin).aplica === false && SE.preValidate(comItem(itBin), PEP_OK, 'Intermediário').length === 0, '(a) item binário fica fora do portão de faixas');
   const itExc = item(S3, 'realiza os cinco', 'realiza dois', 'nenhum');

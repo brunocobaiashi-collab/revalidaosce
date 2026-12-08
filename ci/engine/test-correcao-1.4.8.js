@@ -9,6 +9,10 @@
 //   (conferir: true e repair.removido) e chaves reservadas no ator_resposta.
 // Fixtures: trechos mínimos montados a partir da descrição do pedido (repositório público), nunca a
 // cópia de uma estação do banco. Sem IA: aiCall é um roteiro de respostas.
+// 1.4.11: o preValidate não emite mais faixas_lacuna (o leitor de faixas só avisa, faixas_suspeita). Onde
+// o gatilho da correção era o faixas_lacuna determinístico da 1310, ele vem agora do auditor de IA
+// simulado (AUD_FL, a mesma categoria, HIGH, com o id do item); onde o teste prova o caminho do achado
+// DETERMINÍSTICO (10, 11 com AUDIT_ERROR, 13), o gatilho passa a ser o exame_pago_sem_gatilho da 1312.
 const fs = require('fs');
 const vm = require('vm');
 const P = require('./_paths');
@@ -64,6 +68,10 @@ function base1312() {
 // {refusal:true} = recusa (cai no fallback); {throw:'...'} = exceção; senão o objeto vira o JSON do texto.
 const AUD_OK = { status: 'OK', score: 9, issues: [] };
 function aud(status, issues) { return { status: status, score: 5, issues: issues || [] }; }
+// 1.4.11: faixa com buraco na 1310, apontada pelo auditor de IA (regra 6 da camada de coerência).
+const FL_IA = { severity: 'high', category: 'faixas_lacuna', item_id: '7',
+  message: 'Item "Interpreta o espermograma": com 2 acertos de 3 subitens o candidato nao cai em faixa nenhuma.' };
+const AUD_FL = aud('FAIL', [FL_IA]);
 function roteiro(resps) {
   const calls = [];
   const aiCall = async (params) => {
@@ -97,9 +105,12 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
   // ── 1. faixa com buraco (1310) ─────────────────────────────────────────────
   {
     const fix = { op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' };
-    const { r, calls } = await gerar(estacao(), [IT1, IT1310], [AUD_OK, { operacoes: [fix], nao_corrigido: [] }, AUD_OK]);
+    const { r, calls } = await gerar(estacao(), [IT1, IT1310], [AUD_FL, { operacoes: [fix], nao_corrigido: [] }, AUD_OK]);
     const rep = r.repair;
-    ok(cat(rep.rodada1.issues, 'faixas_lacuna').length === 1 && rep.rodada1.status === 'FAIL', '1. 1310: a rodada 1 dá faixas_lacuna', J(rep.rodada1));
+    ok(cat(rep.rodada1.issues, 'faixas_lacuna').length === 1 && rep.rodada1.status === 'FAIL', '1. 1310: a rodada 1 dá faixas_lacuna (do auditor de IA desde a 1.4.11)', J(rep.rodada1));
+    const ped1 = pedidoReparo(calls);
+    ok(ped1 && J(ped1.achados.map((a) => a.category)) === J(['faixas_lacuna']) && ped1.achados[0].item_id === '7' && ped1.achados[0].severity === 'high',
+       '1. 1310: a correção recebe o faixas_lacuna do auditor, com o id do item', J(ped1 && ped1.achados));
     const it7 = r.station.checklist.find((i) => i.id === '7');
     ok(rep.aplicada === true && it7.crit_parc === 'interpreta uma ou duas alterações', '1. 1310: item_criterio fecha as três faixas', J(it7));
     ok(r.audit.status === 'OK' && rep.rodada2.status === 'OK' && SE.preValidate(r.station, PEP_OK, 'Intermediário').length === 0, '1. 1310: a rodada 2 passa', J(r.audit));
@@ -252,7 +263,7 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
   // ── 8. uma rodada só ───────────────────────────────────────────────────────
   {
     const outra = { op: 'item_texto', id: '1', text: 'Anamnese da dor' };
-    const { r, calls } = await gerar(estacao(), [IT1, IT1310], [AUD_OK, { operacoes: [outra] }, AUD_OK]);
+    const { r, calls } = await gerar(estacao(), [IT1, IT1310], [AUD_FL, { operacoes: [outra] }, AUD_FL]);
     ok(calls.length === 5 && calls.filter(ehReparo).length === 1, '8. rodada 2 ainda em FAIL: exatamente 2 chamadas a mais que as 3 da geração', String(calls.length));
     ok(r.repair.aplicada === true && r.repair.esgotado === true && r.audit.status === 'FAIL' && cat(r.audit.issues, 'faixas_lacuna').length === 1,
        '8. retorno com a estação corrigida, achados da rodada 2 e esgotado: true', J(r.repair));
@@ -287,13 +298,16 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
   // ── 10. preValidate reprovado roda também o auditor de IA ──────────────────
   {
     const doIA = { severity: 'medium', category: 'coerencia', message: 'Mucosas hipocoradas com Hb normal.' };
-    const fix = { op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' };
-    const { r, calls } = await gerar(estacao(), [IT1, IT1310], [aud('OK', [doIA]), { operacoes: [fix] }, AUD_OK]);
+    // 1.4.11: o achado determinístico corrigível é o exame_pago_sem_gatilho da 1312 (era o faixas_lacuna da 1310).
+    const fix = { op: 'exame_mover_linhas', de_title: 'LABORATORIO', para_title: 'ELETROCARDIOGRAMA', linhas: [LINHA_ECG],
+      trigger_keywords: ['ecg', 'eletrocardiograma', 'eletro', 'eletrocardiograma de 12 derivacoes'] };
+    const { r, calls } = await gerar(base1312(), [IT1, IT_ECG], [aud('OK', [doIA]), { operacoes: [fix] }, AUD_OK], { dificuldade: 'Avançado' });
     ok(calls.length === 5 && calls[2].model === 'auditor' && calls[4].model === 'auditor', '10. total de 5 chamadas, com o auditor de IA na rodada 1 e na 2', J(calls.map((c) => c.model)));
     const ped = pedidoReparo(calls);
-    ok(ped && J(ped.achados.map((a) => a.category)) === J(['faixas_lacuna', 'coerencia']), '10. a correção recebe os dois conjuntos (preValidate e IA)', J(ped && ped.achados));
-    ok(ped.achados[0].item_id === '7' && typeof ped.estacao === 'object' && Array.isArray(ped.estacao.checklist), '10. achado com o id do item e a estação inteira no pedido');
-    ok(J(r.repair.rodada1.issues.map((i) => i.category)) === J(['faixas_lacuna', 'coerencia']) && r.repair.rodada1.status === 'FAIL', '10. rodada1 com os dois conjuntos');
+    ok(ped && J(ped.achados.map((a) => a.category)) === J(['exame_pago_sem_gatilho', 'coerencia']), '10. a correção recebe os dois conjuntos (preValidate e IA)', J(ped && ped.achados));
+    ok(ped.achados[0].impresso === 'LABORATORIO' && typeof ped.estacao === 'object' && Array.isArray(ped.estacao.checklist), '10. achado com o impresso e a estação inteira no pedido', J(ped.achados[0]));
+    ok(J(r.repair.rodada1.issues.map((i) => i.category)) === J(['exame_pago_sem_gatilho', 'coerencia']) && r.repair.rodada1.status === 'FAIL', '10. rodada1 com os dois conjuntos');
+    ok(r.repair.aplicada === true && r.audit.status === 'OK', '10. a correção aplica e a rodada 2 passa', J(r.audit));
     // sem achado corrigível no preValidate, o retorno antecipado fica (vazamento nao e corrigivel)
     const st = estacao({ caso: 'Voce e medico em UBS. Paciente com apendicite.' });
     const { r: r2, calls: c2 } = await gerar(st, [IT1], []);
@@ -319,9 +333,10 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
        '11. OK só com o aviso binario_conjuntivo → nenhuma chamada de correção', String(g.calls.length));
     g = await gerar(estacao(), [IT1], [aud('OK', [{ severity: 'medium', category: 'coerencia', message: 'x' }]), { operacoes: [opR] }, AUD_OK]);
     ok(g.calls.filter(ehReparo).length === 1, '11. achado do auditor com category "coerencia" → vai para a correção');
-    g = await gerar(estacao(), [IT1, IT1310], [{ http: 503 }, { operacoes: [{ op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' }] }, AUD_OK]);
+    g = await gerar(base1312(), [IT1, IT_ECG], [{ http: 503 }, { operacoes: [{ op: 'exame_mover_linhas', de_title: 'LABORATORIO', para_title: 'ELETROCARDIOGRAMA',
+      linhas: [LINHA_ECG], trigger_keywords: ['ecg', 'eletrocardiograma', 'eletro'] }] }, AUD_OK], { dificuldade: 'Avançado' });
     const pd = pedidoReparo(g.calls);
-    ok(g.calls.length === 5 && pd && J(pd.achados.map((a) => a.category)) === J(['faixas_lacuna']), '11. preValidate corrigível e auditor em AUDIT_ERROR na rodada 1 → a correção roda só com os determinísticos', J(pd && pd.achados));
+    ok(g.calls.length === 5 && pd && J(pd.achados.map((a) => a.category)) === J(['exame_pago_sem_gatilho']), '11. preValidate corrigível e auditor em AUDIT_ERROR na rodada 1 → a correção roda só com os determinísticos', J(pd && pd.achados));
     ok(g.r.repair.rodada1.erro_auditor && g.r.repair.rodada1.erro_auditor.category === 'auditor_indisponivel' && g.r.repair.aplicada === true,
        '11. o erro do auditor fica em repair.rodada1', J(g.r.repair.rodada1));
     for (const [rot, w] of [['gatilho_contraria_chefe'], ['pep_exame_ausente'], ['limiar_inalcancavel'], ['orientator_ref_quebrada'], ['impresso_sem_instrucao_entrega']].map((x) => [x[0], { severity: 'warn', category: x[0], message: 'm' }])) {
@@ -348,10 +363,10 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
   {
     let g = await gerar(estacao(), [IT1], [AUD_OK]);
     ok(g.calls.length === 3 && J(g.r.repair) === '{"aplicada":false}' && g.r.audit.status === 'OK', '13. OK sem achado nem aviso da lista → 3 chamadas, repair { aplicada: false }');
-    const b = C(estacao()); delete b.checklist;
-    const rt = roteiro([Object.assign({ stop: 'max_tokens' }, { body: b }), [IT1, IT1310], AUD_OK]);
-    const rT = await SE.generate({ aiCall: rt.aiCall, area: 'Clínica Médica', tema: 't', dificuldade: 'Intermediário', pepPolicy: 'normalize', fewShotExamples: '' });
-    ok(rt.calls.length === 2 && rT.audit.status === 'TRUNCATED' && rT.repair.aplicada === false && cat(rT.audit.issues, 'faixas_lacuna').length === 1,
+    const b = C(base1312()); delete b.checklist;
+    const rt = roteiro([Object.assign({ stop: 'max_tokens' }, { body: b }), [IT1, IT_ECG], AUD_OK]);
+    const rT = await SE.generate({ aiCall: rt.aiCall, area: 'Clínica Médica', tema: 't', dificuldade: 'Avançado', pepPolicy: 'normalize', fewShotExamples: '' });
+    ok(rt.calls.length === 2 && rT.audit.status === 'TRUNCATED' && rT.repair.aplicada === false && cat(rT.audit.issues, 'exame_pago_sem_gatilho').length === 1,
        '13. truncamento (com achado corrigível) → nenhuma correção nem auditor de IA, TRUNCATED como hoje', J([rt.calls.length, rT.audit.status]));
     for (const [rot, resp, catErr] of [
       ['HTTP 500', { http: 500 }, 'auditor_indisponivel'],
@@ -364,7 +379,7 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
       ok(g.calls.length === 3 && g.r.audit.status === 'AUDIT_ERROR' && cat(g.r.audit.issues, catErr).length === 1 && J(g.r.repair) === '{"aplicada":false}',
          '13. erro do auditor (' + rot + ') sem achado determinístico → nenhuma correção', J([g.calls.length, g.r.audit]));
     }
-    g = await gerar(estacao(), [IT1, IT1310], [AUD_OK], { correcaoAutomatica: false });
+    g = await gerar(base1312(), [IT1, IT_ECG], [AUD_OK], { correcaoAutomatica: false, dificuldade: 'Avançado' });
     ok(g.calls.length === 2 && g.r.audit.status === 'FAIL' && g.r.repair.aplicada === false, '13. correcaoAutomatica: false → fluxo de hoje (retorno antecipado do preValidate, 2 chamadas)', String(g.calls.length));
   }
 
@@ -377,7 +392,7 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
       ['truncada', { stop: 'max_tokens', body: { operacoes: [] } }, /truncada/],
       ['exceção', { throw: 'timeout' }, /timeout/],
     ]) {
-      const { r, calls } = await gerar(estacao(), [IT1, IT1310], [AUD_OK, resp]);
+      const { r, calls } = await gerar(estacao(), [IT1, IT1310], [AUD_FL, resp]);
       ok(calls.length === 4 && r.repair.aplicada === false && rx.test(r.repair.erro || '') && r.audit.status === 'FAIL'
          && r.station.checklist.find((i) => i.id === '7').crit_parc === 'interpreta apenas uma' && r.repair.rodada1.status === 'FAIL',
          '14. ' + rot + ' → retorno igual à rodada 1, aplicada: false, erro', J([calls.length, r.repair.erro]));
@@ -444,7 +459,7 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
     const so = SE.aplicarOperacoes(st, [{ op: 'exame_editar', title_atual: 'EXAME FISICO', trigger_keywords: ['exame fisico', 'sinais vitais', 'fisico geral', 'exame do abdome'] },
       { op: 'exame_editar', title_atual: 'EXAME FISICO', rows: ['Mucosas hipocoradas (2+/4+).', 'PA: 120x80 mmHg', 'FC: 80 bpm'] }], {});
     ok(so.removido.length === 0 && so.antes_depois.every((e) => e.conferir === false), 'remoção: gatilhos e reordenação não marcam conferir', J(so.antes_depois));
-    const { r } = await gerar(estacao(), [IT1, IT1310], [AUD_OK, { operacoes: [
+    const { r } = await gerar(estacao(), [IT1, IT1310], [AUD_FL, { operacoes: [
       { op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' },
       { op: 'exame_remover_linhas', title_atual: 'EXAME FISICO', linhas: ['PA: 120x80 mmHg'] }] }, AUD_OK]);
     ok(r.repair.aplicada && J(r.repair.removido) === J([]) && r.repair.descartadas.length === 1 && /esvaziaria/.test(r.repair.descartadas[0].motivo),
@@ -464,7 +479,7 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
   // ── fallback por recusa na correção ────────────────────────────────────────
   {
     const fix = { op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' };
-    const { r, calls, fb } = await gerar(estacao(), [IT1, IT1310], [AUD_OK, { refusal: true }, { operacoes: [fix] }, AUD_OK]);
+    const { r, calls, fb } = await gerar(estacao(), [IT1, IT1310], [AUD_FL, { refusal: true }, { operacoes: [fix] }, AUD_OK]);
     ok(calls.length === 6 && fb.length === 1 && fb[0].from === 'gerador' && calls[4].model === 'fallback' && calls[4].purpose === 'gen_repair' && r.repair.aplicada,
        'fallback: recusa na correção refaz no modelo de fallback, com o mesmo purpose (repetição fora do teto)', J(calls.map((c) => [c.model, c.purpose])));
   }
