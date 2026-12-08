@@ -9,7 +9,7 @@
 <script src="/consent.js?v=2"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.189">
+<meta name="app-version" content="1.6.190">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -477,9 +477,6 @@ body.has-top-nav .dash-header-row{display:none}
 .modal-info-body a{color:var(--accent);text-decoration:none}
 .modal-info-body a:hover{text-decoration:underline}
 /* ── AI GEN PROGRESS ── */
-.aigen{display:flex;flex-direction:column;gap:1rem;max-width:520px;margin:0 auto;padding:1.5rem .5rem}
-.aigen-title{font-family:var(--serif);font-size:1.25rem;font-weight:400;letter-spacing:-.01em;text-align:center;margin-bottom:.25rem}
-.aigen-sub{font-size:.82rem;color:var(--text2);text-align:center;margin-bottom:1rem}
 .aigen-steps{display:flex;flex-direction:column;gap:.6rem;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem}
 .aigen-step{display:flex;align-items:center;gap:.75rem;font-size:.88rem;color:var(--text3);transition:color .25s}
 .aigen-step.active{color:var(--text)}
@@ -506,7 +503,6 @@ body.has-top-nav .dash-header-row{display:none}
 #s-eval.ev-finalizando .evp-top{margin-bottom:.55rem}
 #s-eval.ev-corrigindo .score-hero,#s-eval.ev-corrigindo #eval-pep-card,#s-eval.ev-corrigindo #eval-comentario,#s-eval.ev-corrigindo #eval-lingua,#s-eval.ev-corrigindo #eval-evolucao,#s-eval.ev-corrigindo #eval-dica,#s-eval.ev-corrigindo #eval-trial-cta,#s-eval.ev-corrigindo #eval-resumo-cta,#s-eval.ev-corrigindo #eval-degraded-banner{display:none!important}
 #s-eval.ev-corrigindo #eval-action-btns,#s-eval.ev-finalizando #eval-action-btns > .btn:not(#btn-report-bug){display:none!important}
-.aigen-elapsed{font-family:var(--mono);font-size:.7rem;color:var(--text3);text-align:center;letter-spacing:.05em}
 
 /* ── BACK TO TOP / OUTROS ── */
 ::-webkit-scrollbar{width:6px}
@@ -1518,24 +1514,6 @@ body.light .badge{color:var(--text)}
         <option value="10">10 estações</option>
       </select>
     </div>
-    <!-- Dificuldade — only for AI -->
-    <div id="m-difficulty-row" style="display:none;margin-top:1rem">
-      <label class="ilabel">Nível de dificuldade</label>
-      <select id="m-difficulty" class="tinput" style="font-family:var(--sans)">
-        <option>Básico</option>
-        <option selected>Intermediário</option>
-        <option>Avançado</option>
-      </select>
-    </div>
-    <div id="m-ai-limit-notice" style="display:none;margin-top:1rem;padding:.7rem .85rem;border-radius:8px;background:rgba(0,201,255,0.07);border:1px solid rgba(0,201,255,0.25)">
-      <div style="display:flex;gap:.6rem;align-items:flex-start">
-        <span style="font-size:1.05rem;line-height:1.3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg></span>
-        <div style="flex:1;min-width:0">
-          <p class="small" style="margin:0 0 .55rem;line-height:1.45">Estações geradas com <strong>IA</strong> têm um limite de <strong>2 por dia</strong>, que renova à meia-noite. As estações já salvas no banco <strong>não têm limite</strong> — você pode maratonar quantas quiser.</p>
-          <button type="button" id="m-ai-limit-dismiss" class="btn" style="font-size:.8rem;padding:.35rem .7rem">Entendi, não mostrar novamente</button>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- 2 · Área -->
@@ -1874,7 +1852,6 @@ body.light .badge{color:var(--text)}
   <a class="ig-footer" href="https://www.instagram.com/revalida.osce?igsh=Mm9yOWRtNDUyNmlr&amp;utm_source=qr" target="_blank" rel="noopener" aria-label="Instagram @revalida.osce"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg><span>@revalida.osce</span></a>
 </div><!-- /#s-account -->
 </div><!-- /app -->
-<script src="station-engine.js"></script>
   <script>
 (function(){
 'use strict';
@@ -1884,9 +1861,9 @@ body.light .badge{color:var(--text)}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.189',
-  date: '2026-12-07',
-  notes: '1.6.189 (base: 1.6.188): PORTUGUES PARA A PROVA. Campo Lingua materna na Conta (select Portugues, Espanhol, Outra ou Prefiro nao informar), gravado pela RPC set_minha_lingua_materna e lido junto com a checagem de exclusao em profiles (sem requisicao nova). Para quem marcou espanhol, depois de gravada a sessao avaliada por IA com mais de 300 s (mesma condicao do comentador), gerarPortuguesProva chama a IA (purpose lingua, opus-4-8, 500 tokens, uma tentativa) com as falas do medico e os itens do PEP, descarta a troca cujo disse nao aparece nas falas do medico (sem acento e sem maiuscula), grava sim_history.comentario_lingua e mostra o card Portugues para a prova abaixo da devolutiva, na s-eval e na revisao do historico. Tudo por textContent. Transcricao, corretor, comentador e devolutiva intocados; sem espanhol o caminho e identico ao anterior | 1.6.188 (base: 1.6.187): TELA TEMAS. Nova tela s-temas (so assinante e admin) com os temas de get_meus_temas agrupados por grande area, filtro por area, estacoes feitas, oficiais, media e uma etiqueta de estado do resumo (liberado, lido, libera apos a 1a estacao, em preparacao) com a acao correspondente: Ler resumo chama abrirTema com volta para Temas; Treinar chama loadStation com a proxima estacao do servidor e o voltar da estacao traz para Temas. Cartao Estudo por tema no painel abaixo das provas oficiais, com destaque do resumo para ler de menor media; link Temas na barra do topo. Nenhum caminho novo para resumo bloqueado; campo escopo nunca exibido. Eventos temas_view, tema_click e dash_click (temas, tema_ler); _resumoOrigem devolve temas e dash. Falha da RPC: mensagem e Tentar de novo na tela, cartao escondido. Trial, trial esgotado e nao confirmado sem nada novo. | 1.6.187 (base: 1.6.186): HISTORICO COM TODAS AS SESSOES. A lista da tela Historico pedia so as 100 sessoes mais recentes (loadHistory, limit=100) e quem tinha mais nao via as antigas. Agora busca em paginas de 50 (loadHistoryPage, nova, so desta tela), com Prefer count=exact na primeira para mostrar Mostrando N de TOTAL sessoes e botao Carregar mais antigas que acrescenta a proxima pagina sem recarregar a tela; sem Content-Range decide pelo tamanho da pagina. Contador de requisicao descarta resposta de lista substituida (troca de filtro, atualizar, voltar); sessao repetida por deslocamento do offset e descartada pelo id; falha na pagina seguinte mantem a lista e mostra linha de erro. Ordem started_at desc com id desc de desempate. loadHistory, renderDashPerf, tela Conta, acervo, radar e fallback do localStorage intocados. | 1.6.186 (base: 1.6.185): PAINEL, PARTE 3. Acervo: Feitas e Nao feitas e as 2 notas de cada cartao passam a vir de get_minhas_estacoes (uma linha por estacao feita, sem o corte de 100 sessoes do loadHistory), disparada em paralelo com fetchStations; falha, resposta fora de array ou excecao cai no caminho antigo (loadHistory, top 2). Conta: Estacoes realizadas = estacoes diferentes da mesma RPC; com falha, comportamento antigo. Sem mudanca em loadHistory, Historico, Meu desempenho, Maratona, acesso, login, paywall, trial, fetchStations, loadStation, prompts | 1.6.185 (base: 1.6.184): PAINEL DO ASSINANTE, PARTE 2. (1) Cartao Provas oficiais do INEP (assinante e admin) abaixo de Estacoes/Maratona, com feitas de total, barra e as edicoes em duas colunas, de get_plano_semana.inep; toque abre o acervo em Oficiais INEP (todas) + Nao feitas (opcao nova no filtro de origem, valor inep, tambem na Maratona); dash_click alvo cobertura; sem inep fica oculto. (2) Sua semana: sai a meta escolhida (fichas 3/5/7/10, Mudar meta, sequencia de semanas, set_meta_semanal e o evento plano_meta_set); entra o ritmo ate a prova, ceil((total - feitas) / max(1, ceil(dias / 7))), com teto de 21 por semana; dias pela mesma funcao da contagem (_diasAteProva). (3) Linha abaixo do nome: N simulacoes e media M% de sessoes_total e media_geral do servidor (sem o corte de 100), sem o trecho de area mais fraca; o total do servidor vence em qualquer ordem de chegada; sem ele vale o calculo local. Meu desempenho ganha a legenda Ultimas 100 sessoes acima de 100. (4) Selo Oficial INEP <edicao> no bloco Sua proxima estacao quando recomendada.edicao vem preenchido. Sem mudanca em acesso, login, paywall, loadHistory, trial, prompts ou voz. | 1.6.184 (base: 1.6.183): PAINEL DO ASSINANTE, PARTE 1. (1) Contagem para a prova pratica de 14/03/2027 (anuncio MEC/INEP de 12/11/2026) abaixo do nome, todos os perfis: constante PROVA_PRATICA, dias de calendario no horario de Brasilia como na landing; renderCountdownINEP, que estava morta, agora preenche dash-prova. (2) Estado S no dash-trial-hero para assinante e admin: Sua proxima estacao com get_plano_semana.recomendada (plano completo), motivo igual ao Sua semana, Comecar agora chama loadStation no proprio clique e registra dash_click alvo hero_assinante; dash_view manda hero S. Com S visivel, classe dth-s: Estacoes e Maratona compactas lado a lado e Proxima recomendada escondida no Sua semana (por CSS, sobrevive aos redesenhos). Sem recomendacao, painel como antes. (3) Estacao do dia removida (card, renderStationOfDay, CSS e alvo estacao_dia). (4) Cartao de Avisos nasce oculto e sem o texto fixo do Instagram; renderAvisos intacto. (5) Trial e trial esgotado: dash-stats fica no texto padrao e sem o botao Treinar area agora. Acesso, login, paywall e prompts intocados. | 1.6.183 (base: 1.6.182): PAINEL DO TRIAL NA PRIMEIRA VISITA. Bloco de destaque dash-trial-hero no topo do painel, so para trial e trial esgotado: A (3 restantes) Sua primeira estacao gratis com Comecar agora; B (1 ou 2) Voce ainda tem N estacoes gratis com Fazer a proxima; C (esgotado) Voce concluiu as 3 estacoes gratis com link do checkout (origem dash_trial, sem preco, total via _ctaContarExtras). A estacao vem de get_plano_semana.recomendada (servidor), o clique chama loadStation dentro do gesto. Com o bloco visivel saem da frente (classe no s-dashboard, CSS com important) Maratona do painel, Sua proxima demo e Estacao do dia; Desempenho so no estado A. Falha do plano ou estado incerto: bloco oculto e painel como antes. Eventos novos dash_view (uma vez por pagina) e dash_click (estacoes, maratona, estacao_dia, desempenho, treinar_fraca, hero_trial, hero_assinar), por listener em captura que so registra. Assinante e admin: painel identico. | 1.6.182 (base: 1.6.181): PRIVACIDADE E COOKIES NA CONTA. Cartao proprio em Minha conta, depois de Aparencia: linha de estado (ainda nao escolheu, aceitos ou recusados em DD/MM/AAAA, via RoConsent.estado, so textContent, data formatada por string), texto fixo, botao Alterar minha escolha (data-ro-cookies, o consent.js reabre o banner) e link da politica. Ouvinte unico em RoConsent.aoMudar atualiza a linha. Link pequeno antigo do cartao Plano vigente removido. O item Preferencias de cookies sai do menu do avatar (botao e listener removidos): a escolha passa a ser so em Minha conta. consent.js, acesso, trial e login intocados. | 1.6.181 (base: 1.6.180): CAPTURA DA ORIGEM NO CADASTRO (S2). So com RoConsent.aceito(): no primeiro login de conta nova (ate 7 dias) a origem do clique (URL ou cookie de origem lido via RoConsent.origem) vai para registrar_atribuicao, uma vez por usuario (flag local ro_attr_id, ate 3 tentativas); aceitou depois no hub registra; recusou depois chama apagar_minha_atribuicao (RoConsent.aoMudar e verificacao a cada login). Links de checkout do app (_kiwifyLink e paywall) ganham sck e utm_content/utm_term do anuncio, com os rotulos de superficie intactos; sem aceite saem iguais. Conversao Cadastro passa a contar quem entra pelo Google com conta nova, uma vez (flag ro_cadastro_conv_id), sem e-mail nem id. consent.js v1.1 (aoMudar e origem), include com v=2. Tudo fire-and-forget depois da tela: login, paywall e caminho do assinante e do admin intocados. | 1.6.180 (base: 1.6.179): ROTULOS DE CHECKOUT DA CONTA. O link do cartao Sem assinatura ativa (menu da conta) saia sem UTM e passa a usar _kiwifyLink(conta_inativa); o botao Assinar acesso ilimitado do trial na tela Conta saia com o UTM do paywall (blocked_screen) e passa a usar _kiwifyLink(conta_trial), mantendo data-ux-origem=conta. Rotulo de superficie (utm_source=app), sem dado pessoal e sem depender de consentimento. Paywall (ACCESS_CONFIG.utm), banner do trial, card do resultado, mensagens e porta do convite intocados. Sem mudanca de acesso, trial, login ou banco. | 1.6.179 (base: 1.6.178): FILTRO BASICO DO ACERVO. O banco grava stations.complexity como simple/medium/advanced, mas o filtro de dificuldade e o selo do card procuravam basic, valor que nao existe: Basico mostrava zero estacoes e as basicas ficavam sem selo. Option do filtro agora usa value=simple e complexityBadge tem a chave simple (basic mantido como apelido). Logica do filtro, demais filtros, trial e caminho do assinante inalterados. | 1.6.178 (base: 1.6.177): TEMPO LIMITE DE 60 S NA TRANSCRICAO (incidente do Deepgram em 18/11, tela presa em Transcrevendo). fetch do transcribe com AbortController, na primeira chamada e na repeticao depois do 401; ao estourar, o tbox diz A transcricao demorou. Toque no microfone e fale de novo. Gravacao, envio e parametros do STT identicos. | 1.6.177 (base: 1.6.176): CONSENT.JS GANHA O ATRIBUTO data-sem-banner (usado so no obrigado do site, que redireciona sozinho). Copia identica a da raiz; o simulador nao usa o atributo e nada muda nele. | 1.6.176 (base: 1.6.175): TEXTO DO AVISO DE COOKIES (so texto, nos dois consent.js). O aviso fica curto: so a finalidade e o link da politica, sem repetir a lista de cookies, que continua na secao 12 da politica. Nenhuma logica muda; copia identica a da raiz conferida pelo portao 8. Caminho do assinante, trial e admin intacto. | 1.6.175 (base: 1.6.174): CONSENTIMENTO DE COOKIES. A politica de privacidade prometia banner antes de qualquer cookie de publicidade, e a tag do Google Ads rodava sem consentimento. A tag fixa sai do head; o consent.js (copia identica a da raiz do site, conferida pelo portao 8) so carrega a tag depois do Aceitar, com Consent Mode v2 e sem personalizacao de anuncios. Banner so nas telas-hub: nunca no login, no paywall, na estacao nem no resultado; acima da barra inferior, abaixo dos modais. Conversao Cadastro so com consentimento (RoConsent.aceito). Preferencias de cookies no menu do usuario e na Conta reabrem o banner. Login, cadastro, Turnstile, acesso, trial, paywall e caminho do assinante e do admin intocados. | 1.6.174 (base: 1.6.173): FUNIL DO TRIAL. Card de compra no resultado do trial desde a 1a estacao (eval-trial-cta, depois da devolutiva): restantes, total do plano completo ao vivo do stations_catalog (sem numero fixo), Assinar com utm eval_trial_N e Fazer a proxima gratis pela recomendada de get_plano_semana. Eventos novos: paywall_view no showAccessRequired, checkout_click por um listener de documento em captura (origens paywall, trial_banner, conta, mensagens, invite_gate, eval_trial), trial_cta_view e trial_cta_click. Banner do trial ganha UTM propria (trial_banner). Href e UTM do btn-acquire-access intocados; assinante e admin sem mudanca. | 1.6.173 (base: 1.6.172): TEXTO DO PAYWALL (so texto, duas strings). Cadeado (locked_station) e trial esgotado deixam de usar a frase proibida do portao 7: agora plano completo e estacoes das provas oficiais do INEP e de curadoria, sem numero de estacoes (nao envelhece). Titulos, trecho do trial restante, botoes, links, acesso, trial e caminho do assinante e do admin intocados. | 1.6.172 (base: 1.6.171): FALAS DIVIDIDAS POR ROTULO (so codigo, nenhum prompt muda). renderReply divide a resposta da IA a cada rotulo de interlocutor no inicio de linha (Chefe de estacao, Paciente, nome do paciente e do acompanhante), nao so no primeiro Chefe. Parte do paciente que fica vazia depois de tirar rubrica nao gera bolha, voz nem turno (405 de 877 sessoes desde 01/07 tinham turno de paciente vazio). Fala do paciente depois do Chefe sai como paciente, na voz do paciente (18 turnos do Chefe com Paciente: dentro). speak ignora texto vazio. Nao consta. sem rotulo: Chefe so se a ultima fala do medico foi pedido de exame (REQUEST_RX), senao paciente, acentuado (decisao do Bruno 15/11; 60 de 473). Revisao do historico e tela de resultado pulam turno de paciente vazio e dividem o turno antigo, so na exibicao | 1.6.171 (base: 1.6.170): NAO CONSTA DO PACIENTE SEM ETIQUETA (prompt do ator). Decisao do Bruno (15/11): dado que o roteiro nao traz e Nao consta, para sintoma, antecedente e dado pessoal ou social, nunca negativa. Medido em 14/11 (30 dias, 94 sessoes): 20 sessoes com a etiqueta X: nao consta (Nausea e vomito: nao consta, Procedencia: nao consta), ensinada pelo exemplo CORRETO da regra 1 e pela excecao da regra 4; e o anti-vazamento dizia NAO SENTE, o que empurrava a negar. Agora uma regra unica de DADO AUSENTE: pergunta simples sobre dado ausente vira so Nao consta; pergunta com varios itens responde os que existem e fecha com um unico o resto nao consta; nenhum item presente vira so Nao consta; etiqueta proibida tambem para dado pessoal; nunca trocar por negativa nem afirmacao. PRECEDENCIA DO ROTEIRO: resposta geral dos dados (nao tenho doenca nenhuma) cobre pergunta do mesmo assunto (ja teve trombose), mas nao sintoma atual. Exemplos novos (febre, Maria, cirurgia, trombose). Anti-vazamento: sintoma nao listado e informacao ausente, Nao consta se perguntado. REPLAY NO STAGING (15/11): etiqueta e negativa zeradas, mas (a) sinonimo do roteiro virava Nao consta (Benedito, roteiro com pressao alta, pergunta sobre doenca cardiovascular, Nao consta em 3 de 3): a precedencia agora manda procurar resposta do mesmo assunto com outras palavras antes de dizer Nao consta; (b) 4 de 18 respostas puras vieram sem acento: o ramo do paciente do renderReply acentua nao consta na tela e na voz, mantendo a maiuscula; ramo do Chefe intocado. Proibicoes de inventar, Chefe com Nao consta para impresso inexistente, resposta vazia em silencio, modelo do ator, max_tokens, corretor, comentador, STT, TTS, acesso e caminho do assinante intocados. | 1.6.170 (base: 1.6.169): TRES AJUSTES DO CHEFE DE ESTACAO (sessoes reais de 14/11). (a) LEITURA DE ACHADOS NAO REENTREGA O IMPRESSO: Exame fisico verificamos que... temperatura normal, 150 batimentos casava PROC_RX e o Chefe dizia Segue EXAME FISICO de novo (3 de 4 sessoes do mesmo assinante). Agora vira Achados registrados quando valem juntas: todo impresso que a fala entregaria ja foi entregue na sessao, a fala nao tem verbo de pedido (REQUEST_RX) e tem 2 ou mais termos de achado (normal, elevada, diminuida, regular, presente, ausente, positivo, negativo... ou numero com bpm, mmHg, graus C, por cento, batimentos, quilo). Solicito novamente o exame fisico continua entregando; fala com hipotese ou conduta segue com Conduta registrada. (b) PEDIDO EM GERUNDIO COM ESTAR: REQUEST_RX ganhou estar realizando, solicitando, pedindo, requisitando, colhendo e coletando (recomendo estar realizando os testes rapidos de IST nao virava pedido). Gerundio solto continua fora: esta realizando algum tratamento e pergunta. (c) NAO CONSTA ACENTUADO: Chefe de estacao: Nao consta. da IA sai na tela e na voz como Nao consta com til. Prompts, modelos, corretor, comentador, ator, STT, TTS, entrega multipla da 1.6.167, card da 1.6.168, acesso e caminho do assinante intocados. | 1.6.169 (base: 1.6.168): CREDITO DAS IMAGENS. Decisao do Bruno (14/11): o credito completo de cada imagem de impresso (autor, obra, licenca, fonte e imagem modificada quando o campo modified traz o texto da modificacao, como recorte da pagina da prova, e nada quando traz nao) aparece num bloco recolhido Creditos das imagens na tela de resultado e na revisao do historico; durante o atendimento, nenhum credito, porque o titulo do arquivo e o nome do artigo costumam nomear o diagnostico. images e image_credits casam por indice; imagem sem credito registrado (as do INEP) nao mostra nada e, sem nenhuma, o bloco fica oculto. No historico le so a coluna exams da estacao; se a RLS negar, nada aparece. Link de fonte so https, sem aspas. Silencioso em qualquer falha. Atendimento, impressos, corretor, comentador, ator, STT, TTS, acesso, trial e caminho do assinante intocados. | 1.6.168 (base: 1.6.167): ONDE ESTAO OS SEUS PONTOS ENSINA O PEDIDO DE EXAMES. O card das 3 primeiras sessoes ignorava os itens de solicitar exames. Medido em 90 dias: quem pede os exames laboratoriais de forma generica recebe o impresso e fica em 58 por cento no item (12 zeros em 39), contra 73 por cento de quem nomeia 3 ou mais; o INEP so conta o que foi nomeado antes de o impresso chegar (PEP 2024.2). Nova categoria Pedido de exames, primeira da lista (todo item de solicitar, menos negativos e nao-exames: acompanhante, enfermagem, acesso venoso, monitorizacao, procedimento, transfusao, cartao, caderneta): nomeie cada exame antes de receber o impresso; no exame fisico, diga cada dado. Nada muda na entrega de impressos, no corretor ou na nota. | 1.6.167 (base: 1.6.166): (a) IMPRESSOS ANUNCIADOS JUNTOS SAO TODOS ENTREGUES. No renderReply do Chefe, matchEx era uma variavel so: com dois impressos ficava o ultimo que casou, a tela mostrava so a 1a frase da IA e o outro impresso nunca chegava (4 casos em 45 dias; 14/11, trial na demo de colecistite: tela dizia segue o IMPRESSO 2, entregou o 3, o laboratorio nunca chegou). Agora entrega todos os citados, na ordem: impresso N com limite de numero, titulo inteiro, e o prefixo de 8 letras so quando e unico. Cada um sai como Segue titulo, com chip e aba Exames. REQUEST_RX ganhou quero fazer, para a fala cair nas regras. (b) MICROFONE NEGADO: o relogio para e a tela ensina a liberar (cadeado do endereco, Permitir), com Tentar de novo e Continuar digitando; o tempo parado nao conta na duracao. 45 dias: 5 leads so com microfone negado, 1 sessao cada, nota media 13 por cento, nenhum assinou. Eventos mic_ajuda_view, mic_ajuda_ok e mic_ajuda_digitar. Captura de voz, STT, ator, TTS, corretor, acesso e caminho do assinante intocados. | 1.6.166 (base: 1.6.165): RESUMO DE TEMA. (a) CARD NA 1a SESSAO DO TEMA: carregarResumoCTA era chamado antes do runEval, a sessao ainda nao estava gravada e get_resumo_da_estacao negava o card; em 108 de 295 sessoes (37 por cento, 90 dias) o card nunca apareceu. Agora carrega depois do saveHistory/updateHistory, com os itens avaliados. (b) FUNIL: resumo_card_skip, resumo_card_shown, resumo_card_click, resumo_open, resumo_secao_open, resumo_foco_click e resumo_fim via log_ux_event, com station_id explicito (na revisao do historico o global station e outra estacao). (c) RESUMO LIGADO AO ERRO: o card diz quantos itens o aluno perdeu e quantos o resumo explica (get_resumo_ancoras); a tela do resumo abre com a lista dos itens perdidos, cada um levando ao trecho, e destaca o bloco que contem cada trecho. Trecho ausente do corpo nao aparece. (d) LEITURA CURTA: abertas a secao Roteiro de 10 minutos e a Tabela ou A sequencia; as demais recolhidas com tempo de leitura; secao com trecho do aluno abre sozinha; corpo sem secoes ou sem roteiro e tabela fica todo aberto como antes. Meta com Essencial e Completo. Corrigido o plural do card (estacaoões). Sem onclick inline novo; listeners em containers estaticos com guarda. Mic, STT, ator, TTS, cronometro, corretor, acesso, trial e caminho do assinante intocados. | 1.6.165 (base: 1.6.164): TEXTOS DO LINK DE ACESSO. Com a quick-api v4.43 o link assinado do e-mail tambem loga quem nao assina (ativacao do trial), com validade de 7 dias; assinante segue com 30. A mensagem de link expirado deixa de citar 30 dias e manda abrir o e-mail mais recente; a de link invalido deixa de falar em e-mail da compra. Nenhuma mudanca de logica, acesso, trial ou caminho do assinante. | 1.6.164 (base: 1.6.163): TELA DE ANALISE E SESSAO GRAVADA CERTA. (a) CORRIDA NO RESULTADO: durante a analise (mediana 43 s, p90 63 s, 30 dias) os botoes Recomecar, Outra estacao e Inicio ficavam visiveis; o runEval le station, doctorLog, fullTranscript, examLog e simStartedAt so DEPOIS da resposta da IA, e o startSim zera esses globais. Caso real 13/11 21:10 (feelicht, demo colecistite): 15 falas, Recomecar 4 s depois do fim, a nota da 1a sessao foi gravada com o inicio, a transcricao vazia e os exames da 2a; a transcricao real se perdeu. 5 casos desde agosto. Agora o runEval copia esses dados no inicio e grava a partir da copia; se outra estacao comecou no meio, grava igual mas nao desenha nada na tela da sessao nova. (b) TELA DE ANALISE: painel com 3 etapas (correcao pelo PEP, devolutiva, salvando), tempo decorrido e aviso de que leva menos de 1 minuto; nota, PEP, devolutiva e card do resumo so aparecem quando a correcao termina; os botoes de navegacao so aparecem quando a sessao foi gravada. Se passar de 150 s, os botoes voltam com aviso, e sair passa a ser seguro porque a gravacao continua da copia. A transcricao fica disponivel durante a espera. Duracao gravada, prompt do corretor, comentador, guard de coerencia, ator, STT, TTS, acesso, trial e caminho do assinante intocados. | 1.6.163 (base: 1.6.162): CONTATO VISUAL — ESCOPO FECHADO. (a) O prompt do corretor passa a dizer explicitamente que a regra vale so para o componente nao verbal; postura empatica, acolhimento, cordialidade e escuta continuam avaliados pela fala com o mesmo rigor, e item sem componente nao verbal nao muda. (b) _EVAL_MEIO_RX mais estreito: remove so a clausula do contato visual (ate a virgula), sem engolir o texto anterior, para que admissao de falta na mesma frase (nao se apresentou, contato visual nao verificavel) continue rebaixando. Replay do guard em 7.889 itens reais (120 dias): 1.6.161, 1.6.162 e 1.6.163 com o mesmo resultado. | 1.6.162 (base: 1.6.161): CORRETOR — CONTATO VISUAL NAO E OBSERVAVEL POR VOZ. Medido em 13/11: 26 estacoes ativas tem item com contato visual (inclusive a demo da caneta e as 2022/1 de MFC) e 40 perdas de ponto em 90 dias foram justificadas com contato visual nao verificavel na transcricao; na demo da caneta o item Postura perdia metade em quase toda sessao. Mesma raiz do ATO FISICO (1.6.154): punir pela impossibilidade do meio. Nova secao no prompt do corretor: componente nao verbal conta como cumprido, o nivel e decidido pelo que aparece na fala, e continua rebaixando fala rispida, interrupcao, desrespeito. Comentador ganhou a regra 12 (nao comentar contato visual nem postura fisica). Ator, STT, TTS, acesso e caminho do assinante intocados. | 1.6.161 (base: 1.6.160): (a) CTRL+P IMPRIME SO A TELA ATIVA. Desde a 1.6.128 o bloco @media print tinha perdido o {display:none} da lista de telas e passou a forcar display:block em todas: o Ctrl+P no historico saia com a tela de Configuracao legada (so placeholders, nenhuma chave real), o acervo, a estacao vazia e o resultado anterior. Agora so a .screen.active imprime, sem botoes, navegacao, banner do trial, menu do usuario e Discordo. O Gerar PDF (iframe proprio) nao muda. (b) REAVALIAR NO HISTORICO volta a ser so do admin: REEVAL_HIST_TODOS=false, a liberacao temporaria de 22/07 (caso Clara) terminou. O Reavaliar com IA do resultado degradado (s-eval) continua para todos. | 1.6.160 (base: 1.6.159): ONDE ESTAO OS SEUS PONTOS. Medido em 13/11: na 1a sessao da vida a mediana e 27 por cento na demo de colecistite (24 novatos), 39 no atraso menstrual e 46 na caneta; o novato perde ponto em itens que cobram falar em voz alta (descrever achados do exame fisico 29 por cento do item, conduta 26, ultrassom 29). Nas 3 primeiras sessoes do usuario, o resultado ganha um card que soma os pontos perdidos nesses itens (achados, hipotese, conduta) e diz como pontuar cada um. Trial com credito e 1a vez na estacao: avisa que refazer uma vez nao consome outra estacao gratis (regra do get_trial_status de 13/11). Fora da Maratona e da reavaliacao; assincrono e silencioso, falha nunca quebra a tela. Grader, comentador, ator, STT, TTS, cronometro, acesso e caminho do assinante/admin intocados. | 1.6.159 (base: 1.6.158): COMO FUNCIONA POR USUARIO. A marca de ja visto era a chave rv_onb_ok do navegador, compartilhada entre contas: quem abria uma estacao com uma conta que ja tinha sessoes gravava a marca, e qualquer conta nova no mesmo navegador pulava a tela (caso real 11/11: conta de teste criada no navegador do admin, ux_events sem onboarding_view). Agora a chave inclui o id do usuario. TEXTO: o passo 1 segue a preferencia de cronometro da Conta (ao entrar ou apos ler o card) e aponta onde mudar; o passo 2 perde a frase sobre nao haver corpo para examinar. | 1.6.158 (base: 1.6.157): ATIVACAO, RETENCAO E CONFIANCA NA NOTA. Medido em 11/11 (90 dias): 55 cadastros, 28 terminam a 1a demo, so 9 fazem as 3 e 4 pagam; a 1a nota tem mediana de 25 por cento e o novato perde ponto por formato (descrever achados do exame fisico 12 por cento, laboratorio 12, ultrassom 15). Pagantes ativos por semana desde o pagamento: 14, 8, 7, 4. (a) COMO FUNCIONA: antes da 1a estacao de quem nunca fez nenhuma, 4 passos (conversar, pedir o exame fisico pelo nome, pedir exames e interpretar em voz alta, hipotese e conduta) e teste opcional do microfone. Depois do controle de acesso e fora da Maratona; o Comecar reabre o loadStation dentro do gesto (audio iOS). (b) SUA SEMANA no mural: meta semanal (user_meta), progresso por dia, semanas seguidas, proxima estacao recomendada (area nunca treinada ou de menor media) e ate 3 estacoes para refazer (nota abaixo de 60 ha 7+ dias). RPC get_plano_semana; nao-assinante recebe so a proxima demo (trial_available), nunca id que a RLS nega. (c) EVOLUCAO: o resultado mostra a nota da tentativa anterior na mesma estacao. (d) MENSAGENS: avatar > Mensagens com contador; avisos publicados no admin (announcements), versao em produto dos e-mails ja enviados (message_template) e respostas de contestacao. O mural le os avisos do banco; a constante AVISO_INCIDENTE continua com precedencia. (e) DISCORDO DESTA CORRECAO: em cada item com perda de ponto, no resultado e no historico; contestar_item copia rotulo, nota e justificativa do eval_items no servidor. Tudo assincrono e silencioso: falha nunca quebra dashboard, resultado ou historico. Grader, comentador, ator, STT, TTS, cronometro, acesso e trial intocados. | 1.6.157 (base: 1.6.156): CORRETOR SEM TETO DE 3.000, RESERVA OPUS 5.5, SEM CACHE INUTIL. (a) max_tokens do corretor 3000 -> 8000: o raciocinio do Fable conta no teto e em 31% das correcoes o JSON saia cortado, a correcao era descartada e a nota vinha da reserva. (b) reserva Opus 4.8 -> Opus 5.5: no laboratorio, nas sessoes que cortavam, a nota guardada pelo Opus 4.8 concordava com o Fable em 67,9% dos itens e estava inflada em 1,31 ponto em media (ate 3,37); o Opus 5.5 concordou em 92,7%. (c) system do corretor e do comentador enviado como lista: o quick-api so aplica cache_control a system em texto, e esse cache era escrito e quase nunca lido. Prompt, leitura do JSON, guarda de coerencia e mapeamento de nota inalterados (mesmos 14 blocos verificados por hash no laboratorio). Ator, Maratona, acesso e trial intocados. | 1.6.156 (base: 1.6.155): SESSAO PERDIDA EM SILENCIO — saveHistory nao conferia o resultado do insert; 3 sessoes avaliadas pela IA nunca foram gravadas. Agora confere status, renova a sessao e repete uma vez, registra station_save_failed em ux_events e avisa o candidato. RETENCAO 100 -> 500 sessoes por usuario (o teto apagava historico de quem mais treina). 1.6.155 (base: 1.6.154): CI FASE 1 — 3 handlers inline expostos em window (examImgError, loadMarathonStationList, filterMarathonSearch): busca por sintese e filtro de origem da Maratona voltam a funcionar (§7/§8); meta app-version sincronizada. Sem mudanca de acesso. 1.6.154 (base: 1.6.153): GRADER — ATO FISICO e VIA-NAO-E-TERAPIA. (1) ATO FISICO: o simulador e por VOZ e nao tem corpo, manequim nem modelo para tocar; o candidato pede a manobra e a estacao devolve o achado por impresso. O prompt tratava "realiza Z"/"afere Y" como acao que so a EXECUCAO pontua (secao COMPONENTE FALTANTE, item b), entao o grader rebaixava por impossibilidade do MEIO. Caso medido (sessao 3f57eec0, 18/08, "Consulta de rotina em mulher adulta"): o candidato solicitou o exame fisico, o Chefe entregou, e ele interpretou os TRES subitens (sinais vitais/IMC, mamas, linfonodos); o grader deu 0,625 de 1,25 com a justificativa "citados, mas como leitura de resultado, nao exame ativo proprio" — nota correta 9,375 e nao 8,75. Mesma raiz do zero de 2,0 pts em "exame fisico abdominal NO MANEQUIM" (23/06). Nova secao ATO FISICO no systemPrompt: cumpre quem PEDE a manobra pelo nome e usa o achado devolvido; e PROIBIDO rebaixar por "apenas leu o resultado", "nao e exame ativo", "nao executou fisicamente" ou "nao fez no manequim". NAO e anistia: continua rebaixando quem nao pede exame fisico nenhum, quem pede "exame fisico" GENERICO onde o crit_adeq nomeia manobras (Giordano, Blumberg, Rovsing, altura uterina, BCF, edema de MMII, fundo de olho, toque, PA bilateral, IMC), e quem le achado de manobra que nunca pediu. Calibrado contra 500 sessoes reais (27/06-18/08, export do admin): das 28 rebaixas dessa familia, 1 era indevida e as demais eram legitimas por falta de nomeacao — a regra foi escrita para preservar essas. (2) evalCoherenceGuard (defesa em profundidade): novo _EVAL_MEIO_RX remove da justification, ANTES dos testes de admissao, so as clausulas que descrevem o MEIO ("apenas leu o resultado", "nao e exame ativo proprio", "nao executou no manequim", "nao palpou de fato"). Exige qualificador de MODO, entao "nao realizou exame fisico" puro NAO e removido e segue rebaixando; e "nao realizou fisicamente; e nao mencionou BCF" segue rebaixando pelo BCF. Sem isso a regra (3) conjuncao_incompleta desfaria o prompt novo. O vocabulario de admissao de falta ganhou tambem "nao nomeou/solicitou/pediu" — a secao ATO FISICO usa NOMEAR como o conceito operante, e sem esses verbos o guard ficaria cego para a propria redacao que o prompt novo induz. PROVA A/B: os 5.092 itens avaliados de 500 sessoes reais (27/06-18/08) foram replayados pelos dois guards em jsdom — 29 disparos na 1.6.153 e 29 na 1.6.154, ZERO diferencas: a excecao nao afrouxa nenhum rebaixamento historico. (3) VIA NAO E TERAPIA (REGRA DO ATO, verbo institui/prescreve/inicia): caso medido (sessao 8add1076, 17/08, "Dor abdominal intensa em homem adulto") — item binario "institui hidratacao venosa E analgesia" creditado cheio com a justificativa "instituiu acesso venoso com analgesia"; o candidato so disse "2 acessos venosos perifericos para administracao de analgesico, antibiotico e antitermico", hidratacao nunca foi dita. Acesso venoso nao e hidratacao, internacao nao e conduta, monitorizacao nao e tratamento, "antibiotico" generico nao cumpre criterio que exige espectro/classe nomeada; em criterio ligado por E cada componente precisa da propria evidencia. Prova de que nao era desconhecimento da regra: na MESMA chamada o item 12 foi rebaixado certo ("instituiu jejum mas nao mencionou sonda nasogastrica; criterio exige ambos"). (4) COMENTADOR: regra 11 — nunca repreender por "nao examinou"/"apenas leu o resultado"; o ensino legitimo e cobrar a manobra NOMEADA e a interpretacao. Sem mudanca no STT, TTS, cronometro, mic, impressos, trial ou caminho do assinante/admin. Nota anterior (1.6.152, base 1.6.151): CADEADO E PAYWALL nas estacoes listadas dentro do resumo de tema. Defeito medido em 16/08: get_tema_resumo montava a lista de estacoes com `where st.tema_id=t.id and s.status=\'active\'`, sem olhar trial_available nem o v_full que a propria funcao ja calculava. O abrirTema renderizava botao "Treinar" em TODAS e o treinarDoTema chamava loadStation direto — cujo guard (__hasActiveAccess !== true) NAO pega o trial, que tem true. Resultado: fetchStation, RLS devolve zero linhas, e o candidato recebia o alert "Estacao nao encontrada. Verifique a conexao com o Supabase.". Nos dois temas demo eram 7 de 8 e 3 de 4 estacoes bloqueadas; e como a unica abrivel do tema e justamente a demo que ele acabou de fazer (que aparece com badge "feita", sem botao), 100% dos botoes "Treinar" visiveis ao trial levavam ao erro. Mesmo modo de falha do P0 de 21/07 (§2, NAO REGREDIR: "a Maratona oferece estacoes que a RLS bloqueia ao abrir"), por uma porta criada depois. FIX: (a) SQL — get_tema_resumo devolve `bloqueada` por estacao e `plano_completo` no topo; o servidor e autoritativo porque o cliente nao consegue nem dar SELECT nessas linhas; para assinante/admin v_full e true, logo bloqueada e sempre false (payer-safe, conferido por SQL nos dois perfis). (b) abrirTema renderiza cadeado + botao "Assinar" e uma linha dizendo quantas estacoes do tema estao no plano completo, em vez de sumir com elas — paywall no pico do desejo, mesma decisao do acervo na v1.6.120. (c) treinarDoTema ganhou defesa em profundidade: id marcado como bloqueada vai para o paywall, nunca para o loadStation. (d) O botao Voltar do modo locked_station ja devolve ao resumo, porque o showAccessRequired captura a tela de origem pelo data-screen. Nenhuma leitura nova foi exposta: os nomes das estacoes do tema ja eram devolvidos antes; o que muda e o que acontece no clique. BONUS (§8, achado durante a varredura de onclick inline desta versao, nao relacionado ao cadeado): openExamsTab e closeChangePass eram chamadas de onclick inline mas NAO tinham window.X = X. Como o bloco e uma IIFE com "use strict", o onclick resolvia no escopo global e lancava ReferenceError. openExamsTab e o chip que o Chefe de estacao entrega em TODA solicitacao de impresso, com o texto "Toque para abrir na aba Exames" — o toque (e o Enter/Espaco do onkeydown) nao fazia nada desde a v1.6.54; o candidato so chegava ao impresso abrindo a aba Exames na mao, entao a falha era silenciosa. closeChangePass e o X do modal de troca de senha. Ambas expostas. Varredura completa: as 14 funcoes chamadas de onclick inline no arquivo agora resolvem no escopo global, provado em jsdom. Sem mudanca no grader, comentador, STT, TTS, cronometro, mic ou caminho do assinante/admin. Nota anterior (1.6.151): 1.6.151 (base: 1.6.150): GRADER — guard deterministico de coerencia label×justification. Auditoria de 448 sessoes achou ~24 itens (20 sessoes, maio-agosto) em que a justification do grader ADMITE nao-cumprimento do crit_adeq ("2 itens" com crit exigindo 3-4; "nao mencionou X" em criterio conjuntivo; "nao pontua item binario adequadamente" — caso 64b49915 de HOJE, item psicologo da UBS) e o level veio na banda cheia mesmo assim: o modelo raciocina certo no texto e erra o numero, e o reforco de prompt sozinho nao segurou. Novo evalCoherenceGuard() roda apos a resposta da IA, SO REBAIXA (nunca sobe) e SO na banda cheia, com 3 regras de alta precisao: (1) justification declara nao-credito ("nao pontua", "atinge parcial", "criterio inadequado"); (2) contagem admitida abaixo do piso do crit_adeq (parse de "K de N", "K itens", "apenas K", "K+" vs primeiro numero do criterio); (3) criterio conjuntivo (todos/ambos/os N, ou lista com virgula+E, sem "ou/pelo menos") com admissao de falta ("faltou", "nao mencionou") e sem afirmacao de completude. Excecoes que evitam falso-rebaixamento (calibradas na varredura: zero FP em ~100 creditos legitimos): criterio negativo ("NAO solicita exames hormonais"), itens de escuta/interrupcao, limiar aberto atingido, justification que afirma completude ("indicou as duas condutas"). Rebaixa para parcial (3 niveis) ou 0 (binario), loga eval_coherence_downgrade no debugLog e grava coherence_downgrade no eval_item (auditavel no sim_history). Cobre ~20 dos 24 casos reais; os 4 restantes (falta sem contagem em limiar aberto) ficam para o prompt. Reeval (admin) usa o mesmo caminho. Sem mudanca no fallback regex, comentador, STT, TTS, triggers ou caminho de assinatura. Nota anterior (1.6.150): STT — formas longas de modalidade no REQUEST_VOCAB. Caso real (sessao 6ad4c135, estacao demo do trial, colecistite): candidata pediu "ultrassonografia de abdome total" e o Deepgram transcreveu "solicitam alteracoes de abdomen total" — a palavra da modalidade sumiu, nenhum trigger casou e o Chefe respondeu "Nao consta." (perda em cascata dos itens 7-11). O REQUEST_VOCAB tinha apenas as formas curtas/faladas (ultrassom, raio-x) e a forma longa so entrava como keyterm quando aparecia no TITULO do impresso — nessa estacao o titulo usa "Ultrassom", entao "ultrassonografia" nao era keyterm nenhum. Adicionados ultrassonografia, radiografia e ecografia ao vocabulario fixo (15->18 termos fixos, dentro do teto de 30; multissilabos rendem melhor no keyterm prompting da Nova-3). Complemento do lado de dados (ja aplicado direto no banco, sem codigo): trigger_keywords "abdome total"/"abdomen total" adicionados ao impresso de USG de 12 estacoes onde o USG abdominal e o unico exame de imagem. Sem mudanca no grader, no comentador, no cronometro, no TTS nem no caminho do assinante/admin. Nota anterior (1.6.149): conversao do trial. Diagnostico medido: o paywall funcionava (nenhum trial passou de 3 sessoes em 30 dias), mas dois defeitos queimavam o lead antes da venda. (1) SESSAO SEM FALA NAO E MAIS SESSAO — endSim() so avaliava/salvava se simLive; qualquer saida depois do cronometro ligar disparava runEval+saveHistory e consumia uma das 3 gratis. 12 de 86 sessoes de trial (14%) tinham conversation:[]; uma lead perdeu as 3 em 83s/23s/66s sem nunca falar com o paciente. Agora doctorLog vazio sai sem avaliar, avisa o candidato e nao gasta credito; o servidor tambem protege (get_trial_status so conta sessao com fala de quem=medico). (2) MISS DETERMINISTICO NAO VIRA MAIS "Nao consta." — o REQUEST_RX contem `pedir` mas a alternacao de verbos do buildRules nao continha, entao "Vou pedir a carga viral" era classificada como tecnica, nada casava e o Chefe NEGAVA um impresso existente (custou 3,5 pts numa sessao real de 11 min, nota 1,70). runTechRules agora devolve se casou; no miss a fala segue para a IA, que tem a lista exaustiva de impressos e ja e instruida a dizer "Nao consta." quando cabe. REQ_VERBS ganhou pedir/trouxe/preench/notific/prescrev/receit/medicar/passar/confer/aferir/medir e duas EXAM_FAMILIES novas (ficha de notificacao/ESAVI e receituario/prescricao). (3) flattenOrientAtor deixou de ser whitelist fechado: chaves fora da lista eram descartadas em silencio, apagando impressos_disponiveis (10 estacoes), duvidas_da_paciente e comportamento_da_caderneta. (4) INSTRUMENTACAO do funil de entrada: station_open, mic_permission, first_utterance, station_exit_empty, station_eval_start via RPC log_ux_event (vocabulario fechado no servidor, sem PII, best-effort — falha nunca quebra a estacao), para medir os 56% que cadastram e nunca abrem uma estacao. Sem mudanca no grader, no comentador, no cronometro, no TTS/STT nem no caminho do assinante/admin.'
+  version: '1.6.190',
+  date: '2026-12-08',
+  notes: '1.6.190 (base: 1.6.189): LIMPEZA DA MARATONA COM IA (codigo morto). O card de fonte saiu na 1.6.94 e desde entao a Maratona usa sempre o banco. Sairam a funcao que gerava a estacao na Maratona (exemplos INEP, gravacao pending, retry e descarte do auditor), o painel de progresso da geracao e o CSS exclusivo dele, a pre-geracao em segundo plano, as variaveis de fonte e de proxima estacao, o campo source da fila, o seletor de dificuldade, o aviso de limite diario com seus listeners e a tag script do engine (o arquivo continua no repositorio, o admin usa). Quantidades da Maratona ficam 3, 5, 8 e 10, trial travado em 3. Sem mudanca em prompts, callAI, historico ou no caminho do banco. | 1.6.189 (base: 1.6.188): PORTUGUES PARA A PROVA. Campo Lingua materna na Conta (select Portugues, Espanhol, Outra ou Prefiro nao informar), gravado pela RPC set_minha_lingua_materna e lido junto com a checagem de exclusao em profiles (sem requisicao nova). Para quem marcou espanhol, depois de gravada a sessao avaliada por IA com mais de 300 s (mesma condicao do comentador), gerarPortuguesProva chama a IA (purpose lingua, opus-4-8, 500 tokens, uma tentativa) com as falas do medico e os itens do PEP, descarta a troca cujo disse nao aparece nas falas do medico (sem acento e sem maiuscula), grava sim_history.comentario_lingua e mostra o card Portugues para a prova abaixo da devolutiva, na s-eval e na revisao do historico. Tudo por textContent. Transcricao, corretor, comentador e devolutiva intocados; sem espanhol o caminho e identico ao anterior | 1.6.188 (base: 1.6.187): TELA TEMAS. Nova tela s-temas (so assinante e admin) com os temas de get_meus_temas agrupados por grande area, filtro por area, estacoes feitas, oficiais, media e uma etiqueta de estado do resumo (liberado, lido, libera apos a 1a estacao, em preparacao) com a acao correspondente: Ler resumo chama abrirTema com volta para Temas; Treinar chama loadStation com a proxima estacao do servidor e o voltar da estacao traz para Temas. Cartao Estudo por tema no painel abaixo das provas oficiais, com destaque do resumo para ler de menor media; link Temas na barra do topo. Nenhum caminho novo para resumo bloqueado; campo escopo nunca exibido. Eventos temas_view, tema_click e dash_click (temas, tema_ler); _resumoOrigem devolve temas e dash. Falha da RPC: mensagem e Tentar de novo na tela, cartao escondido. Trial, trial esgotado e nao confirmado sem nada novo. | 1.6.187 (base: 1.6.186): HISTORICO COM TODAS AS SESSOES. A lista da tela Historico pedia so as 100 sessoes mais recentes (loadHistory, limit=100) e quem tinha mais nao via as antigas. Agora busca em paginas de 50 (loadHistoryPage, nova, so desta tela), com Prefer count=exact na primeira para mostrar Mostrando N de TOTAL sessoes e botao Carregar mais antigas que acrescenta a proxima pagina sem recarregar a tela; sem Content-Range decide pelo tamanho da pagina. Contador de requisicao descarta resposta de lista substituida (troca de filtro, atualizar, voltar); sessao repetida por deslocamento do offset e descartada pelo id; falha na pagina seguinte mantem a lista e mostra linha de erro. Ordem started_at desc com id desc de desempate. loadHistory, renderDashPerf, tela Conta, acervo, radar e fallback do localStorage intocados. | 1.6.186 (base: 1.6.185): PAINEL, PARTE 3. Acervo: Feitas e Nao feitas e as 2 notas de cada cartao passam a vir de get_minhas_estacoes (uma linha por estacao feita, sem o corte de 100 sessoes do loadHistory), disparada em paralelo com fetchStations; falha, resposta fora de array ou excecao cai no caminho antigo (loadHistory, top 2). Conta: Estacoes realizadas = estacoes diferentes da mesma RPC; com falha, comportamento antigo. Sem mudanca em loadHistory, Historico, Meu desempenho, Maratona, acesso, login, paywall, trial, fetchStations, loadStation, prompts | 1.6.185 (base: 1.6.184): PAINEL DO ASSINANTE, PARTE 2. (1) Cartao Provas oficiais do INEP (assinante e admin) abaixo de Estacoes/Maratona, com feitas de total, barra e as edicoes em duas colunas, de get_plano_semana.inep; toque abre o acervo em Oficiais INEP (todas) + Nao feitas (opcao nova no filtro de origem, valor inep, tambem na Maratona); dash_click alvo cobertura; sem inep fica oculto. (2) Sua semana: sai a meta escolhida (fichas 3/5/7/10, Mudar meta, sequencia de semanas, set_meta_semanal e o evento plano_meta_set); entra o ritmo ate a prova, ceil((total - feitas) / max(1, ceil(dias / 7))), com teto de 21 por semana; dias pela mesma funcao da contagem (_diasAteProva). (3) Linha abaixo do nome: N simulacoes e media M% de sessoes_total e media_geral do servidor (sem o corte de 100), sem o trecho de area mais fraca; o total do servidor vence em qualquer ordem de chegada; sem ele vale o calculo local. Meu desempenho ganha a legenda Ultimas 100 sessoes acima de 100. (4) Selo Oficial INEP <edicao> no bloco Sua proxima estacao quando recomendada.edicao vem preenchido. Sem mudanca em acesso, login, paywall, loadHistory, trial, prompts ou voz. | 1.6.184 (base: 1.6.183): PAINEL DO ASSINANTE, PARTE 1. (1) Contagem para a prova pratica de 14/03/2027 (anuncio MEC/INEP de 12/11/2026) abaixo do nome, todos os perfis: constante PROVA_PRATICA, dias de calendario no horario de Brasilia como na landing; renderCountdownINEP, que estava morta, agora preenche dash-prova. (2) Estado S no dash-trial-hero para assinante e admin: Sua proxima estacao com get_plano_semana.recomendada (plano completo), motivo igual ao Sua semana, Comecar agora chama loadStation no proprio clique e registra dash_click alvo hero_assinante; dash_view manda hero S. Com S visivel, classe dth-s: Estacoes e Maratona compactas lado a lado e Proxima recomendada escondida no Sua semana (por CSS, sobrevive aos redesenhos). Sem recomendacao, painel como antes. (3) Estacao do dia removida (card, renderStationOfDay, CSS e alvo estacao_dia). (4) Cartao de Avisos nasce oculto e sem o texto fixo do Instagram; renderAvisos intacto. (5) Trial e trial esgotado: dash-stats fica no texto padrao e sem o botao Treinar area agora. Acesso, login, paywall e prompts intocados. | 1.6.183 (base: 1.6.182): PAINEL DO TRIAL NA PRIMEIRA VISITA. Bloco de destaque dash-trial-hero no topo do painel, so para trial e trial esgotado: A (3 restantes) Sua primeira estacao gratis com Comecar agora; B (1 ou 2) Voce ainda tem N estacoes gratis com Fazer a proxima; C (esgotado) Voce concluiu as 3 estacoes gratis com link do checkout (origem dash_trial, sem preco, total via _ctaContarExtras). A estacao vem de get_plano_semana.recomendada (servidor), o clique chama loadStation dentro do gesto. Com o bloco visivel saem da frente (classe no s-dashboard, CSS com important) Maratona do painel, Sua proxima demo e Estacao do dia; Desempenho so no estado A. Falha do plano ou estado incerto: bloco oculto e painel como antes. Eventos novos dash_view (uma vez por pagina) e dash_click (estacoes, maratona, estacao_dia, desempenho, treinar_fraca, hero_trial, hero_assinar), por listener em captura que so registra. Assinante e admin: painel identico. | 1.6.182 (base: 1.6.181): PRIVACIDADE E COOKIES NA CONTA. Cartao proprio em Minha conta, depois de Aparencia: linha de estado (ainda nao escolheu, aceitos ou recusados em DD/MM/AAAA, via RoConsent.estado, so textContent, data formatada por string), texto fixo, botao Alterar minha escolha (data-ro-cookies, o consent.js reabre o banner) e link da politica. Ouvinte unico em RoConsent.aoMudar atualiza a linha. Link pequeno antigo do cartao Plano vigente removido. O item Preferencias de cookies sai do menu do avatar (botao e listener removidos): a escolha passa a ser so em Minha conta. consent.js, acesso, trial e login intocados. | 1.6.181 (base: 1.6.180): CAPTURA DA ORIGEM NO CADASTRO (S2). So com RoConsent.aceito(): no primeiro login de conta nova (ate 7 dias) a origem do clique (URL ou cookie de origem lido via RoConsent.origem) vai para registrar_atribuicao, uma vez por usuario (flag local ro_attr_id, ate 3 tentativas); aceitou depois no hub registra; recusou depois chama apagar_minha_atribuicao (RoConsent.aoMudar e verificacao a cada login). Links de checkout do app (_kiwifyLink e paywall) ganham sck e utm_content/utm_term do anuncio, com os rotulos de superficie intactos; sem aceite saem iguais. Conversao Cadastro passa a contar quem entra pelo Google com conta nova, uma vez (flag ro_cadastro_conv_id), sem e-mail nem id. consent.js v1.1 (aoMudar e origem), include com v=2. Tudo fire-and-forget depois da tela: login, paywall e caminho do assinante e do admin intocados. | 1.6.180 (base: 1.6.179): ROTULOS DE CHECKOUT DA CONTA. O link do cartao Sem assinatura ativa (menu da conta) saia sem UTM e passa a usar _kiwifyLink(conta_inativa); o botao Assinar acesso ilimitado do trial na tela Conta saia com o UTM do paywall (blocked_screen) e passa a usar _kiwifyLink(conta_trial), mantendo data-ux-origem=conta. Rotulo de superficie (utm_source=app), sem dado pessoal e sem depender de consentimento. Paywall (ACCESS_CONFIG.utm), banner do trial, card do resultado, mensagens e porta do convite intocados. Sem mudanca de acesso, trial, login ou banco. | 1.6.179 (base: 1.6.178): FILTRO BASICO DO ACERVO. O banco grava stations.complexity como simple/medium/advanced, mas o filtro de dificuldade e o selo do card procuravam basic, valor que nao existe: Basico mostrava zero estacoes e as basicas ficavam sem selo. Option do filtro agora usa value=simple e complexityBadge tem a chave simple (basic mantido como apelido). Logica do filtro, demais filtros, trial e caminho do assinante inalterados. | 1.6.178 (base: 1.6.177): TEMPO LIMITE DE 60 S NA TRANSCRICAO (incidente do Deepgram em 18/11, tela presa em Transcrevendo). fetch do transcribe com AbortController, na primeira chamada e na repeticao depois do 401; ao estourar, o tbox diz A transcricao demorou. Toque no microfone e fale de novo. Gravacao, envio e parametros do STT identicos. | 1.6.177 (base: 1.6.176): CONSENT.JS GANHA O ATRIBUTO data-sem-banner (usado so no obrigado do site, que redireciona sozinho). Copia identica a da raiz; o simulador nao usa o atributo e nada muda nele. | 1.6.176 (base: 1.6.175): TEXTO DO AVISO DE COOKIES (so texto, nos dois consent.js). O aviso fica curto: so a finalidade e o link da politica, sem repetir a lista de cookies, que continua na secao 12 da politica. Nenhuma logica muda; copia identica a da raiz conferida pelo portao 8. Caminho do assinante, trial e admin intacto. | 1.6.175 (base: 1.6.174): CONSENTIMENTO DE COOKIES. A politica de privacidade prometia banner antes de qualquer cookie de publicidade, e a tag do Google Ads rodava sem consentimento. A tag fixa sai do head; o consent.js (copia identica a da raiz do site, conferida pelo portao 8) so carrega a tag depois do Aceitar, com Consent Mode v2 e sem personalizacao de anuncios. Banner so nas telas-hub: nunca no login, no paywall, na estacao nem no resultado; acima da barra inferior, abaixo dos modais. Conversao Cadastro so com consentimento (RoConsent.aceito). Preferencias de cookies no menu do usuario e na Conta reabrem o banner. Login, cadastro, Turnstile, acesso, trial, paywall e caminho do assinante e do admin intocados. | 1.6.174 (base: 1.6.173): FUNIL DO TRIAL. Card de compra no resultado do trial desde a 1a estacao (eval-trial-cta, depois da devolutiva): restantes, total do plano completo ao vivo do stations_catalog (sem numero fixo), Assinar com utm eval_trial_N e Fazer a proxima gratis pela recomendada de get_plano_semana. Eventos novos: paywall_view no showAccessRequired, checkout_click por um listener de documento em captura (origens paywall, trial_banner, conta, mensagens, invite_gate, eval_trial), trial_cta_view e trial_cta_click. Banner do trial ganha UTM propria (trial_banner). Href e UTM do btn-acquire-access intocados; assinante e admin sem mudanca. | 1.6.173 (base: 1.6.172): TEXTO DO PAYWALL (so texto, duas strings). Cadeado (locked_station) e trial esgotado deixam de usar a frase proibida do portao 7: agora plano completo e estacoes das provas oficiais do INEP e de curadoria, sem numero de estacoes (nao envelhece). Titulos, trecho do trial restante, botoes, links, acesso, trial e caminho do assinante e do admin intocados. | 1.6.172 (base: 1.6.171): FALAS DIVIDIDAS POR ROTULO (so codigo, nenhum prompt muda). renderReply divide a resposta da IA a cada rotulo de interlocutor no inicio de linha (Chefe de estacao, Paciente, nome do paciente e do acompanhante), nao so no primeiro Chefe. Parte do paciente que fica vazia depois de tirar rubrica nao gera bolha, voz nem turno (405 de 877 sessoes desde 01/07 tinham turno de paciente vazio). Fala do paciente depois do Chefe sai como paciente, na voz do paciente (18 turnos do Chefe com Paciente: dentro). speak ignora texto vazio. Nao consta. sem rotulo: Chefe so se a ultima fala do medico foi pedido de exame (REQUEST_RX), senao paciente, acentuado (decisao do Bruno 15/11; 60 de 473). Revisao do historico e tela de resultado pulam turno de paciente vazio e dividem o turno antigo, so na exibicao | 1.6.171 (base: 1.6.170): NAO CONSTA DO PACIENTE SEM ETIQUETA (prompt do ator). Decisao do Bruno (15/11): dado que o roteiro nao traz e Nao consta, para sintoma, antecedente e dado pessoal ou social, nunca negativa. Medido em 14/11 (30 dias, 94 sessoes): 20 sessoes com a etiqueta X: nao consta (Nausea e vomito: nao consta, Procedencia: nao consta), ensinada pelo exemplo CORRETO da regra 1 e pela excecao da regra 4; e o anti-vazamento dizia NAO SENTE, o que empurrava a negar. Agora uma regra unica de DADO AUSENTE: pergunta simples sobre dado ausente vira so Nao consta; pergunta com varios itens responde os que existem e fecha com um unico o resto nao consta; nenhum item presente vira so Nao consta; etiqueta proibida tambem para dado pessoal; nunca trocar por negativa nem afirmacao. PRECEDENCIA DO ROTEIRO: resposta geral dos dados (nao tenho doenca nenhuma) cobre pergunta do mesmo assunto (ja teve trombose), mas nao sintoma atual. Exemplos novos (febre, Maria, cirurgia, trombose). Anti-vazamento: sintoma nao listado e informacao ausente, Nao consta se perguntado. REPLAY NO STAGING (15/11): etiqueta e negativa zeradas, mas (a) sinonimo do roteiro virava Nao consta (Benedito, roteiro com pressao alta, pergunta sobre doenca cardiovascular, Nao consta em 3 de 3): a precedencia agora manda procurar resposta do mesmo assunto com outras palavras antes de dizer Nao consta; (b) 4 de 18 respostas puras vieram sem acento: o ramo do paciente do renderReply acentua nao consta na tela e na voz, mantendo a maiuscula; ramo do Chefe intocado. Proibicoes de inventar, Chefe com Nao consta para impresso inexistente, resposta vazia em silencio, modelo do ator, max_tokens, corretor, comentador, STT, TTS, acesso e caminho do assinante intocados. | 1.6.170 (base: 1.6.169): TRES AJUSTES DO CHEFE DE ESTACAO (sessoes reais de 14/11). (a) LEITURA DE ACHADOS NAO REENTREGA O IMPRESSO: Exame fisico verificamos que... temperatura normal, 150 batimentos casava PROC_RX e o Chefe dizia Segue EXAME FISICO de novo (3 de 4 sessoes do mesmo assinante). Agora vira Achados registrados quando valem juntas: todo impresso que a fala entregaria ja foi entregue na sessao, a fala nao tem verbo de pedido (REQUEST_RX) e tem 2 ou mais termos de achado (normal, elevada, diminuida, regular, presente, ausente, positivo, negativo... ou numero com bpm, mmHg, graus C, por cento, batimentos, quilo). Solicito novamente o exame fisico continua entregando; fala com hipotese ou conduta segue com Conduta registrada. (b) PEDIDO EM GERUNDIO COM ESTAR: REQUEST_RX ganhou estar realizando, solicitando, pedindo, requisitando, colhendo e coletando (recomendo estar realizando os testes rapidos de IST nao virava pedido). Gerundio solto continua fora: esta realizando algum tratamento e pergunta. (c) NAO CONSTA ACENTUADO: Chefe de estacao: Nao consta. da IA sai na tela e na voz como Nao consta com til. Prompts, modelos, corretor, comentador, ator, STT, TTS, entrega multipla da 1.6.167, card da 1.6.168, acesso e caminho do assinante intocados. | 1.6.169 (base: 1.6.168): CREDITO DAS IMAGENS. Decisao do Bruno (14/11): o credito completo de cada imagem de impresso (autor, obra, licenca, fonte e imagem modificada quando o campo modified traz o texto da modificacao, como recorte da pagina da prova, e nada quando traz nao) aparece num bloco recolhido Creditos das imagens na tela de resultado e na revisao do historico; durante o atendimento, nenhum credito, porque o titulo do arquivo e o nome do artigo costumam nomear o diagnostico. images e image_credits casam por indice; imagem sem credito registrado (as do INEP) nao mostra nada e, sem nenhuma, o bloco fica oculto. No historico le so a coluna exams da estacao; se a RLS negar, nada aparece. Link de fonte so https, sem aspas. Silencioso em qualquer falha. Atendimento, impressos, corretor, comentador, ator, STT, TTS, acesso, trial e caminho do assinante intocados. | 1.6.168 (base: 1.6.167): ONDE ESTAO OS SEUS PONTOS ENSINA O PEDIDO DE EXAMES. O card das 3 primeiras sessoes ignorava os itens de solicitar exames. Medido em 90 dias: quem pede os exames laboratoriais de forma generica recebe o impresso e fica em 58 por cento no item (12 zeros em 39), contra 73 por cento de quem nomeia 3 ou mais; o INEP so conta o que foi nomeado antes de o impresso chegar (PEP 2024.2). Nova categoria Pedido de exames, primeira da lista (todo item de solicitar, menos negativos e nao-exames: acompanhante, enfermagem, acesso venoso, monitorizacao, procedimento, transfusao, cartao, caderneta): nomeie cada exame antes de receber o impresso; no exame fisico, diga cada dado. Nada muda na entrega de impressos, no corretor ou na nota. | 1.6.167 (base: 1.6.166): (a) IMPRESSOS ANUNCIADOS JUNTOS SAO TODOS ENTREGUES. No renderReply do Chefe, matchEx era uma variavel so: com dois impressos ficava o ultimo que casou, a tela mostrava so a 1a frase da IA e o outro impresso nunca chegava (4 casos em 45 dias; 14/11, trial na demo de colecistite: tela dizia segue o IMPRESSO 2, entregou o 3, o laboratorio nunca chegou). Agora entrega todos os citados, na ordem: impresso N com limite de numero, titulo inteiro, e o prefixo de 8 letras so quando e unico. Cada um sai como Segue titulo, com chip e aba Exames. REQUEST_RX ganhou quero fazer, para a fala cair nas regras. (b) MICROFONE NEGADO: o relogio para e a tela ensina a liberar (cadeado do endereco, Permitir), com Tentar de novo e Continuar digitando; o tempo parado nao conta na duracao. 45 dias: 5 leads so com microfone negado, 1 sessao cada, nota media 13 por cento, nenhum assinou. Eventos mic_ajuda_view, mic_ajuda_ok e mic_ajuda_digitar. Captura de voz, STT, ator, TTS, corretor, acesso e caminho do assinante intocados. | 1.6.166 (base: 1.6.165): RESUMO DE TEMA. (a) CARD NA 1a SESSAO DO TEMA: carregarResumoCTA era chamado antes do runEval, a sessao ainda nao estava gravada e get_resumo_da_estacao negava o card; em 108 de 295 sessoes (37 por cento, 90 dias) o card nunca apareceu. Agora carrega depois do saveHistory/updateHistory, com os itens avaliados. (b) FUNIL: resumo_card_skip, resumo_card_shown, resumo_card_click, resumo_open, resumo_secao_open, resumo_foco_click e resumo_fim via log_ux_event, com station_id explicito (na revisao do historico o global station e outra estacao). (c) RESUMO LIGADO AO ERRO: o card diz quantos itens o aluno perdeu e quantos o resumo explica (get_resumo_ancoras); a tela do resumo abre com a lista dos itens perdidos, cada um levando ao trecho, e destaca o bloco que contem cada trecho. Trecho ausente do corpo nao aparece. (d) LEITURA CURTA: abertas a secao Roteiro de 10 minutos e a Tabela ou A sequencia; as demais recolhidas com tempo de leitura; secao com trecho do aluno abre sozinha; corpo sem secoes ou sem roteiro e tabela fica todo aberto como antes. Meta com Essencial e Completo. Corrigido o plural do card (estacaoões). Sem onclick inline novo; listeners em containers estaticos com guarda. Mic, STT, ator, TTS, cronometro, corretor, acesso, trial e caminho do assinante intocados. | 1.6.165 (base: 1.6.164): TEXTOS DO LINK DE ACESSO. Com a quick-api v4.43 o link assinado do e-mail tambem loga quem nao assina (ativacao do trial), com validade de 7 dias; assinante segue com 30. A mensagem de link expirado deixa de citar 30 dias e manda abrir o e-mail mais recente; a de link invalido deixa de falar em e-mail da compra. Nenhuma mudanca de logica, acesso, trial ou caminho do assinante. | 1.6.164 (base: 1.6.163): TELA DE ANALISE E SESSAO GRAVADA CERTA. (a) CORRIDA NO RESULTADO: durante a analise (mediana 43 s, p90 63 s, 30 dias) os botoes Recomecar, Outra estacao e Inicio ficavam visiveis; o runEval le station, doctorLog, fullTranscript, examLog e simStartedAt so DEPOIS da resposta da IA, e o startSim zera esses globais. Caso real 13/11 21:10 (feelicht, demo colecistite): 15 falas, Recomecar 4 s depois do fim, a nota da 1a sessao foi gravada com o inicio, a transcricao vazia e os exames da 2a; a transcricao real se perdeu. 5 casos desde agosto. Agora o runEval copia esses dados no inicio e grava a partir da copia; se outra estacao comecou no meio, grava igual mas nao desenha nada na tela da sessao nova. (b) TELA DE ANALISE: painel com 3 etapas (correcao pelo PEP, devolutiva, salvando), tempo decorrido e aviso de que leva menos de 1 minuto; nota, PEP, devolutiva e card do resumo so aparecem quando a correcao termina; os botoes de navegacao so aparecem quando a sessao foi gravada. Se passar de 150 s, os botoes voltam com aviso, e sair passa a ser seguro porque a gravacao continua da copia. A transcricao fica disponivel durante a espera. Duracao gravada, prompt do corretor, comentador, guard de coerencia, ator, STT, TTS, acesso, trial e caminho do assinante intocados. | 1.6.163 (base: 1.6.162): CONTATO VISUAL — ESCOPO FECHADO. (a) O prompt do corretor passa a dizer explicitamente que a regra vale so para o componente nao verbal; postura empatica, acolhimento, cordialidade e escuta continuam avaliados pela fala com o mesmo rigor, e item sem componente nao verbal nao muda. (b) _EVAL_MEIO_RX mais estreito: remove so a clausula do contato visual (ate a virgula), sem engolir o texto anterior, para que admissao de falta na mesma frase (nao se apresentou, contato visual nao verificavel) continue rebaixando. Replay do guard em 7.889 itens reais (120 dias): 1.6.161, 1.6.162 e 1.6.163 com o mesmo resultado. | 1.6.162 (base: 1.6.161): CORRETOR — CONTATO VISUAL NAO E OBSERVAVEL POR VOZ. Medido em 13/11: 26 estacoes ativas tem item com contato visual (inclusive a demo da caneta e as 2022/1 de MFC) e 40 perdas de ponto em 90 dias foram justificadas com contato visual nao verificavel na transcricao; na demo da caneta o item Postura perdia metade em quase toda sessao. Mesma raiz do ATO FISICO (1.6.154): punir pela impossibilidade do meio. Nova secao no prompt do corretor: componente nao verbal conta como cumprido, o nivel e decidido pelo que aparece na fala, e continua rebaixando fala rispida, interrupcao, desrespeito. Comentador ganhou a regra 12 (nao comentar contato visual nem postura fisica). Ator, STT, TTS, acesso e caminho do assinante intocados. | 1.6.161 (base: 1.6.160): (a) CTRL+P IMPRIME SO A TELA ATIVA. Desde a 1.6.128 o bloco @media print tinha perdido o {display:none} da lista de telas e passou a forcar display:block em todas: o Ctrl+P no historico saia com a tela de Configuracao legada (so placeholders, nenhuma chave real), o acervo, a estacao vazia e o resultado anterior. Agora so a .screen.active imprime, sem botoes, navegacao, banner do trial, menu do usuario e Discordo. O Gerar PDF (iframe proprio) nao muda. (b) REAVALIAR NO HISTORICO volta a ser so do admin: REEVAL_HIST_TODOS=false, a liberacao temporaria de 22/07 (caso Clara) terminou. O Reavaliar com IA do resultado degradado (s-eval) continua para todos. | 1.6.160 (base: 1.6.159): ONDE ESTAO OS SEUS PONTOS. Medido em 13/11: na 1a sessao da vida a mediana e 27 por cento na demo de colecistite (24 novatos), 39 no atraso menstrual e 46 na caneta; o novato perde ponto em itens que cobram falar em voz alta (descrever achados do exame fisico 29 por cento do item, conduta 26, ultrassom 29). Nas 3 primeiras sessoes do usuario, o resultado ganha um card que soma os pontos perdidos nesses itens (achados, hipotese, conduta) e diz como pontuar cada um. Trial com credito e 1a vez na estacao: avisa que refazer uma vez nao consome outra estacao gratis (regra do get_trial_status de 13/11). Fora da Maratona e da reavaliacao; assincrono e silencioso, falha nunca quebra a tela. Grader, comentador, ator, STT, TTS, cronometro, acesso e caminho do assinante/admin intocados. | 1.6.159 (base: 1.6.158): COMO FUNCIONA POR USUARIO. A marca de ja visto era a chave rv_onb_ok do navegador, compartilhada entre contas: quem abria uma estacao com uma conta que ja tinha sessoes gravava a marca, e qualquer conta nova no mesmo navegador pulava a tela (caso real 11/11: conta de teste criada no navegador do admin, ux_events sem onboarding_view). Agora a chave inclui o id do usuario. TEXTO: o passo 1 segue a preferencia de cronometro da Conta (ao entrar ou apos ler o card) e aponta onde mudar; o passo 2 perde a frase sobre nao haver corpo para examinar. | 1.6.158 (base: 1.6.157): ATIVACAO, RETENCAO E CONFIANCA NA NOTA. Medido em 11/11 (90 dias): 55 cadastros, 28 terminam a 1a demo, so 9 fazem as 3 e 4 pagam; a 1a nota tem mediana de 25 por cento e o novato perde ponto por formato (descrever achados do exame fisico 12 por cento, laboratorio 12, ultrassom 15). Pagantes ativos por semana desde o pagamento: 14, 8, 7, 4. (a) COMO FUNCIONA: antes da 1a estacao de quem nunca fez nenhuma, 4 passos (conversar, pedir o exame fisico pelo nome, pedir exames e interpretar em voz alta, hipotese e conduta) e teste opcional do microfone. Depois do controle de acesso e fora da Maratona; o Comecar reabre o loadStation dentro do gesto (audio iOS). (b) SUA SEMANA no mural: meta semanal (user_meta), progresso por dia, semanas seguidas, proxima estacao recomendada (area nunca treinada ou de menor media) e ate 3 estacoes para refazer (nota abaixo de 60 ha 7+ dias). RPC get_plano_semana; nao-assinante recebe so a proxima demo (trial_available), nunca id que a RLS nega. (c) EVOLUCAO: o resultado mostra a nota da tentativa anterior na mesma estacao. (d) MENSAGENS: avatar > Mensagens com contador; avisos publicados no admin (announcements), versao em produto dos e-mails ja enviados (message_template) e respostas de contestacao. O mural le os avisos do banco; a constante AVISO_INCIDENTE continua com precedencia. (e) DISCORDO DESTA CORRECAO: em cada item com perda de ponto, no resultado e no historico; contestar_item copia rotulo, nota e justificativa do eval_items no servidor. Tudo assincrono e silencioso: falha nunca quebra dashboard, resultado ou historico. Grader, comentador, ator, STT, TTS, cronometro, acesso e trial intocados. | 1.6.157 (base: 1.6.156): CORRETOR SEM TETO DE 3.000, RESERVA OPUS 5.5, SEM CACHE INUTIL. (a) max_tokens do corretor 3000 -> 8000: o raciocinio do Fable conta no teto e em 31% das correcoes o JSON saia cortado, a correcao era descartada e a nota vinha da reserva. (b) reserva Opus 4.8 -> Opus 5.5: no laboratorio, nas sessoes que cortavam, a nota guardada pelo Opus 4.8 concordava com o Fable em 67,9% dos itens e estava inflada em 1,31 ponto em media (ate 3,37); o Opus 5.5 concordou em 92,7%. (c) system do corretor e do comentador enviado como lista: o quick-api so aplica cache_control a system em texto, e esse cache era escrito e quase nunca lido. Prompt, leitura do JSON, guarda de coerencia e mapeamento de nota inalterados (mesmos 14 blocos verificados por hash no laboratorio). Ator, Maratona, acesso e trial intocados. | 1.6.156 (base: 1.6.155): SESSAO PERDIDA EM SILENCIO — saveHistory nao conferia o resultado do insert; 3 sessoes avaliadas pela IA nunca foram gravadas. Agora confere status, renova a sessao e repete uma vez, registra station_save_failed em ux_events e avisa o candidato. RETENCAO 100 -> 500 sessoes por usuario (o teto apagava historico de quem mais treina). 1.6.155 (base: 1.6.154): CI FASE 1 — 3 handlers inline expostos em window (examImgError, loadMarathonStationList, filterMarathonSearch): busca por sintese e filtro de origem da Maratona voltam a funcionar (§7/§8); meta app-version sincronizada. Sem mudanca de acesso. 1.6.154 (base: 1.6.153): GRADER — ATO FISICO e VIA-NAO-E-TERAPIA. (1) ATO FISICO: o simulador e por VOZ e nao tem corpo, manequim nem modelo para tocar; o candidato pede a manobra e a estacao devolve o achado por impresso. O prompt tratava "realiza Z"/"afere Y" como acao que so a EXECUCAO pontua (secao COMPONENTE FALTANTE, item b), entao o grader rebaixava por impossibilidade do MEIO. Caso medido (sessao 3f57eec0, 18/08, "Consulta de rotina em mulher adulta"): o candidato solicitou o exame fisico, o Chefe entregou, e ele interpretou os TRES subitens (sinais vitais/IMC, mamas, linfonodos); o grader deu 0,625 de 1,25 com a justificativa "citados, mas como leitura de resultado, nao exame ativo proprio" — nota correta 9,375 e nao 8,75. Mesma raiz do zero de 2,0 pts em "exame fisico abdominal NO MANEQUIM" (23/06). Nova secao ATO FISICO no systemPrompt: cumpre quem PEDE a manobra pelo nome e usa o achado devolvido; e PROIBIDO rebaixar por "apenas leu o resultado", "nao e exame ativo", "nao executou fisicamente" ou "nao fez no manequim". NAO e anistia: continua rebaixando quem nao pede exame fisico nenhum, quem pede "exame fisico" GENERICO onde o crit_adeq nomeia manobras (Giordano, Blumberg, Rovsing, altura uterina, BCF, edema de MMII, fundo de olho, toque, PA bilateral, IMC), e quem le achado de manobra que nunca pediu. Calibrado contra 500 sessoes reais (27/06-18/08, export do admin): das 28 rebaixas dessa familia, 1 era indevida e as demais eram legitimas por falta de nomeacao — a regra foi escrita para preservar essas. (2) evalCoherenceGuard (defesa em profundidade): novo _EVAL_MEIO_RX remove da justification, ANTES dos testes de admissao, so as clausulas que descrevem o MEIO ("apenas leu o resultado", "nao e exame ativo proprio", "nao executou no manequim", "nao palpou de fato"). Exige qualificador de MODO, entao "nao realizou exame fisico" puro NAO e removido e segue rebaixando; e "nao realizou fisicamente; e nao mencionou BCF" segue rebaixando pelo BCF. Sem isso a regra (3) conjuncao_incompleta desfaria o prompt novo. O vocabulario de admissao de falta ganhou tambem "nao nomeou/solicitou/pediu" — a secao ATO FISICO usa NOMEAR como o conceito operante, e sem esses verbos o guard ficaria cego para a propria redacao que o prompt novo induz. PROVA A/B: os 5.092 itens avaliados de 500 sessoes reais (27/06-18/08) foram replayados pelos dois guards em jsdom — 29 disparos na 1.6.153 e 29 na 1.6.154, ZERO diferencas: a excecao nao afrouxa nenhum rebaixamento historico. (3) VIA NAO E TERAPIA (REGRA DO ATO, verbo institui/prescreve/inicia): caso medido (sessao 8add1076, 17/08, "Dor abdominal intensa em homem adulto") — item binario "institui hidratacao venosa E analgesia" creditado cheio com a justificativa "instituiu acesso venoso com analgesia"; o candidato so disse "2 acessos venosos perifericos para administracao de analgesico, antibiotico e antitermico", hidratacao nunca foi dita. Acesso venoso nao e hidratacao, internacao nao e conduta, monitorizacao nao e tratamento, "antibiotico" generico nao cumpre criterio que exige espectro/classe nomeada; em criterio ligado por E cada componente precisa da propria evidencia. Prova de que nao era desconhecimento da regra: na MESMA chamada o item 12 foi rebaixado certo ("instituiu jejum mas nao mencionou sonda nasogastrica; criterio exige ambos"). (4) COMENTADOR: regra 11 — nunca repreender por "nao examinou"/"apenas leu o resultado"; o ensino legitimo e cobrar a manobra NOMEADA e a interpretacao. Sem mudanca no STT, TTS, cronometro, mic, impressos, trial ou caminho do assinante/admin. Nota anterior (1.6.152, base 1.6.151): CADEADO E PAYWALL nas estacoes listadas dentro do resumo de tema. Defeito medido em 16/08: get_tema_resumo montava a lista de estacoes com `where st.tema_id=t.id and s.status=\'active\'`, sem olhar trial_available nem o v_full que a propria funcao ja calculava. O abrirTema renderizava botao "Treinar" em TODAS e o treinarDoTema chamava loadStation direto — cujo guard (__hasActiveAccess !== true) NAO pega o trial, que tem true. Resultado: fetchStation, RLS devolve zero linhas, e o candidato recebia o alert "Estacao nao encontrada. Verifique a conexao com o Supabase.". Nos dois temas demo eram 7 de 8 e 3 de 4 estacoes bloqueadas; e como a unica abrivel do tema e justamente a demo que ele acabou de fazer (que aparece com badge "feita", sem botao), 100% dos botoes "Treinar" visiveis ao trial levavam ao erro. Mesmo modo de falha do P0 de 21/07 (§2, NAO REGREDIR: "a Maratona oferece estacoes que a RLS bloqueia ao abrir"), por uma porta criada depois. FIX: (a) SQL — get_tema_resumo devolve `bloqueada` por estacao e `plano_completo` no topo; o servidor e autoritativo porque o cliente nao consegue nem dar SELECT nessas linhas; para assinante/admin v_full e true, logo bloqueada e sempre false (payer-safe, conferido por SQL nos dois perfis). (b) abrirTema renderiza cadeado + botao "Assinar" e uma linha dizendo quantas estacoes do tema estao no plano completo, em vez de sumir com elas — paywall no pico do desejo, mesma decisao do acervo na v1.6.120. (c) treinarDoTema ganhou defesa em profundidade: id marcado como bloqueada vai para o paywall, nunca para o loadStation. (d) O botao Voltar do modo locked_station ja devolve ao resumo, porque o showAccessRequired captura a tela de origem pelo data-screen. Nenhuma leitura nova foi exposta: os nomes das estacoes do tema ja eram devolvidos antes; o que muda e o que acontece no clique. BONUS (§8, achado durante a varredura de onclick inline desta versao, nao relacionado ao cadeado): openExamsTab e closeChangePass eram chamadas de onclick inline mas NAO tinham window.X = X. Como o bloco e uma IIFE com "use strict", o onclick resolvia no escopo global e lancava ReferenceError. openExamsTab e o chip que o Chefe de estacao entrega em TODA solicitacao de impresso, com o texto "Toque para abrir na aba Exames" — o toque (e o Enter/Espaco do onkeydown) nao fazia nada desde a v1.6.54; o candidato so chegava ao impresso abrindo a aba Exames na mao, entao a falha era silenciosa. closeChangePass e o X do modal de troca de senha. Ambas expostas. Varredura completa: as 14 funcoes chamadas de onclick inline no arquivo agora resolvem no escopo global, provado em jsdom. Sem mudanca no grader, comentador, STT, TTS, cronometro, mic ou caminho do assinante/admin. Nota anterior (1.6.151): 1.6.151 (base: 1.6.150): GRADER — guard deterministico de coerencia label×justification. Auditoria de 448 sessoes achou ~24 itens (20 sessoes, maio-agosto) em que a justification do grader ADMITE nao-cumprimento do crit_adeq ("2 itens" com crit exigindo 3-4; "nao mencionou X" em criterio conjuntivo; "nao pontua item binario adequadamente" — caso 64b49915 de HOJE, item psicologo da UBS) e o level veio na banda cheia mesmo assim: o modelo raciocina certo no texto e erra o numero, e o reforco de prompt sozinho nao segurou. Novo evalCoherenceGuard() roda apos a resposta da IA, SO REBAIXA (nunca sobe) e SO na banda cheia, com 3 regras de alta precisao: (1) justification declara nao-credito ("nao pontua", "atinge parcial", "criterio inadequado"); (2) contagem admitida abaixo do piso do crit_adeq (parse de "K de N", "K itens", "apenas K", "K+" vs primeiro numero do criterio); (3) criterio conjuntivo (todos/ambos/os N, ou lista com virgula+E, sem "ou/pelo menos") com admissao de falta ("faltou", "nao mencionou") e sem afirmacao de completude. Excecoes que evitam falso-rebaixamento (calibradas na varredura: zero FP em ~100 creditos legitimos): criterio negativo ("NAO solicita exames hormonais"), itens de escuta/interrupcao, limiar aberto atingido, justification que afirma completude ("indicou as duas condutas"). Rebaixa para parcial (3 niveis) ou 0 (binario), loga eval_coherence_downgrade no debugLog e grava coherence_downgrade no eval_item (auditavel no sim_history). Cobre ~20 dos 24 casos reais; os 4 restantes (falta sem contagem em limiar aberto) ficam para o prompt. Reeval (admin) usa o mesmo caminho. Sem mudanca no fallback regex, comentador, STT, TTS, triggers ou caminho de assinatura. Nota anterior (1.6.150): STT — formas longas de modalidade no REQUEST_VOCAB. Caso real (sessao 6ad4c135, estacao demo do trial, colecistite): candidata pediu "ultrassonografia de abdome total" e o Deepgram transcreveu "solicitam alteracoes de abdomen total" — a palavra da modalidade sumiu, nenhum trigger casou e o Chefe respondeu "Nao consta." (perda em cascata dos itens 7-11). O REQUEST_VOCAB tinha apenas as formas curtas/faladas (ultrassom, raio-x) e a forma longa so entrava como keyterm quando aparecia no TITULO do impresso — nessa estacao o titulo usa "Ultrassom", entao "ultrassonografia" nao era keyterm nenhum. Adicionados ultrassonografia, radiografia e ecografia ao vocabulario fixo (15->18 termos fixos, dentro do teto de 30; multissilabos rendem melhor no keyterm prompting da Nova-3). Complemento do lado de dados (ja aplicado direto no banco, sem codigo): trigger_keywords "abdome total"/"abdomen total" adicionados ao impresso de USG de 12 estacoes onde o USG abdominal e o unico exame de imagem. Sem mudanca no grader, no comentador, no cronometro, no TTS nem no caminho do assinante/admin. Nota anterior (1.6.149): conversao do trial. Diagnostico medido: o paywall funcionava (nenhum trial passou de 3 sessoes em 30 dias), mas dois defeitos queimavam o lead antes da venda. (1) SESSAO SEM FALA NAO E MAIS SESSAO — endSim() so avaliava/salvava se simLive; qualquer saida depois do cronometro ligar disparava runEval+saveHistory e consumia uma das 3 gratis. 12 de 86 sessoes de trial (14%) tinham conversation:[]; uma lead perdeu as 3 em 83s/23s/66s sem nunca falar com o paciente. Agora doctorLog vazio sai sem avaliar, avisa o candidato e nao gasta credito; o servidor tambem protege (get_trial_status so conta sessao com fala de quem=medico). (2) MISS DETERMINISTICO NAO VIRA MAIS "Nao consta." — o REQUEST_RX contem `pedir` mas a alternacao de verbos do buildRules nao continha, entao "Vou pedir a carga viral" era classificada como tecnica, nada casava e o Chefe NEGAVA um impresso existente (custou 3,5 pts numa sessao real de 11 min, nota 1,70). runTechRules agora devolve se casou; no miss a fala segue para a IA, que tem a lista exaustiva de impressos e ja e instruida a dizer "Nao consta." quando cabe. REQ_VERBS ganhou pedir/trouxe/preench/notific/prescrev/receit/medicar/passar/confer/aferir/medir e duas EXAM_FAMILIES novas (ficha de notificacao/ESAVI e receituario/prescricao). (3) flattenOrientAtor deixou de ser whitelist fechado: chaves fora da lista eram descartadas em silencio, apagando impressos_disponiveis (10 estacoes), duvidas_da_paciente e comportamento_da_caderneta. (4) INSTRUMENTACAO do funil de entrada: station_open, mic_permission, first_utterance, station_exit_empty, station_eval_start via RPC log_ux_event (vocabulario fechado no servidor, sem PII, best-effort — falha nunca quebra a estacao), para medir os 56% que cadastram e nunca abrem uma estacao. Sem mudanca no grader, no comentador, no cronometro, no TTS/STT nem no caminho do assinante/admin.'
 };
 
 // Função global pra inspeção via console
@@ -11628,9 +11605,7 @@ function syncAccountPrefsUI(){
 var marathonQueue    = [];   // stations to simulate in sequence
 var marathonIndex    = 0;    // current position in queue
 var marathonResults  = [];   // {station_name, area, score, score_max, score_pct}
-var marathonSource   = 'db'; // 'db' or 'ai'
 var marathonActive   = false;
-var marathonNextStation = null; // pre-generated next station (AI mode)
 var marathonSel      = {};   // {id:{id,name,area}} — selecao manual persistente (cross-area/origem)
 var marathonPool     = {};   // {id:{id,name,area}} — estacoes ja vistas no picker (lookup do toggle)
 
@@ -11642,7 +11617,7 @@ function showMarathon(){
   updateMarathonSelCount();   // v1.6.109: zera chips/barra/badge da visita anterior
 }
 
-function setMarathonQtyOptions(src){
+function setMarathonQtyOptions(){
   var sel = $('m-qty');
   if(!sel) return;
   // v1.6.134: TRIAL só tem 3 estações disponíveis → maratona travada em 3.
@@ -11656,16 +11631,11 @@ function setMarathonQtyOptions(src){
     return;
   }
   sel.disabled = false;   // assinante/admin: seletor livre
-  // Banco: maratona livre (3/5/8/10). IA: limite diário (1/2).
-  var opts = (src === 'ai')
-    ? [['1','1 estação'],['2','2 estações']]
-    : [['3','3 estações'],['5','5 estações'],['8','8 estações'],['10','10 estações']];
-  var def = (src === 'ai') ? '2' : '5';
+  var opts = [['3','3 estações'],['5','5 estações'],['8','8 estações'],['10','10 estações']];
+  var def = '5';
   // v1.6.108: PRESERVA a escolha atual quando ela existe no conjunto novo.
   // Antes, toda troca de área reconstruía o select e forçava o default (5) —
   // o médico escolhia 3, trocava de área e o alvo virava 5 silenciosamente.
-  // Troca de modo (db<->ai) continua caindo no default do modo, pois o valor
-  // antigo não existe entre as opções novas.
   var cur = sel.value;
   var keep = opts.some(function(o){ return o[0] === cur; }) ? cur : def;
   sel.innerHTML = opts.map(function(o){
@@ -11676,18 +11646,7 @@ function setMarathonQtyOptions(src){
 }
 
 function updateMarathonSource(){
-  var _sEl = document.querySelector('input[name="m-source"]:checked'); var src = _sEl ? _sEl.value : 'db';   // v1.6.94: fonte sempre db (card de fonte removido)
-  var area = $('m-area').value;
-  marathonSource = src;
-  $('m-difficulty-row').style.display = src === 'ai' ? 'block' : 'none';
-  // Quantidade muda conforme o modo: banco (3/5/8/10) vs IA (1/2)
-  setMarathonQtyOptions(src);
-  // Aviso de limite diário — só no modo IA, e só se o médico não dispensou antes
-  var notice = $('m-ai-limit-notice');
-  if(notice){
-    var hidden = localStorage.getItem('rv_hide_ai_limit_notice') === '1';
-    notice.style.display = (src === 'ai' && !hidden) ? 'block' : 'none';
-  }
+  setMarathonQtyOptions();
   // v1.6.109: visibilidade dos balões (filtros/lista/selecionadas) centralizada
   updateMarathonVisibility();
 }
@@ -11697,13 +11656,12 @@ function updateMarathonSource(){
 // Selecionadas: sempre que houver seleção (mesmo em "Todas" — a seleção manual
 // tem precedência no startMarathon), ou quando a lista está visível.
 function updateMarathonVisibility(){
-  var srcEl = document.querySelector('input[name="m-source"]:checked'); var src = srcEl ? srcEl.value : 'db';
   var area = ($('m-area')||{}).value || '';
-  var browsing = (src === 'db' && area !== '');
+  var browsing = (area !== '');
   // v1.6.110: filtros moraram para dentro do balão da lista (m-filters-card saiu)
   var l = $('m-list-card');     if(l) l.style.display = browsing ? 'block' : 'none';
   var n = Object.keys(marathonSel).length;
-  var s = $('m-selected-card'); if(s) s.style.display = (src === 'db' && (browsing || n > 0)) ? 'block' : 'none';
+  var s = $('m-selected-card'); if(s) s.style.display = (browsing || n > 0) ? 'block' : 'none';
 }
 
 // v1.6.126 (era emoji por área desde a 1.6.109): decisão de design da fase M2 —
@@ -11869,20 +11827,16 @@ function updateMarathonSelCount(){
 }
 
 async function startMarathon(){
-  var _sEl = document.querySelector('input[name="m-source"]:checked'); var src = _sEl ? _sEl.value : 'db';   // v1.6.94: fonte sempre db (card de fonte removido)
   var area = $('m-area').value;
   var qty  = parseInt($('m-qty').value);
   var errEl = $('m-error');
   errEl.style.display = 'none';
 
-  marathonSource  = src;
   marathonQueue   = [];
   marathonIndex   = 0;
   marathonResults = [];
   marathonActive  = true;
-  marathonNextStation = null;
 
-  if(src === 'db'){
     var selIds = Object.keys(marathonSel);
     if(selIds.length > 0){
       // Selecao manual (persiste entre filtros de area/origem)
@@ -11892,7 +11846,7 @@ async function startMarathon(){
       }
       marathonQueue = selIds.map(function(id){
         var e = marathonSel[id];
-        return { id: id, name: e.name, area: e.area, source: 'db' };
+        return { id: id, name: e.name, area: e.area };
       });
     } else if(area === ''){
       // Sem selecao manual + "Todas as areas" -> sorteio aleatorio
@@ -11902,19 +11856,12 @@ async function startMarathon(){
         var shuffled = allStations.slice().sort(function(){ return Math.random()-0.5; });
         var picked = shuffled.slice(0, Math.min(qty, shuffled.length));
         if(picked.length < qty){ errEl.textContent = 'Apenas '+picked.length+' estação(ões) disponível(is). Reduza a quantidade.'; errEl.style.display='block'; return; }
-        marathonQueue = picked.map(function(s){ return { id: s.id, name: s.name, area: s.area, source: 'db' }; });
+        marathonQueue = picked.map(function(s){ return { id: s.id, name: s.name, area: s.area }; });
       }catch(e){ errEl.textContent = 'Erro ao carregar estações.'; errEl.style.display='block'; return; }
     } else {
       errEl.textContent = 'Selecione '+qty+' estações no picker (ou escolha "Todas as áreas" para sorteio aleatório).';
       errEl.style.display = 'block'; return;
     }
-  } else {
-    // AI mode — queue entries with area and difficulty (stations generated on demand)
-    var difficulty = $('m-difficulty').value;
-    for(var i=0; i<qty; i++){
-      marathonQueue.push({ id: null, name: '', area: area||'', difficulty: difficulty, source: 'ai', index: i });
-    }
-  }
 
   await runMarathonNext();
 }
@@ -11928,69 +11875,7 @@ async function runMarathonNext(){
   updateMarathonProgress();
   var entry = marathonQueue[marathonIndex];
 
-  if(entry.source === 'db'){
     await loadStation(entry.id, false, true);   // v1.6.114: autoStart -> entra direto no s-sim (respeita rv_timer_mode), sem parar no s-brief
-  } else {
-    // AI mode — use pre-generated if available, else generate now
-    if(marathonNextStation){
-      station = marathonNextStation;
-      station.checklist = parseChecklist(station);
-      marathonNextStation = null;
-    } else {
-      show('s-brief');
-      // Show rich AI generation progress UI
-      renderAIGenProgress($('brief-content'), entry.area, entry.tema);
-      // Loop de retry: tenta até 3 vezes (1 retry interno do auditor + 2 tentativas externas)
-      // Se auditor descartar (FAIL/WARN após retry interno), tenta gerar de novo até 2x
-      var generated = null;
-      var maxAttempts = 3;
-      for(var attempt = 1; attempt <= maxAttempts; attempt++){
-        // Reseta flag de retry interno entre tentativas externas
-        entry._auditRetried = false;
-        generated = await generateMarathonStation(entry, function(stepIdx){
-          setAIGenStep(stepIdx);
-        });
-        if(generated && generated._auditRetry){
-          console.log('[Maratona] Audit retry interno — tentativa ' + attempt + '/' + maxAttempts);
-          renderAIGenProgress($('brief-content'), entry.area, entry.tema);
-          continue;
-        }
-        if(generated && generated._auditDiscarded){
-          console.warn('[Maratona] Estação descartada — tentativa ' + attempt + '/' + maxAttempts);
-          renderAIGenProgress($('brief-content'), entry.area, entry.tema);
-          continue;
-        }
-        break;
-      }
-      clearAIGenProgress();
-      if(!generated || generated._auditRetry || generated._auditDiscarded){
-        alert('Não foi possível gerar uma estação válida após várias tentativas. Tente outra área ou use estações do banco.');
-        return;
-      }
-      station = generated;
-      station.checklist = parseChecklist(station);
-    }
-    renderBriefing();
-    startSim();   // v1.6.114: entra direto no atendimento (respeita rv_timer_mode), igual à avulsa — não para mais no s-brief
-    // Pre-generate next station in background (no progress UI)
-    if(marathonIndex + 1 < marathonQueue.length && marathonQueue[marathonIndex+1].source === 'ai'){
-      // Pre-fetch da próxima estação em background
-      (async function bgPrefetch(){
-        try {
-          var nextEntry = marathonQueue[marathonIndex+1];
-          if(!nextEntry) return;
-          var st = null;
-          for(var att = 0; att < 3; att++){
-            nextEntry._auditRetried = false;
-            st = await generateMarathonStation(nextEntry);
-            if(st && (st._auditRetry || st._auditDiscarded)) continue;
-            break;
-          }
-          if(st && !st._auditRetry && !st._auditDiscarded) marathonNextStation = st;
-        } catch(_){}
-      })();
-    }
-  }
 }
 
 function updateMarathonProgress(){
@@ -12018,306 +11903,6 @@ function updateMarathonProgress(){
 
 function removeMarathonBars(){
   document.querySelectorAll('#marathon-bar').forEach(function(el){ el.remove(); });
-}
-
-// ── AI GENERATION PROGRESS UI ────────────────────────────────────────────────
-var AIGEN_STEPS = [
-  { label: 'Verificando seus créditos diários',          hint: '~1s' },
-  { label: 'Criando caso clínico, paciente e exames',     hint: 'gerando contexto e ator virtual · ~10–15s' },
-  { label: 'Construindo o Padrão Esperado (PEP)',         hint: 'critérios oficiais de avaliação · ~8–12s' },
-  { label: 'Validando qualidade da estação',              hint: 'verificações finais · ~5–10s' },
-  { label: 'Salvando estação',                            hint: 'finalizando · ~1s' }
-];
-var _aigenTipInt = null; // mantido por compat — não é mais usado, mas referenciado em clearInterval em outras funções
-var _aigenStartedAt = 0;
-var _aigenElapsedInt = null;
-
-function renderAIGenProgress(targetEl, area, tema){
-  if(!targetEl) return;
-  var areaTxt = area ? esc(area) : 'Área variada';
-  var temaTxt = tema ? ' · ' + esc(tema) : '';
-  var stepsHtml = AIGEN_STEPS.map(function(s, i){
-    return '<div class="aigen-step" data-i="'+i+'">'
-      +'<div class="aigen-step-ico"></div>'
-      +'<div class="aigen-step-text">'+esc(s.label)+'<small>'+esc(s.hint)+'</small></div>'
-      +'</div>';
-  }).join('');
-  targetEl.innerHTML =
-    '<div class="aigen">'
-    +'<div class="aigen-title">Gerando estação com <em style="color:var(--accent);font-style:italic">IA</em></div>'
-    +'<div class="aigen-sub">'+areaTxt+temaTxt+'</div>'
-    +'<div class="aigen-steps" id="aigen-steps">'+stepsHtml+'</div>'
-    +'<div class="aigen-elapsed" id="aigen-elapsed">tempo decorrido: 0s</div>'
-    +'</div>';
-  setAIGenStep(0);
-  // Elapsed timer
-  _aigenStartedAt = Date.now();
-  if(_aigenElapsedInt) clearInterval(_aigenElapsedInt);
-  _aigenElapsedInt = setInterval(function(){
-    var el = document.getElementById('aigen-elapsed');
-    if(!el){ clearInterval(_aigenElapsedInt); _aigenElapsedInt = null; return; }
-    var s = Math.floor((Date.now() - _aigenStartedAt)/1000);
-    el.textContent = 'tempo decorrido: ' + s + 's';
-  }, 1000);
-}
-
-function setAIGenStep(i){
-  var container = document.getElementById('aigen-steps');
-  if(!container) return;
-  container.querySelectorAll('.aigen-step').forEach(function(el){
-    var idx = parseInt(el.dataset.i, 10);
-    el.classList.remove('active','done');
-    if(idx < i) el.classList.add('done');
-    else if(idx === i) el.classList.add('active');
-  });
-}
-
-function clearAIGenProgress(){
-  if(_aigenTipInt){ clearInterval(_aigenTipInt); _aigenTipInt = null; }
-  if(_aigenElapsedInt){ clearInterval(_aigenElapsedInt); _aigenElapsedInt = null; }
-}
-
-async function generateMarathonStation(entry, onStep){
-  if(!onStep) onStep = function(){}; // no-op for background calls
-  var AREAS = ['Clínica Médica','Cirurgia Geral','Ginecologia e Obstetrícia','Pediatria','Medicina de Família e Comunidade'];
-  var area = entry.area || AREAS[Math.floor(Math.random()*AREAS.length)];
-  var difficulty = entry.difficulty || 'Intermediário';
-  var NL = String.fromCharCode(10);
-
-  // ── Check AI daily limit ─────────────────────────────────────────────────
-  onStep(0); // Verificando créditos
-  try{
-    var limitRes = await callEdge('?ai_check=1', {}, 'GET');
-    if(limitRes && !limitRes.allowed){
-      var msg = 'Limite diário de gerações com IA atingido (' + limitRes.used + '/' + limitRes.limit + '). Seu limite renova à meia-noite. Use as estações do banco ou aguarde.';
-      alert(msg);
-      return null;
-    }
-  }catch(e){ console.warn('[AI] Limit check failed:', e); }
-
-  // ── Buscar 2 estações INEP RECENTES como FEW-SHOT (aleatorizado + complexity adequado) ───
-  // Estratégia: 1 estação medium + 1 advanced, das edições mais recentes (2024+, 2025+),
-  // selecionadas aleatoriamente para garantir variedade nas gerações em massa.
-  var fewShotExamples = '';
-  try{
-    if(SUPA_URL && SUPA_KEY && currentSession){
-      // Pega até 30 estações INEP medium/advanced para amostragem aleatória
-      var fewShotResp = await fetch(SUPA_URL.replace(/\/+$/,'') + '/rest/v1/stations?fonte=eq.inep&complexity=in.(medium,advanced)&select=area,name,nivel,local,caso,orientMed,pNome,pIdade,pGenero,pProf,pCivil,pQueixa,acompNome,acompRelacao,acompGenero,informante_tipo,orientAtor,exams,checklist,complexity&limit=30', {
-        headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + currentSession.access_token }
-      });
-      if(fewShotResp.ok){
-        var pool = await fewShotResp.json();
-        if(pool && pool.length >= 2){
-          // Embaralhar e pegar 2 (preferindo 1 medium + 1 advanced quando possível)
-          var medium = pool.filter(function(p){ return p.complexity === 'medium'; });
-          var advanced = pool.filter(function(p){ return p.complexity === 'advanced'; });
-          var picks = [];
-          if(medium.length) picks.push(medium[Math.floor(Math.random()*medium.length)]);
-          if(advanced.length) picks.push(advanced[Math.floor(Math.random()*advanced.length)]);
-          // Se faltar, completar do pool geral
-          while(picks.length < 2 && pool.length > picks.length){
-            var cand = pool[Math.floor(Math.random()*pool.length)];
-            if(picks.indexOf(cand) === -1) picks.push(cand);
-          }
-          fewShotExamples = picks.map(function(s, i){
-            var clTrunc = (s.checklist||'').substring(0, 800) + (((s.checklist||'').length > 800) ? '...[truncado]' : '');
-            // Mostra estrutura real (sem checklist completo, que seria gigante).
-            // O campo "checklist" verdadeiro é texto-PEP gerado depois (Call 2).
-            var exemplo = {
-              area: s.area, name: s.name, nivel: s.nivel,
-              local: s.local, caso: s.caso, orientMed: s.orientMed,
-              pNome: s.pNome, pIdade: s.pIdade, pGenero: s.pGenero,
-              pProf: s.pProf, pCivil: s.pCivil, pQueixa: s.pQueixa,
-              acompNome: s.acompNome, acompRelacao: s.acompRelacao,
-              acompGenero: s.acompGenero, informante_tipo: s.informante_tipo,
-              orientAtor: s.orientAtor,
-              exams: s.exams
-            };
-            return '═══ EXEMPLO ' + (i+1) + ' (estação INEP oficial — complexity=' + s.complexity + ') ═══\n'
-              + JSON.stringify(exemplo, null, 2)
-              + '\n\n[checklist deste exemplo — APENAS REFERÊNCIA, não copie no JSON de saída:]\n'
-              + clTrunc;
-          }).join('\n\n');
-        }
-      }
-    }
-  }catch(e){ console.warn('[Few-shot] Falha ao buscar exemplos INEP:', e); }
-
-  try{
-    // ── ENGINE UNIFICADO (station-engine.js) — Call1 + Call2 + PEP + pré-validação + auditor ──
-    // Fonte única com o admin. sys1 (com regra de impressos), sys2 e auditor vivem no engine.
-    if(typeof StationEngine === 'undefined' || !StationEngine.generate){
-      throw new Error('station-engine.js nao carregou — confira o <script src="station-engine.js"> no index.html');
-    }
-    var _eng = await StationEngine.generate({
-      area: area,
-      nivel: difficulty,
-      fewShotExamples: fewShotExamples,
-      aiCall: callAI,
-      pepPolicy: 'normalize',
-      modelGen: 'claude-opus-4-8',
-      modelAudit: 'claude-opus-4-8',
-      onProgress: function(step){ if(step >= 1 && step <= 3) onStep(step); }
-    });
-    var stObj = _eng.station;
-    var auditResult = _eng.audit;
-    if(!stObj.id) stObj.id = 'ai-' + Date.now();
-    if(!stObj.fonte) stObj.fonte = 'ia_generated';
-    var _validComplexity = ['medium','advanced'];
-    if(_validComplexity.indexOf(stObj.complexity) < 0) stObj.complexity = 'medium';
-
-    // Normalize exams format + sanitizar trigger_keywords (remover keywords curtas <3 chars)
-    stObj.exams = (stObj.exams||[]).map(function(ex){
-      var normalized;
-      if(ex.title && Array.isArray(ex.rows)){
-        normalized = Object.assign({}, ex);
-      } else {
-        var rows = (ex.result||'').split(/[\n;]/).map(function(r){return r.trim();}).filter(Boolean);
-        normalized = { title: ex.title||ex.name||'Exame', rows: rows.length?rows:[ex.result||''], trigger_keywords: ex.trigger_keywords||[] };
-      }
-      // Sanitizar triggers: remover qualquer kw com <=2 caracteres
-      normalized.trigger_keywords = (normalized.trigger_keywords||[]).filter(function(kw){
-        return typeof kw === 'string' && kw.trim().length > 2;
-      });
-      // Garantir images: [] (nunca undefined)
-      normalized.images = normalized.images || [];
-      return normalized;
-    });
-
-    // Sanitizar acompGenero (so vale 'Feminino' ou 'Masculino', vazio caso contrario)
-    if(stObj.acompGenero){
-      var acg = String(stObj.acompGenero).toLowerCase().trim();
-      if(acg === 'feminino' || acg === 'f') stObj.acompGenero = 'Feminino';
-      else if(acg === 'masculino' || acg === 'm') stObj.acompGenero = 'Masculino';
-      else stObj.acompGenero = '';
-    }
-    // Inferir acompGenero pela acompRelacao se nao informado
-    if(!stObj.acompGenero && stObj.acompRelacao){
-      var rel = String(stObj.acompRelacao).toLowerCase();
-      if(/m[ãa]e|tia|av[óo]|esposa|enfermeira/.test(rel)) stObj.acompGenero = 'Feminino';
-      else if(/pai|tio|av[ôo]|esposo|marido|enfermeiro/.test(rel)) stObj.acompGenero = 'Masculino';
-    }
-    // Garantir informante_tipo coerente
-    if((stObj.acompNome && String(stObj.acompNome).trim()) && !stObj.informante_tipo){
-      stObj.informante_tipo = 'acompanhante';
-    }
-    if(!stObj.informante_tipo) stObj.informante_tipo = 'paciente';
-
-    // ── DECISÃO BASEADA NO AUDITOR (rigorosa: FAIL/WARN descartam) ──────────
-    // Estratégia: só estações OK são salvas como pending pra admin revisar.
-    // - FAIL: 1 retry automático; se falhar, DESCARTA (não salva)
-    // - WARN: 1 retry automático; se falhar, DESCARTA (não salva)
-    // - OK: salva como pending (admin revisa antes de aprovar)
-    if(auditResult.status === 'FAIL' || auditResult.status === 'WARN' || auditResult.status === 'AUDIT_ERROR'){
-      console.warn('[AI Auditor] Estação com problemas detectados (status=' + auditResult.status + ')');
-      console.warn('[AI Auditor] Issues principais:');
-      (auditResult.issues||[]).filter(function(i){ return i.severity === 'high' || i.severity === 'medium'; })
-        .slice(0, 3)
-        .forEach(function(iss){
-          console.warn('  •', '['+iss.category+']', iss.message);
-        });
-      // Tenta novamente automaticamente UMA VEZ
-      if(!entry || !entry._auditRetried){
-        if(entry) entry._auditRetried = true;
-        console.warn('[AI Auditor] Tentando regenerar automaticamente (1ª retry)...');
-        var retryErr = new Error('audit_retry');
-        retryErr.isAuditRetry = true;
-        throw retryErr;
-      }
-      // Já tentamos uma vez — DESCARTAR (não salva)
-      console.warn('[AI Auditor] Retry também falhou — DESCARTANDO estação (não será salva no banco)');
-      var discardErr = new Error('audit_discarded');
-      discardErr.isAuditDiscard = true;
-      throw discardErr;
-    }
-
-    onStep(4); // Salvando
-
-    // Save directly to Supabase REST (bypass Edge Function session check)
-    if(SUPA_URL && SUPA_KEY && currentSession){
-      try{
-        // Whitelist: só estes campos existem na tabela stations.
-        // Se a IA inventar outros (ex: checklist_amostra, hipoteses, etc), são descartados aqui.
-        var ALLOWED_FIELDS = [
-          'area', 'name', 'nivel', 'local', 'infra', 'caso', 'orientMed',
-          'pNome', 'pIdade', 'pProf', 'pCivil', 'pQueixa', 'pGenero',
-          'orientAtor', 'exams', 'checklist', 'images',
-          'acompNome', 'acompRelacao', 'acompGenero',
-          'complexity', 'informante_tipo',
-          'notificacao', 'impressos_automaticos',
-          'fonte', 'edicao'
-        ];
-        var saveObj = {};
-        ALLOWED_FIELDS.forEach(function(f){
-          if(stObj[f] !== undefined) saveObj[f] = stObj[f];
-        });
-        // Forçar metadados de salvamento
-        saveObj.status = 'pending';
-        saveObj.fonte = 'ia_generated';
-        saveObj.user_id = currentUser ? currentUser.id : null;
-        saveObj.created_by = currentUser ? currentUser.id : null;
-        // Log dos campos descartados (debug)
-        var descartados = Object.keys(stObj).filter(function(k){
-          return ALLOWED_FIELDS.indexOf(k) < 0 && ['id','_editId','user_id','created_by','status','created_at','updated_at'].indexOf(k) < 0;
-        });
-        if(descartados.length){
-          console.warn('[AI] Campos descartados (não existem na tabela):', descartados.join(', '));
-        }
-        // Use JWT directly — bypasses single-session check in Edge Function
-        var saveRes = await fetch(SUPA_URL.replace(/\/+$/,'') + '/rest/v1/stations', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation',
-            'apikey': SUPA_KEY,
-            'Authorization': 'Bearer ' + currentSession.access_token
-          },
-          body: JSON.stringify(saveObj)
-        });
-        console.log('[AI] Save response status:', saveRes.status);
-        if(saveRes.ok){
-          var saved = await saveRes.json();
-          if(Array.isArray(saved) && saved[0]) stObj.id = saved[0].id;
-          console.log('[AI] Station saved as pending, id:', stObj.id);
-          // Register AI usage via Edge Function
-          callEdge('?ai_register=1', { station_id: stObj.id }).catch(function(){});
-        } else {
-          var errText = await saveRes.text();
-          console.error('[AI] Save failed:', saveRes.status, errText);
-        }
-      }catch(e){ console.error('[AI] Save error:', e.message); }
-    }
-
-    if(auditResult.status === 'WARN'){
-      console.warn('[AI Auditor]  Estação salva como pending COM RESSALVAS (score:', auditResult.score + '). Revise no admin antes de aprovar.');
-    } else if(auditResult.status === 'OK'){
-      console.log('[AI Auditor] Estação aprovada pelo auditor (score:', auditResult.score + '). Pendente de revisão humana.');
-    }
-
-    return stObj;
-
-  }catch(e){
-    // Audit retry: silencioso, sinaliza pra camada superior tentar de novo
-    if(e && e.isAuditRetry){
-      console.warn('[generateMarathonStation] Retry de auditoria solicitado');
-      return { _auditRetry: true };  // sinaliza pra runMarathonNext refazer
-    }
-    // Audit discard: estação reprovada após retry — não salva, sinaliza descarte
-    if(e && e.isAuditDiscard){
-      console.warn('[generateMarathonStation] Estação descartada após auditoria reprovar 2x');
-      return { _auditDiscarded: true };
-    }
-    console.error('[generateMarathonStation] ERRO:', e.message, e.stack);
-    var errMsg = e.message || 'erro desconhecido';
-    if(errMsg.indexOf('JSON') >= 0 || errMsg.indexOf('Unexpected') >= 0){
-      alert('Erro ao gerar estação: a IA retornou JSON incompleto/inválido. Tente novamente — geralmente funciona na 2ª tentativa.');
-    } else if(errMsg.indexOf('HTTP') >= 0 || errMsg.indexOf('Failed to fetch') >= 0){
-      alert('Erro de rede ao gerar estação: ' + errMsg + '. Verifique sua conexão e tente novamente.');
-    } else {
-      alert('Erro ao gerar estação: ' + errMsg + '. Tente novamente.');
-    }
-    return null;
-  }
 }
 
 function onMarathonEvalDone(){
@@ -12630,9 +12215,7 @@ window.addEventListener('load', function(){
   $('btn-marathon-back').addEventListener('click', function(){ show('s-dashboard'); renderDashboard(); });
   // v1.6.118: botão do modal de sessão expirada
   (function(){ var b = $('btn-auth-expired-login'); if(b) b.addEventListener('click', function(){ location.reload(); }); })();
-  document.querySelectorAll('input[name="m-source"]').forEach(function(r){ r.addEventListener('change', updateMarathonSource); });
-  (function(){ var d = $('m-ai-limit-dismiss'); if(d) d.addEventListener('click', function(){ localStorage.setItem('rv_hide_ai_limit_notice','1'); var n = $('m-ai-limit-notice'); if(n) n.style.display='none'; }); })();
-  $('m-area').addEventListener('change', function(){ updateMarathonSource(); if(marathonSource==='db' && $('m-area').value !== '') loadMarathonStationList(); });
+  $('m-area').addEventListener('change', function(){ updateMarathonSource(); if($('m-area').value !== '') loadMarathonStationList(); });
   // v1.6.111: DELEGAÇÃO — um único listener de change no container da lista
   // (elemento estático). Substitui o onchange inline de cada checkbox: imune a
   // escaping, escopo e re-render. Passa o próprio input para o fallback do pool.
@@ -12662,7 +12245,7 @@ window.addEventListener('load', function(){
   });
   $('m-qty').addEventListener('change', function(){
     var _ql = $('m-qty-label'); if(_ql) _ql.textContent = $('m-qty').value;   // v1.6.109: guard (label saiu do HTML)
-    if(marathonSource==='db') loadMarathonStationList();
+    loadMarathonStationList();
     updateMarathonSelCount();   // v1.6.109: barra/badge/texto refletem a meta nova mesmo em "Todas"
   });
   // v1.6.143: checkbox de síntese da maratona removido.
