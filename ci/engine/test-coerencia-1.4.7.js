@@ -117,8 +117,40 @@ function stubOK() {
   const wQual = cat(SE.softWarnings(stQual, 'Intermediário'), 'faixas_nao_verificavel');
   ok(wQual.length === 1 && wQual[0].severity === 'warn' && wQual[0].item_id === '7', '(a) critério com "incluindo" → faixas_nao_verificavel (warn)', J(wQual));
   const itQual2 = item(S3, 'prescreve ceftriaxona e azitromicina', 'prescreve apenas um dos dois', 'não prescreve');
-  ok(SE.preValidate(comItem(itQual2), PEP_OK, 'Intermediário').length === 0 && cat(SE.softWarnings(comItem(itQual2), 'Intermediário'), 'faixas_nao_verificavel').length === 1,
-     '(a) critério qualitativo → só faixas_nao_verificavel');
+  ok(SE.preValidate(comItem(itQual2), PEP_OK, 'Intermediário').length === 0 && cat(SE.softWarnings(comItem(itQual2), 'Intermediário'), 'faixas_nao_verificavel').length === 0,
+     '(a) adequado qualitativo, sem número que sobrou → sem achado e sem aviso');
+
+  // Medição do Orquestrador (08/12): 7 falsos faixas_lacuna em 52 itens reais. Todos sem achado agora.
+  const subN = (n) => Array.from({ length: n }, (_, i) => '(' + (i + 1) + ') subitem ' + (i + 1)).join('\n');
+  const limpos = [
+    ['"um ou nenhum" por extenso (3)', 3, 'realiza as três ações', 'realiza duas ações', 'realiza uma ou nenhuma'],
+    ['"um ou nenhum" por extenso (4)', 4, 'investiga três ou quatro aspectos', 'investiga dois aspectos', 'investiga um ou nenhum'],
+    ['"um ou nenhum" por extenso (5)', 5, 'investiga quatro ou cinco itens', 'investiga dois ou três itens', 'investiga um ou nenhum item'],
+    ['zero acerto pertence ao inadequado', 4, 'investiga quatro aspectos', 'investiga dois ou três aspectos', 'investiga um aspecto'],
+    ['controle: os três / dois / um ou nenhum', 3, 'os três', 'dois', 'um ou nenhum'],
+    ['controle: 3-4 / 1-2 / não realiza', 4, '3-4', '1-2', 'não realiza'],
+    ['controle: 4 ou todos / 2 a 3 / 1 ou nenhum', 4, '4 ou todos', '2 a 3', '1 ou nenhum'],
+    ['controle: ao menos dois / um / não investiga', 3, 'ao menos dois', 'um', 'não investiga'],
+  ];
+  for (const [rot, n, a, p, i] of limpos) {
+    const it = item(subN(n), a, p, i);
+    const st = comItem(it);
+    const pre = SE.preValidate(st, PEP_OK, 'Intermediário'), w = SE.softWarnings(st, 'Intermediário');
+    const mf = SE.mapaFaixas(it);
+    ok(pre.length === 0 && w.length === 0 && mf.verificavel && !mf.lacunas.length && !mf.sobrepostas.length,
+       '(a) ' + rot + ' (' + n + ' subitens: ' + J([a, p, i]) + ') → sem achado', J([pre, w, mf]));
+  }
+  const itBlocos = item(S3, 'solicita os exames laboratoriais E interpreta os 2 blocos', 'solicita os exames e interpreta apenas 1 dos blocos', 'não solicita');
+  const wBlocos = SE.softWarnings(comItem(itBlocos), 'Intermediário');
+  ok(SE.preValidate(comItem(itBlocos), PEP_OK, 'Intermediário').length === 0 && cat(wBlocos, 'faixas_nao_verificavel').length === 1 && wBlocos.length === 1,
+     '(a) número que conta outra coisa ("os 2 blocos", "1 dos blocos") → ilegível: só faixas_nao_verificavel', J(wBlocos));
+  const itQualPuro = item(S3, 'solicita e interpreta corretamente', 'solicita mas não interpreta', 'não solicita');
+  ok(SE.preValidate(comItem(itQualPuro), PEP_OK, 'Intermediário').length === 0 && SE.softWarnings(comItem(itQualPuro), 'Intermediário').length === 0,
+     '(a) critério puramente qualitativo ("solicita e interpreta corretamente" / "solicita mas não interpreta" / "não solicita") → sem achado e sem aviso',
+     J([SE.preValidate(comItem(itQualPuro), PEP_OK, 'Intermediário'), SE.softWarnings(comItem(itQualPuro), 'Intermediário')]));
+  const itZeroEOutra = item(subN(4), 'investiga quatro aspectos', 'investiga dois aspectos', 'investiga um aspecto');
+  const lZ = cat(SE.preValidate(comItem(itZeroEOutra), PEP_OK, 'Intermediário'), 'faixas_lacuna');
+  ok(lZ.length === 1 && /com 3 acerto\(s\) de 4/.test(lZ[0].message), '(a) zero fica no inadequado, mas a lacuna em 3 continua apontada', J(lZ));
   const itBin = { id: '8', text: 'Solicita radiografia', scores: [0, 1], labels: ['a', 'b'], crit_adeq: 'solicita radiografia', crit_inad: 'nao solicita' };
   ok(SE.mapaFaixas(itBin).aplica === false && SE.preValidate(comItem(itBin), PEP_OK, 'Intermediário').length === 0, '(a) item binário fica fora do portão de faixas');
   const itExc = item(S3, 'realiza os cinco', 'realiza dois', 'nenhum');
@@ -227,7 +259,8 @@ function stubOK() {
     ['Boa noite, doutor. To com dor na barriga.', 'Doutor. To com dor na barriga.'],
     ['Boa tarde! To com dor de cabeca.', 'To com dor de cabeca.'],
     ['Oi, boa tarde, doutor.', 'Oi, doutor.'],
-    ['Boa tarde.', 'Olá, doutor(a).'],
+    ['Boa tarde.', 'Olá.'],
+    ['Bom dia!', 'Olá.'],
     ['Doutor, to com uma dor muito forte nas costas.', 'Doutor, to com uma dor muito forte nas costas.'],
     ['Doutor, vim porque a tarde a dor piora.', 'Doutor, vim porque a tarde a dor piora.'],
   ]) ok(SE.limparSaudacao(de) === para, '(e) ' + J(de) + ' → ' + J(para), 'veio ' + J(SE.limparSaudacao(de)));

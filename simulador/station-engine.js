@@ -224,18 +224,24 @@
        - 'faixas_lacuna' / 'faixas_sobrepostas': item de 3 faixas cujo mapa 0..N acertos (N = subitens)
          deixa numero sem faixa ou em duas (mapaFaixas le os tres criterios: digitos, por extenso, "ou
          mais", "ou menos", "apenas", "nenhum", "todos", "os N"); tambem limiar que mistura duas acoes
-         ("solicita e interpreta") com crit_inad negando so uma. Ilegivel nao bloqueia.
+         ("solicita e interpreta") com crit_inad negando so uma (salvo se outro criterio cobre "solicita
+         mas nao interpreta"). Ilegivel nao bloqueia. Ajustes de 08/12 (medicao do Orquestrador: 7 falsos
+         'faixas_lacuna' em 52 itens reais): "um ou nenhum" por extenso cobre 0 e 1; zero acerto nunca
+         e lacuna (pertence ao inadequado); numero so e limiar se contar os subitens (a palavra seguinte
+         e substantivo de contagem ou ligacao; "os 2 blocos" fica ilegivel).
        - 'exame_pago_sem_gatilho': exame que o PEP paga por SOLICITAR (EXAM_CHECKS + glicemia capilar,
          + EXAM_CHECKS_EMERG em PS/UPA) sem impresso cujo titulo ou trigger_keywords case a familia. Em
          UBS/ambulatorio, sem resultado na estacao, basta a instrucao do Chefe para o pedido.
        - 'impresso_citado_inexistente': se_perguntado_sobre_exame_fisico cita "IMPRESSO N — TITULO" ou
          "IMPRESSO N" que nao existe.
-     • softWarnings (WARN): 'faixas_nao_verificavel'; 'gatilho_contraria_chefe' (palavra do pedido
+     • softWarnings (WARN): 'faixas_nao_verificavel' (so quando sobra NUMERO sem leitura; criterio
+       puramente qualitativo nao avisa); 'gatilho_contraria_chefe' (palavra do pedido
        inespecifico nos gatilhos do impresso). 'orientator_ref_quebrada' fica so para numero que aponta
        outro impresso (titulo inexistente virou HIGH); 'limiar_sobreposto' nao repete o que o mapa de
        faixas leu; 'pep_exame_ausente' nao repete 'exame_pago_sem_gatilho'.
      • generate: limparSaudacao tira "bom dia/boa tarde/boa noite" da fala_inicial_espontanea (o ator
-       responde ao cumprimento do medico); se sobra so o vocativo, vira "Ola, doutor." etc.
+       responde ao cumprimento do medico); se sobra so o vocativo, vira "Ola, doutor." etc.; se nao sobra
+       nada, "Ola.".
      • buildSys1: regra 7 nova (uma pergunta uma resposta; tudo o que o PEP paga tem resposta; ator nao
        contradiz; perguntas finais depois da anamnese; fala inicial sem saudacao; um exame um impresso;
        pedido inespecifico). buildSys2: blocos de faixas completas e de PEP que o impresso sustenta.
@@ -1614,7 +1620,12 @@
   }
   // Qualificador que torna o limiar nao-contavel ("tres ou mais medidas incluindo cirurgia").
   var QUALIF_RX = /(^|[^a-z])(incluindo|inclui|sendo|obrigatoriamente|obrigatoria|obrigatorio|necessariamente|desde que|exceto|entre eles|entre elas|em especial|principalmente)(?![a-z])/;
-  var FAIXA_NOMES_RX = '(subitens?|itens?|acoes|acao|perguntas?|exames?|manobras?|medidas?|componentes?|elementos?|criterios?|parametros?|orientacoes|orientacao|sinais|sinal|achados?|alteracoes|alteracao|fatores?|etapas?|passos?|topicos?|dados?|aspectos?|informacoes|informacao|condutas?)';
+  var FAIXA_NOMES_RX = '(subitem|subitens|item|itens|acoes|acao|perguntas?|exames?|manobras?|medidas?|componentes?|elementos?|criterios?|parametros?|orientacoes|orientacao|sinais|sinal|achados?|alteracoes|alteracao|fatores?|etapas?|passos?|topicos?|dados?|aspectos?|informacoes|informacao|condutas?|pontos?)';
+  // Palavra que pode vir logo depois do numero sem mudar o que ele conta (ou, e, adverbio...).
+  var FAIXA_LIGA_RX = /^(ou|e|a|o|em|com|sem|mas|que|para|por|no|na|nos|nas|ao|aos|apenas|somente|mais|menos|todos|todas|nenhum|nenhuma|primeiros|primeiras|corretos|corretas|citados|citadas|listados|listadas|previstos|previstas|esperados|esperadas|pedidos|pedidas|[a-z]+mente)$/;
+  // Numero no criterio (para 'faixas_nao_verificavel'): digito ou dois..dez. 'um/uma' fica de fora,
+  // porque quase sempre e artigo ("realiza uma anamnese").
+  var FAIXA_TEM_NUM_RX = /\d|(^|[^a-z])(dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)(?![a-z])/;
   // Devolve {vals:{k:1}, excede:bool} com os acertos que o criterio aceita (0..total), ou null.
   function _numF(tok) {
     if (tok == null) return NaN;
@@ -1637,8 +1648,25 @@
     var N = '(\\d{1,2}|zero|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)', B = '(^|[^a-z0-9#])', F = '(?![a-z0-9])';
     var um = function (m) { var v = _numF(m[2]); add(v, v); };
     var faixa = function (m) { var a = _numF(m[2]), b = _numF(m[3]); add(Math.min(a, b), Math.max(a, b)); };
+    // O numero so e limiar se contar os SUBITENS: a palavra seguinte (depois de "dos/das/de", se houver)
+    // tem de ser outro numero, um substantivo de contagem (FAIXA_NOMES_RX) ou uma palavra de ligacao.
+    // "interpreta os 2 blocos", "apenas 1 dos blocos": o numero conta outra coisa -> ilegivel.
+    var nomeRx = new RegExp('^' + FAIXA_NOMES_RX + '$');
+    var NUMW = /^(\d{1,2}|zero|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|#)$/;
+    function contaSubitens_(resto) {
+      var w = resto.trim().split(/\s+/).filter(Boolean);
+      if (!w.length || w[0] === '#') return true;
+      if (/^(dos|das|de|do|da)$/.test(w[0])) {
+        var x = /^(os|as)$/.test(w[1] || '') ? w[2] : w[1];
+        return !x || NUMW.test(x) || nomeRx.test(x);
+      }
+      return NUMW.test(w[0]) || nomeRx.test(w[0]) || FAIXA_LIGA_RX.test(w[0]);
+    }
     // Ordem importa: cada padrao consome o trecho que casou ('#'), para o seguinte nao reler.
     var regras = [
+      [new RegExp(B + N + ' ou (?:nenhum|nenhuma)' + F, 'g'), function (m) { add(0, _numF(m[2])); }],
+      [new RegExp(B + '(?:nenhum|nenhuma) ou ' + N + F, 'g'), function (m) { add(0, _numF(m[2])); }],
+      [new RegExp(B + N + ' ou (?:todos|todas)' + F, 'g'), function (m) { add(_numF(m[2]), total); }],
       [new RegExp(B + N + ' ou mais' + F, 'g'), function (m) { add(_numF(m[2]), total); }],
       [new RegExp(B + N + '\\+', 'g'), function (m) { add(_numF(m[2]), total); }],
       [new RegExp(B + '(?:pelo menos|ao menos|no minimo|>=|>) ?' + N + F, 'g'), function (m) { add(_numF(m[2]), total); }],
@@ -1660,9 +1688,13 @@
       // "dois ou mais DOS 3": o total citado depois de um limiar ja lido nao e outro limiar.
       [new RegExp('(#)\\s+(?:dos|das|de)\\s+(?:os |as )?' + N + F, 'g'), function () {}]
     ];
-    regras.forEach(function (r) {
+    regras.forEach(function (r, ir) {
+      // Toda regra le numero, menos as tres ultimas ("todos/ambos", "nenhum" e o consumidor "dos N").
+      var leNumero = ir < regras.length - 3;
       t = t.replace(r[0], function () {
         var m = Array.prototype.slice.call(arguments, 0, -2);
+        var off = arguments[arguments.length - 2], str = arguments[arguments.length - 1];
+        if (leNumero && !contaSubitens_(str.slice(off + m[0].length))) ruim = true;
         r[1](m);
         return (m[1] || '') + ' # ';
       });
@@ -1688,27 +1720,40 @@
     if (/\d/.test(inad) || /(^|[^a-z])ou(?![a-z])/.test(inad)) return null;
     var nega = function (v) { return new RegExp('(^|[^a-z])nao\\s+' + v + '(?![a-z])').test(inad); };
     var cita = function (v) { return new RegExp('(^|[^a-z])' + v + '(?![a-z])').test(inad); };
-    if (nega(m[2]) && !cita(m[3])) return [m[2], m[3]];
-    if (nega(m[3]) && !cita(m[2])) return [m[3], m[2]];
+    // Se o parcial ou o inadequado ja cobre "faz V1 mas nao/sem V2", nao ha lacuna
+    // ("solicita mas nao interpreta").
+    var parc = engNorm(it.crit_parc || '');
+    var cobre = function (v) {
+      return new RegExp('(^|[^a-z])(nao|sem)\\s+(\\S+\\s+)?' + v.slice(0, -1)).test(parc + ' \n ' + inad);
+    };
+    if (nega(m[2]) && !cita(m[3]) && !cobre(m[3])) return [m[2], m[3]];
+    if (nega(m[3]) && !cita(m[2]) && !cobre(m[2])) return [m[3], m[2]];
     return null;
   }
   // Mapa de faixas de um item. {aplica:false} para item que nao e de 3 faixas.
   function mapaFaixas(it) {
     if (!it || !Array.isArray(it.scores) || it.scores.length !== 3) return { aplica: false };
-    var out = { aplica: true, verificavel: false, total: 0, lacunas: [], sobrepostas: [], acoes: null, excede: false };
+    var out = { aplica: true, verificavel: false, total: 0, lacunas: [], sobrepostas: [], acoes: null, excede: false, numeroIlegivel: false };
     out.acoes = _acoesMisturadas(it);
     var total = contaSubitensFaixa(it.subitens);
     out.total = total;
-    if (!total) return out;
-    var fx = [['inadequado', _faixaValores(it.crit_inad, total)], ['parcial', _faixaValores(it.crit_parc, total)],
-              ['adequado', _faixaValores(it.crit_adeq, total)]];
-    if (fx.some(function (f) { return !f[1]; })) return out;
+    var crits = [['inadequado', it.crit_inad], ['parcial', it.crit_parc], ['adequado', it.crit_adeq]];
+    var temNum = function (c) { return FAIXA_TEM_NUM_RX.test(engNorm(c || '')); };
+    // 'faixas_nao_verificavel' so quando ha NUMERO no criterio que nao deu para ler. Criterio
+    // puramente qualitativo ("solicita e interpreta corretamente") nao gera aviso.
+    if (!total) { out.numeroIlegivel = crits.some(function (c) { return temNum(c[1]); }); return out; }
+    var fx = crits.map(function (c) { return [c[0], _faixaValores(c[1], total)]; });
+    if (fx.some(function (f) { return !f[1]; })) {
+      out.numeroIlegivel = fx.some(function (f, i) { return !f[1] && temNum(crits[i][1]); });
+      return out;
+    }
     // Numeral maior que o total de subitens: o aviso 'limiar_inalcancavel' ja cobre; nao conclui.
     if (fx.some(function (f) { return f[1].excede; })) { out.excede = true; return out; }
     out.verificavel = true;
     for (var k = 0; k <= total; k++) {
       var em = fx.filter(function (f) { return f[1].vals[k]; }).map(function (f) { return f[0]; });
-      if (!em.length) out.lacunas.push(k);
+      // Zero acerto nunca e lacuna: sem faixa, ele pertence ao inadequado.
+      if (!em.length) { if (k > 0) out.lacunas.push(k); }
       else if (em.length > 1) out.sobrepostas.push({ acertos: k, faixas: em });
     }
     return out;
@@ -1842,7 +1887,8 @@
 
   // ── FALA INICIAL SEM SAUDACAO DE HORARIO (1.4.7) ──────────────────────────────────────────────
   // "Boa tarde, doutor." fica errado de manha e a noite: o ator responde ao cumprimento do medico em
-  // tempo real. Tira "bom dia", "boa tarde" e "boa noite"; se sobrar so o vocativo, vira "Ola, <vocativo>.".
+  // tempo real. Tira "bom dia", "boa tarde" e "boa noite"; se sobrar so o vocativo, vira "Ola, <vocativo>.";
+  // se nao sobrar nada, "Ola.".
   var SAUDACAO_RX = /(^|[^A-Za-zÀ-ÿ])(bom\s+dia|boa\s+tarde|boa\s+noite)(?![A-Za-zÀ-ÿ])[\s,.!;:]*/gi;
   var VOCATIVO_RX = /^(doutor|doutora|doutor\(a\)|dr|dra|doc)$/i;
   function limparSaudacao(fala) {
@@ -1854,7 +1900,7 @@
       .replace(/^[\s,.;:!-]+/, '').replace(/\s+([,.!?;:])/g, '$1').replace(/([,;:])(?=[^\s])/g, '$1 ')
       .replace(/[,;:]\s*$/, '.').replace(/\s{2,}/g, ' ').trim();
     var semPont = s.replace(/[\s,.!?;:]+$/, '');
-    if (!semPont) return 'Olá, doutor(a).';
+    if (!semPont) return 'Olá.';
     if (VOCATIVO_RX.test(semPont.replace(/\.$/, ''))) return 'Olá, ' + semPont.charAt(0).toLowerCase() + semPont.slice(1) + '.';
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
@@ -1933,9 +1979,9 @@
       // 1.4.7: quando o mapa de faixas foi lido (mapaFaixas), ele e a autoridade — a sobreposicao
       // vira HIGH 'faixas_sobrepostas' no preValidate, e este aviso nao se repete.
       var _mf = mapaFaixas(it);
-      if (_mf.aplica && !_mf.verificavel && !_mf.acoes && !_mf.excede && String(it.crit_parc || '').trim() && String(it.crit_adeq || '').trim()) {
+      if (_mf.aplica && _mf.numeroIlegivel && !_mf.acoes && !_mf.excede && String(it.crit_parc || '').trim() && String(it.crit_adeq || '').trim()) {
         warns.push({ severity: 'warn', category: 'faixas_nao_verificavel', item_id: it.id,
-          message: 'Item "' + rot + '": nao foi possivel ler com seguranca o limiar das tres faixas' + (_mf.total ? '' : ' (subitens nao numerados)') + ' — confira se cada numero de acertos cai em exatamente uma faixa. O auditor confere.' });
+          message: 'Item "' + rot + '": o criterio tem numero, mas nao foi possivel ler com seguranca o limiar das tres faixas' + (_mf.total ? '' : ' (subitens nao numerados)') + ' — confira se cada numero de acertos cai em exatamente uma faixa. O auditor confere.' });
       }
       if (nAdeq > 0 && nParc > 0 && nParc >= nAdeq && !(_mf.aplica && _mf.verificavel)) {
         warns.push({ severity: 'warn', category: 'limiar_sobreposto',
