@@ -32,6 +32,7 @@ então uma rodada mostra todos os problemas de uma vez.
 | 6 | `check-engine.mjs` | `station-engine.js`: `ENGINE_VERSION` registrada no cabeçalho e maior que a da `main` quando o arquivo difere do da `main` (na própria `main`, compara com o commit anterior); baselines intactas (sha256); as suítes de `ci/engine/` passam | Só o portão 1 olhava o gerador; a 1.4.1 (19/08) nunca foi publicada e nada avisou |
 | 7 | `check-numeros-publicos.mjs` | Páginas públicas (todo `.html` da raiz e `obrigado/index.html`): sem frase proibida ("banco completo", "todas as estações do INEP", "PEP oficial"; sem acento e sem caixa); nenhum número antigo (74, 177, 251, 236, 161) junto de estações; vitrine (`index.html`, `planos.html`) só com piso "mais de N" e contador `data-count` = `piso_total` com `data-suffix="+"`; FAQ e Quem somos com número exato igual ao JSON e com a data; JSON-LD válido e, no FAQ, igual ao texto visível; preço `R$ N/mês` = `preco_mensal`. Números em `ci/numeros-publicos.json`; antes das páginas roda o autoteste `test-numeros-publicos.mjs` | Anúncio e páginas com números diferentes entre si e frases que prometiam "banco completo" (decisão do Bruno, 16/11/2026) |
 | 8 | `check-consentimento.mjs` | Consentimento de cookies: nenhum `.html` com a tag do Google fixa nem `gtag` definido ou configurado na página; todo `.html` da raiz, `obrigado/index.html` e `simulador/index.html` incluem o `consent.js`; nenhum script de página mexe no `rosce_attr`; conversão (`gtag('event')`) só dentro de `RoConsent.quandoAceitar` ou atrás de `RoConsent.aceito()`; no `consent.js`, `rosce_attr` e a tag só no ramo "aceito" (estático) e o comportamento num DOM montado (primeira visita, Aceitar, Recusar, revogar, telas do simulador); `simulador/consent.js` idêntico ao da raiz. Antes roda o autoteste `test-consentimento.mjs` | A política prometia banner antes de qualquer cookie de publicidade, e a tag do Google Ads e o `rosce_attr` rodavam sem consentimento (decisão do Bruno, 16/11/2026) |
+| 9 | `check-seo.mjs` | Site público e buscadores: `robots.txt` com `Sitemap: https://www.revalidaosce.com.br/sitemap.xml` e sem `Disallow: /`; `sitemap.xml` bem formado, só com URLs `https://www.` de páginas que existem (nada do `simulador/`), sem repetição, com `lastmod` AAAA-MM-DD que não está no futuro; todo `.html` da raiz e `obrigado/index.html` com `canonical` e `og:url` iguais à própria URL com www (um canonical só); página indexável no sitemap, página com `noindex` fora dele; `obrigado/index.html` com `noindex`. Contra a `main` (na própria `main`, o commit anterior): página que sumiu tem redirect permanente (308) no `vercel.json` para uma página que existe; página alterada tem o `lastmod` atualizado. Antes roda o autoteste `test-seo.mjs` | Canonical e `og:url` sem www (o endereço redirecionava 308 para o www), sem `robots.txt` e sem `sitemap.xml`, com venda vinda da busca do ChatGPT, que usa o índice do Bing (decisão do Bruno, 08/12/2026) |
 
 ### Por que o portão 3 usa sonda em vez de olhar `window`
 
@@ -104,3 +105,22 @@ os portões 3 e 8 o embutem num script inline. O autoteste roda sozinho:
 `node ci/test-consentimento.mjs`. Ele reprova de propósito as páginas da `main`
 `4d4b084` (tag fixa, conversão direta, `rosce_attr` gravado na landing) e versões
 estragadas do `consent.js`.
+
+### Portão 9 — site público e buscadores
+
+As regras estão na seção "Site público e buscadores" do `CLAUDE.md`; o código, em
+`ci/lib/seo.mjs`. Página pública é todo `.html` da raiz mais `obrigado/index.html`.
+Página que não deve aparecer em busca recebe `<meta name="robots" content="noindex">`
+e fica fora do sitemap; para o portão, isso basta. `obrigado/index.html` está em
+`NOINDEX_OBRIGATORIO`: sem o `noindex`, reprova.
+
+A comparação com a `main` pega página que sumiu do site sem redirect permanente no
+`vercel.json` e página alterada com o `lastmod` antigo. Uma segunda
+mudança na mesma página e no mesmo dia passa com o `lastmod` igual, desde que seja
+de hoje ou de até 2 dias atrás. Sem `origin/main` nem commit anterior, essas duas
+verificações são puladas com aviso.
+
+O que o portão não vê: o texto de "Buscadores:" na descrição do pull request. Isso
+continua sendo regra do `CLAUDE.md`. O autoteste roda sozinho: `node ci/test-seo.mjs`.
+Ele reprova de propósito o site da `main` `942b20b`, de antes do PR #50 (sem
+`robots.txt`, sem `sitemap.xml`, canonical sem www).

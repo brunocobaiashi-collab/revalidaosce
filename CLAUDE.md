@@ -43,6 +43,28 @@ Dois projetos da Vercel leem este repositório: a landing publica a **raiz**
 `.vercelignore`.** Arquivo novo que não é do site entra no `.vercelignore` no mesmo
 commit. Nunca remover linha do `.vercelignore`.
 
+## Site público e buscadores (Google, Bing, ChatGPT)
+
+O site está verificado no Bing Webmaster Tools e no Google Search Console. A busca do
+ChatGPT usa em boa parte o índice do Bing, e já trouxe venda (06/12/2026). Endereço
+quebrado aqui custa cliente.
+
+- Domínio oficial: `https://www.revalidaosce.com.br`. O sem-www redireciona com 308 no
+  painel da Vercel.
+- Toda página pública tem `<link rel="canonical">` e `og:url` com a própria URL
+  completa com www.
+- Página nova → entra no `sitemap.xml` no mesmo commit, ou recebe `noindex`.
+- Página removida → sai do sitemap no mesmo commit.
+- Página renomeada ou movida → atualizar o sitemap e criar redirect permanente (308) do
+  endereço antigo para o novo no `vercel.json`. O endereço antigo nunca fica em 404:
+  pode estar indexado e citado em respostas de IA.
+- Página que não deve aparecer em busca (pós-compra, testes) → `noindex` e fora do
+  sitemap.
+- O `lastmod` da página alterada é atualizado no mesmo commit.
+- PR que mexer em página pública traz na descrição:
+  `Buscadores: depois do deploy, reenviar o sitemap no Bing Webmaster Tools e no Google Search Console, e enviar por URL Submission no Bing: <URLs novas, alteradas ou com redirect>.`
+- O portão `ci/check-seo.mjs` barra o PR que quebrar estas regras.
+
 ## Antes de abrir o pull request
 
 1. Rodar os portões, a partir da raiz:
