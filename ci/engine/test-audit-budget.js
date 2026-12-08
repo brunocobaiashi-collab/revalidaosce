@@ -60,8 +60,9 @@ function mkResp(text, stop) {
     aiCall: async p => { mts.push(p.max_tokens); return mkResp(mts.length === 1 ? CALL1 : (mts.length === 2 ? CALL2 : '{"status":"OK","score":9,"issues":[]}')); },
     pepPolicy: 'normalize', fewShotExamples: '', maxTokensAudit: 5000
   });
-  ok(mts.length === 3 && mts[0] === 16000 && mts[1] === 8000 && mts[2] === 5000,
-     'generate: orçamentos [16000, 8000, opts.maxTokensAudit]', JSON.stringify(mts));
+  // 1.4.10: a Call 2 subiu de 8000 para 16000 (opus-5 bateu no teto em 08/12)
+  ok(mts.length === 3 && mts[0] === 16000 && mts[1] === 16000 && mts[2] === 5000,
+     'generate: orçamentos [16000, 16000, opts.maxTokensAudit]', JSON.stringify(mts));
   ok(res.audit.passed === true, 'generate: fluxo completo OK com orçamento customizado', JSON.stringify(res.audit.issues));
 
   // 5) generate sem opts.maxTokensAudit -> 6000 na auditoria (1.4.7)

@@ -296,13 +296,37 @@
        prompts (buildSys1, buildSys2, buildSysAudit e buildSysRepair byte a byte iguais a 1.4.8),
        codigo do preValidate e do softWarnings, correcao automatica, modelos, soma 10.0.
        ENGINE_VERSION 1.4.9.
+   ORCAMENTO DE SAIDA E TRUNCAMENTO SEM ERRO CRU (2026-12-08, pedido do Bruno). Em 08/12, 18:25, uma
+   geracao avulsa no admin parou com "Erro ao gerar: Expected ',' or '}' after property value in JSON at
+   position 175". O modelo de geracao padrao do admin (claude-opus-5) gasta raciocinio no mesmo orcamento
+   da saida: a Call 2 bateu nos 8000 tokens e devolveu uns 175 caracteres de JSON; o parseLoose nao fechou
+   o JSON cortado e o erro cru do JSON.parse subiu antes do tratamento de truncamento (o admin nao refez).
+   A correcao (gen_repair) chegou a 5237 de 6000.
+     • Orcamento de saida (so gasta o que usar): Call 2 8000 -> 16000 (igual a Call 1); correcao
+       6000 -> 12000. Constantes MT_CALL1, MT_CALL2, MT_REPAIR.
+     • generate: na Call 1 ou na Call 2, stop_reason 'max_tokens' com JSON que o parseLoose nao fecha
+       segue o caminho de truncamento: retorno no formato de sempre, audit { passed: false, status:
+       'TRUNCATED', score: 0, issues: [truncamento de qual chamada, com o orcamento], warnings: [] },
+       repair { aplicada: false }, sem auditor e sem correcao (nao ha estacao para auditar). Call 1:
+       station { checklist: [], exams: [] }, 1 chamada. Call 2: o caso da Call 1 com checklist [],
+       2 chamadas.
+     • JSON ilegivel sem truncamento continua lancando erro, agora com a chamada na mensagem:
+       "JSON ilegivel na Call 1 (caso): ..." ou "JSON ilegivel na Call 2 (PEP): ...".
+     • Nao muda: truncamento com JSON que o parseLoose fecha (TRUNCATED com o que foi lido, auditor sim,
+       correcao nao), correcao truncada (falha da propria correcao, rodada 1 intacta), os quatro prompts
+       (buildSys1, buildSys2, buildSysAudit e buildSysRepair byte a byte iguais a 1.4.9), modelos, sem
+       temperature, orcamento do auditor (6000), soma 10.0. ENGINE_VERSION 1.4.10.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.9'; // 2026-12-08 — lacuna so no topo (acima do adequado) nao e defeito
+  var ENGINE_VERSION = '1.4.10'; // 2026-12-08 — orcamento de saida e truncamento sem erro cru
+  // Orcamentos de SAIDA da geracao (1.4.10). O modelo de geracao padrao do admin (claude-opus-5) gasta
+  // raciocinio no mesmo orcamento da saida: em 08/12 a Call 2 bateu nos 8000 e a correcao chegou a 5237
+  // de 6000. So gasta o que usar.
+  var MT_CALL1 = 16000, MT_CALL2 = 16000, MT_REPAIR = 12000;
 
   // ─────────────────────────────────────────────────────────────────────────
   // PROMPTS CANÔNICOS
@@ -2620,14 +2644,14 @@
     c.onProgress(5);
     var data;
     try {
-      var r = await c.aiCall({ model: c.modelGen, max_tokens: 6000, purpose: 'gen_repair', system: buildSysRepair(),
+      var r = await c.aiCall({ model: c.modelGen, max_tokens: MT_REPAIR, purpose: 'gen_repair', system: buildSysRepair(),
         messages: [{ role: 'user', content: 'Corrija esta estacao OSCE. Achados e estacao:\n' + JSON.stringify(pedido, null, 2) }] });
       if (!r || !r.ok) return falha('HTTP ' + ((r && r.status) || 0) + ' na chamada de correcao.');
       try { data = await r.json(); } catch (_e1) { return falha('Correcao com resposta ilegivel.'); }
     } catch (e) {
       return falha('Erro na chamada de correcao: ' + (e && e.message ? e.message : e));
     }
-    if (data && data.stop_reason === 'max_tokens') return falha('Correcao truncada por max_tokens (6000).');
+    if (data && data.stop_reason === 'max_tokens') return falha('Correcao truncada por max_tokens (' + MT_REPAIR + ').');
     var parsed;
     try { parsed = parseLoose(extractText(data)); } catch (_e2) { return falha('Correcao com JSON ilegivel.'); }
     var naoCorr = (parsed && Array.isArray(parsed.nao_corrigido)) ? parsed.nao_corrigido : [];
@@ -2696,6 +2720,15 @@
     var modelGen = opts.modelGen || 'claude-opus-4-8';
     var modelAudit = opts.modelAudit || 'claude-opus-4-8';
     var pepPolicy = opts.pepPolicy || 'normalize';
+    // 1.4.10: retorno de truncamento quando o JSON truncado nao fecha. Mesmo formato de sempre (station,
+    // audit TRUNCATED, imageAnchor, repair), sem auditor e sem correcao: nao ha estacao para auditar.
+    function _truncadoIlegivel(st, achados) {
+      if (anchor) st.trial_available = false;
+      onProgress(4);
+      var iss = typeof achados === 'string' ? [{ severity: 'high', category: 'truncamento', message: achados }] : achados;
+      return { station: st, audit: { passed: false, status: 'TRUNCATED', score: 0, issues: iss, warnings: [] },
+               imageAnchor: anchor || undefined, repair: { aplicada: false } };
+    }
     // ── MODO AVANCADA ANCORADA: valida a ancora (fail-fast ANTES da Call 1) ──
     var anchor = normalizeAnchor(opts.imageAnchor); // null se ausente; Error se incompleta
     // Ancorado => impressos ESTRITOS (sem a exce\u00e7\u00e3o de laudo-com-dx do nivel medio),
@@ -2740,13 +2773,21 @@
       + 'Nivel: ' + (opts.nivel || difUse || 'medium') + '. '
       + (opts.extra ? 'Instrucoes extras: ' + opts.extra + '. ' : '')
       + 'Responda APENAS o JSON, no formato dos exemplos. NAO copie os exemplos — crie estacao original e DIFERENTE dos exemplos.';
-    var r1 = await aiCall({ model: modelGen, max_tokens: 16000, system: sys1, messages: [{ role: 'user', content: msg1 }] });
+    var r1 = await aiCall({ model: modelGen, max_tokens: MT_CALL1, system: sys1, messages: [{ role: 'user', content: msg1 }] });
     if (!r1.ok) throw new Error('HTTP ' + r1.status + ' na geracao do caso (Call 1).');
     var data1 = await r1.json();
     var trunc1 = !!(data1 && data1.stop_reason === 'max_tokens');
     var _txt1 = extractText(data1);
     if (!_txt1 || !String(_txt1).trim()) throw new Error('Modelo retornou conteudo vazio na Call 1 (possivel recusa). Tente outro modelo ou ajuste o tema.');
-    var base = parseLoose(_txt1);
+    var base;
+    try { base = parseLoose(_txt1); }
+    catch (e1) {
+      // 1.4.10: truncada com JSON ilegivel -> caminho de truncamento (o wrapper refaz), nunca o erro cru
+      // do JSON.parse. Sem estacao: nada de auditor nem de correcao.
+      if (trunc1) return _truncadoIlegivel({ checklist: [], exams: [] },
+        'Geracao do caso (Call 1) truncada por max_tokens (orcamento: ' + MT_CALL1 + ') com JSON ilegivel — nenhuma estacao para auditar.');
+      throw new Error('JSON ilegivel na Call 1 (caso): ' + (e1 && e1.message ? e1.message : e1));
+    }
     // FALA INICIAL SEM SAUDACAO DE HORARIO (1.4.7): deterministico, sem aviso.
     if (base && base.orientAtor && typeof base.orientAtor === 'object' && typeof base.orientAtor.fala_inicial_espontanea === 'string') {
       base.orientAtor.fala_inicial_espontanea = limparSaudacao(base.orientAtor.fala_inicial_espontanea);
@@ -2763,12 +2804,23 @@
       orientAtor_resumo: (typeof oa === 'object') ? Object.keys(oa.se_perguntado_sobre || {}).slice(0, 15).join(', ') : '',
       exams: (base.exams || []).map(function (e) { return { title: e.title || e.name, rows: Array.isArray(e.rows) ? e.rows : [] }; })
     });
-    var r2 = await aiCall({ model: modelGen, max_tokens: 8000, system: buildSys2(anchor),
+    var r2 = await aiCall({ model: modelGen, max_tokens: MT_CALL2, system: buildSys2(anchor),
       messages: [{ role: 'user', content: 'Estacao: ' + resumo + '. Gere o PEP completo (10 pts total). Responda APENAS o array JSON dos itens.' }] });
     if (!r2.ok) throw new Error('HTTP ' + r2.status + ' na geracao do PEP (Call 2).');
     var data2 = await r2.json();
     var trunc2 = !!(data2 && data2.stop_reason === 'max_tokens');
-    var pepRaw = parseLoose(extractText(data2));
+    var pepRaw;
+    try { pepRaw = parseLoose(extractText(data2)); }
+    catch (e2) {
+      // 1.4.10: o incidente de 08/12 (Call 2 no teto, ~175 caracteres de JSON) — mesmo caminho da Call 1.
+      if (trunc2) {
+        var issues2 = [];
+        if (trunc1) issues2.push({ severity: 'high', category: 'truncamento', message: 'Geracao do caso (Call 1) truncada por max_tokens — estacao incompleta (impressos podem vir sem dados).' });
+        issues2.push({ severity: 'high', category: 'truncamento', message: 'Geracao do PEP (Call 2) truncada por max_tokens (orcamento: ' + MT_CALL2 + ') com JSON ilegivel — PEP vazio, nada a auditar.' });
+        return _truncadoIlegivel(Object.assign({}, base, { checklist: [] }), issues2);
+      }
+      throw new Error('JSON ilegivel na Call 2 (PEP): ' + (e2 && e2.message ? e2.message : e2));
+    }
     var clArr = normalizeChecklistItems(extractChecklistArray(pepRaw));
 
     // ── PEP: política do wrapper ──

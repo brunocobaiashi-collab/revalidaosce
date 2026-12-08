@@ -108,8 +108,9 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
     ok(rep.conteudo_novo.length === 0 && rep.esgotado === false, '1. 1310: conteudo_novo vazio', J(rep.conteudo_novo));
     ok(calls.length === 5 && calls.filter(ehReparo).length === 1, '1. 1310: 5 chamadas (Call 1, Call 2, auditoria, correção, nova auditoria)', String(calls.length));
     const c4 = calls[3];
-    ok(c4.model === 'gerador' && c4.max_tokens === 6000 && c4.system === SE.buildSysRepair() && !('temperature' in c4),
-       '1. correção: modelo de geração, 6000 tokens, buildSysRepair, sem temperature', J([c4.model, c4.max_tokens, 'temperature' in c4]));
+    // 1.4.10: orçamento da correção 6000 -> 12000 (chegou a 5237 de 6000 em 08/12)
+    ok(c4.model === 'gerador' && c4.max_tokens === 12000 && c4.system === SE.buildSysRepair() && !('temperature' in c4),
+       '1. correção: modelo de geração, 12000 tokens, buildSysRepair, sem temperature', J([c4.model, c4.max_tokens, 'temperature' in c4]));
   }
 
   // ── 2. ECG dentro do laboratório (1312) ────────────────────────────────────
