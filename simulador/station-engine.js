@@ -13,7 +13,7 @@
        pepPolicy,                       // 'normalize' (Maratona) | 'reject' (Admin)
        modelGen,  modelAudit,           // default: claude-opus-4-8
        modelFallback,                   // default: claude-opus-4-8 (retry p/ Fable refusal)
-       maxTokensAudit,                  // default: 4000 — orcamento de SAIDA da auditoria (Fable 5
+       maxTokensAudit,                  // default: 6000 (1.4.7; era 4000) — orcamento de SAIDA da auditoria (Fable 5
                                         // emite thinking no MESMO orcamento; 1500 truncava o JSON)
        onFallback,                      // ({from,to,response}) => void  (observabilidade do fallback)
        onProgress                       // (stepIndex:int) => void   (UI fica no wrapper)
@@ -217,13 +217,48 @@
      • buildSysAudit: uma linha em HIGH/ESTRUTURA QUEBRADA. A checagem alergia x PEP fica como esta.
      • Nao muda: prompt do ator ("Nao consta"), procedencia, buildSys2, resumo da Call 2, modelo e
        orcamento. ENGINE_VERSION 1.4.6.
+   GERADOR ERRA MENOS, AUDITOR ENXERGA MAIS (2026-12-08, pedido do Bruno; PR A do doc "gerador que se
+   corrige antes da revisao humana"). Medicao de 08/12: 64 achados do revisor em estacoes de IA, 58 de
+   coerencia, quase todos corrigidos a mao depois de a estacao estar no ar.
+     • preValidate (HIGH, deterministico):
+       - 'faixas_lacuna' / 'faixas_sobrepostas': item de 3 faixas cujo mapa 0..N acertos (N = subitens)
+         deixa numero sem faixa ou em duas (mapaFaixas le os tres criterios: digitos, por extenso, "ou
+         mais", "ou menos", "apenas", "nenhum", "todos", "os N"); tambem limiar que mistura duas acoes
+         ("solicita e interpreta") com crit_inad negando so uma (salvo se outro criterio cobre "solicita
+         mas nao interpreta"). Ilegivel nao bloqueia. Ajustes de 08/12 (medicao do Orquestrador: 7 falsos
+         'faixas_lacuna' em 52 itens reais): "um ou nenhum" por extenso cobre 0 e 1; zero acerto nunca
+         e lacuna (pertence ao inadequado); numero so e limiar se contar os subitens (a palavra seguinte
+         e substantivo de contagem ou ligacao; "os 2 blocos" fica ilegivel).
+       - 'exame_pago_sem_gatilho': exame que o PEP paga por SOLICITAR (EXAM_CHECKS + glicemia capilar,
+         + EXAM_CHECKS_EMERG em PS/UPA) sem impresso cujo titulo ou trigger_keywords case a familia. Em
+         UBS/ambulatorio, sem resultado na estacao, basta a instrucao do Chefe para o pedido.
+       - 'impresso_citado_inexistente': se_perguntado_sobre_exame_fisico cita "IMPRESSO N — TITULO" ou
+         "IMPRESSO N" que nao existe.
+     • softWarnings (WARN): 'faixas_nao_verificavel' (so quando sobra NUMERO sem leitura; criterio
+       puramente qualitativo nao avisa); 'gatilho_contraria_chefe' (palavra do pedido
+       inespecifico nos gatilhos do impresso). 'orientator_ref_quebrada' fica so para numero que aponta
+       outro impresso (titulo inexistente virou HIGH); 'limiar_sobreposto' nao repete o que o mapa de
+       faixas leu; 'pep_exame_ausente' nao repete 'exame_pago_sem_gatilho'.
+     • generate: limparSaudacao tira "bom dia/boa tarde/boa noite" da fala_inicial_espontanea (o ator
+       responde ao cumprimento do medico); se sobra so o vocativo, vira "Ola, doutor." etc.; se nao sobra
+       nada, "Ola.".
+     • buildSys1: regra 7 nova (uma pergunta uma resposta; tudo o que o PEP paga tem resposta; ator nao
+       contradiz; perguntas finais depois da anamnese; fala inicial sem saudacao; um exame um impresso;
+       pedido inespecifico). buildSys2: blocos de faixas completas e de PEP que o impresso sustenta.
+       buildSysAudit: camada de coerencia (9 regras do revisor, camada B) e as categorias novas no
+       formato. Tudo ADITIVO: sem os blocos, os prompts sao a 1.4.6 byte a byte (ci/engine).
+     • auditPayload ganha nivel, pNome, acompNome, acompRelacao, a instrucao do Chefe e fim_da_consulta.
+       Orcamento do auditor: 4000 -> 6000 tokens de saida.
+     • Nao muda: modelos, sem temperature, soma 10.0, quantizacao, parcial na metade, binario
+       conjuntivo, item de 0.25, alergia, criterio do local, modo ancorado, fluxo e retorno do generate.
+       ENGINE_VERSION 1.4.7. Exports novos: mapaFaixas, limparSaudacao.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.6'; // 2026-11-21 — roteiro do ator sempre responde alergia (regra 3 + preValidate)
+  var ENGINE_VERSION = '1.4.7'; // 2026-12-08 — portoes de faixas/exames/impressos, prompts de coerencia e camada B do auditor
 
   // ─────────────────────────────────────────────────────────────────────────
   // PROMPTS CANÔNICOS
@@ -464,6 +499,38 @@
       '     DEVE ter os rows PREENCHIDOS com dados brutos — NUNCA crie impresso de titulo sem dados.',
       '     Menos impressos completos e melhor que muitos vazios. Nao gere exames irrelevantes so para encher.',
       '',
+      '7) COERENCIA ROTEIRO x IMPRESSOS x PEP (o auditor confere cada ponto):',
+      '   a) UMA PERGUNTA, UMA RESPOSTA: cada chave de se_perguntado_sobre responde a UMA coisa. Duas',
+      '      informacoes que o PEP paga em separado ficam em chaves separadas (ex.: duracao do fluxo e',
+      '      volume do fluxo; inicio da dor e irradiacao da dor). Mudanca ou evolucao de um sintoma',
+      '      ("vem aumentando", "piorou") tem chave propria e so e dita se o medico perguntar se mudou.',
+      '      ❌ "duracao_fluxo": "Dura uns 7 dias, ta vindo bem mais forte e mudou de uns meses pra ca."',
+      '      ✅ "duracao_fluxo": "Dura uns 7 dias." | "volume_fluxo": "Troco uns 6 absorventes por dia."',
+      '         | "mudanca_padrao": "Mudou de uns 3 meses pra ca."',
+      '   b) TUDO O QUE O PEP PAGA PERGUNTAR TEM RESPOSTA: para cada dado de anamnese que o PEP vai',
+      '      pontuar, existe uma chave que responde. Se o caso nao tem o dado, a resposta e a negativa ou',
+      '      o dado coerente com o caso, nunca um vazio.',
+      '   c) O ATOR NAO CONTRADIZ o caso, os impressos nem a conduta que o PEP premia.',
+      '      ❌ a personagem relata dor toracica e falta de ar, e o PEP premia "reconhece paciente estavel"',
+      '      ❌ a personagem diz que pesa 60 kg e o impresso traz peso de 74 kg',
+      '   d) PERGUNTAS FINAIS (fim_da_consulta): o paciente as faz NO DECORRER do atendimento, depois de',
+      '      uma anamnese adequada, sem esperar o medico dar hipotese e conduta. Nunca pergunta o que',
+      '      acabou de ouvir.',
+      '   e) FALA INICIAL SEM SAUDACAO DE HORARIO: nada de "bom dia", "boa tarde" ou "boa noite" na',
+      '      fala_inicial_espontanea. O ator responde ao cumprimento do medico em tempo real.',
+      '      ❌ "Boa tarde, doutor. To com dor na barriga."   ✅ "Doutor, to com dor na barriga."',
+      '   f) UM EXAME, UM IMPRESSO: todo exame que o PEP paga por solicitar ou interpretar tem impresso',
+      '      PROPRIO, com titulo e trigger_keywords dele (o limite de 5 impressos continua: so os exames',
+      '      que o caso pede). NAO junte, por exemplo, o ECG ou a glicemia capilar dentro do laboratorio',
+      '      ou do exame fisico. Toda instrucao do Chefe (se_perguntado_sobre_exame_fisico) cita o TITULO',
+      '      EXATO de um impresso que existe.',
+      '      ❌ ultima linha do impresso "LABORATORIO": "ECG: ritmo sinusal, FC 110 bpm"',
+      '      ✅ impresso "ELETROCARDIOGRAMA" com trigger_keywords ["ecg","eletrocardiograma","eletro"]',
+      '   g) PEDIDO INESPECIFICO: se o PEP paga especificar parametros (monitorizacao, acesso venoso,',
+      '      dados do exame fisico), o Chefe pergunta quais. Ex.: "Caso solicite monitorizacao de forma',
+      '      inespecifica, pergunte quais parametros deseja." As palavras genericas desse pedido NAO',
+      '      entram nas trigger_keywords do impresso (senao ele e entregue antes da pergunta).',
+      '',
       '═══ EXEMPLOS OFICIAIS INEP ═══',
       fewShotExamples || '(Sem exemplos disponiveis. Siga o padrao INEP geral.)',
       '',
@@ -523,6 +590,17 @@
       'valer 0.5 com 3 faixas [0, 0.25, 0.5], ou continua binario com limiar aberto no crit_adeq',
       '("ao menos N dos M").',
       '',
+      '⚠️ FAIXAS COMPLETAS E SEM SOBREPOSICAO (todo item de 3 faixas):',
+      'Cada numero de acertos, de 0 ao total de subitens, cai em EXATAMENTE UMA faixa: nenhum fica sem',
+      'faixa e nenhum cai em duas. Escreva o limiar com NUMERO: "cinco ou mais", "tres ou quatro",',
+      '"dois ou menos".',
+      '  ✅ 8 subitens: crit_adeq "realiza cinco ou mais", crit_parc "realiza tres ou quatro",',
+      '     crit_inad "realiza dois ou menos".',
+      '  ❌ 3 subitens: crit_adeq "realiza os tres", crit_parc "realiza apenas um", crit_inad "nao',
+      '     realiza nenhum" (quem realiza DOIS fica sem faixa).',
+      'Nao misture duas acoes no limiar ("solicita e interpreta") se o crit_inad nega so uma delas',
+      '("nao solicita"): quem solicita e nao interpreta fica sem faixa.',
+      '',
       '⚠️ DECOMPONHA DIAGNOSTICOS E CONDUTAS INDEPENDENTES EM ITENS SEPARADOS:',
       'Se o caso tem DOIS diagnosticos/hipoteses independentes, ou DUAS condutas independentes, cada um',
       'e um item PROPRIO com sua pontuacao — NUNCA agrupe "diagnostico A e B" num item so, nem "conduta',
@@ -566,6 +644,11 @@
       'Ex: NAO cobre "gasometria arterial" ou "coagulograma" se nenhum impresso traz esses dados;',
       'NAO cobre "tipagem sanguinea" se nao ha tipagem nos impressos. Cobre apenas o que o candidato',
       'consegue obter na estacao.',
+      '',
+      '⚠️ O PEP NAO PAGA O QUE O IMPRESSO NAO SUSTENTA:',
+      '"Reconhece hemoconcentracao" exige Hb/Ht elevados no impresso. "Interpreta <exame>" exige o',
+      'resultado disponivel num impresso. Se o impresso nao traz o dado alterado, o item nao premia',
+      'reconhecer a alteracao.',
       '',
       '⚠️ COERENCIA CLINICA (fisiologia <-> conduta):',
       'Os subitens e criterios devem ser COERENTES com o estado clinico descrito (sinais vitais, achados).',
@@ -661,6 +744,34 @@
       '  - IMPRESSO FORA DO NIVEL (categoria impresso_fora_do_nivel): impresso/rows entregam interpretacao',
       '    ("padrao tipico de...", "(FEBRIL)", "Diagnostico:...") onde o nivel pede dado bruto. E aviso, NUNCA high.',
       '',
+      '🔎 COERENCIA ENTRE AS PARTES (confira cada ponto; use a categoria indicada; quando um ponto daqui',
+      'coincidir com uma linha acima, vale a severidade e a categoria daqui):',
+      '  1) IMPRESSO x PEP — HIGH pep_sem_suporte: o PEP paga dado, exame ou valor que nenhum impresso',
+      '     entrega, ou que a personagem nega.',
+      '  2) CONTAS — HIGH conta_errada: recalcule toda conta exibida ou exigida (Parkland, dose/kg,',
+      '     clearance, escores, percentil ou escore-z por idade, % de superficie corporal queimada).',
+      '     Compare com o valor impresso, com a unidade e com o valor de referencia ao lado.',
+      '  3) IMPRESSOS QUE DISCORDAM — HIGH impressos_contraditorios: o mesmo dado com valores diferentes',
+      '     em dois lugares, ou achado clinico incompativel com o laboratorio (ex.: mucosas hipocoradas com',
+      '     Hb normal; diurese concentrada com densidade urinaria baixa).',
+      '  4) ATOR x PEP/CASO — HIGH ator_contradiz: a personagem revela algo que contradiz a conduta',
+      '     premiada, o caso ou um impresso, ou e instruida a negar exame ou dado que o PEP paga.',
+      '     MEDIUM ator_entrega_junto: UMA resposta de se_perguntado_sobre entrega mais de um subitem que',
+      '     o PEP paga em separado.',
+      '  5) MEDIUM ator_sem_resposta: subitem de anamnese que o PEP paga e que nenhuma chave de',
+      '     se_perguntado_sobre responde.',
+      '  6) PEP CONTRADITORIO — HIGH pep_contraditorio: pede e proibe a mesma acao em itens diferentes,',
+      '     ou o numeral do crit_adeq e maior que o numero de subitens. HIGH faixas_lacuna: item de 3',
+      '     faixas em que um numero de acertos (de 0 ao total de subitens) nao cai em faixa nenhuma, ou',
+      '     cai em duas.',
+      '  7) PERSONAGENS E LINHA DO TEMPO — HIGH personagem_inconsistente: nome em impresso diferente de',
+      '     pNome/acompNome; acompRelacao incompativel; idade em pIdade diferente da do caso (ex.: "1" x',
+      '     "10 meses"); tempos que se contradizem.',
+      '  8) HIGH chefe_vaza: a instrucao do Chefe de estacao (se_perguntado_sobre_exame_fisico) vaza o',
+      '     gabarito ou entrega impresso antes do pedido que o PEP pontua.',
+      '  9) MEDIUM cenario_inconsistente: nivel x local incompativeis (ex.: "Atencao primaria" com UPA).',
+      'Prefira sempre a categoria especifica acima a "coerencia", "alinhamento" ou "pep" quando ela couber.',
+      '',
       '🟢 LOW (NAO REPORTAR — esteticos ou artefatos do resumo):',
       '  - Sugestoes de redacao/estilo. "Poderia ser mais natural/especifico" — IGNORAR.',
       '  - "orientAtor incompleto" / "checklist truncado" / "estrutura nao validavel" — IGNORAR (e resumo!).',
@@ -673,7 +784,7 @@
       '',
       '⚠️ FORMATO — REGRA ABSOLUTA: responda EXCLUSIVAMENTE um JSON valido, comecando com { e',
       'terminando com }. NADA antes nem depois. Sem markdown, sem explicacao. O parser e estrito.',
-      '{"status":"OK"|"WARN"|"FAIL","score":0-10,"issues":[{"severity":"high"|"medium","category":"vazamento"|"impresso_fora_do_nivel"|"coerencia"|"alinhamento"|"demografia"|"estrutura"|"pep","message":"..."}]}'
+      '{"status":"OK"|"WARN"|"FAIL","score":0-10,"issues":[{"severity":"high"|"medium","category":"vazamento"|"impresso_fora_do_nivel"|"coerencia"|"alinhamento"|"demografia"|"estrutura"|"pep"|"pep_sem_suporte"|"conta_errada"|"impressos_contraditorios"|"ator_contradiz"|"ator_entrega_junto"|"ator_sem_resposta"|"pep_contraditorio"|"faixas_lacuna"|"personagem_inconsistente"|"chefe_vaza"|"cenario_inconsistente","message":"..."}]}'
     ];
     return head.concat(anchor ? anchorSysAuditBlock(anchor) : [],
                        (!anchor && nivelBasico(dificuldade)) ? basicoSysAuditBlock() : [],
@@ -1240,6 +1351,29 @@
           message: 'Item "' + rot + '" tem 3 faixas mas nao tem crit_parc — a banda parcial fica sem limiar. Preencha o crit_parc ou torne o item binario.' });
       }
     });
+    // FAIXAS COMPLETAS (1.4.7): so bloqueia quando o mapa 0..N foi lido com seguranca (mapaFaixas).
+    // Ilegivel = aviso 'faixas_nao_verificavel' no softWarnings; o auditor decide (regra 6).
+    clCheck.forEach(function (it, i) {
+      if (!it || !String(it.crit_adeq || '').trim() || !String(it.crit_parc || '').trim()) return; // ja reprovado acima
+      var mf = mapaFaixas(it);
+      if (!mf.aplica) return;
+      var rot = (it.text || ('#' + (i + 1)));
+      var crits = ' (adequado: "' + (it.crit_adeq || '') + '"; parcial: "' + (it.crit_parc || '') + '"; inadequado: "' + (it.crit_inad || '') + '")';
+      if (mf.acoes) {
+        issues.push({ severity: 'high', category: 'faixas_lacuna', item_id: it.id,
+          message: 'Item "' + rot + '": o limiar mistura duas acoes ("' + mf.acoes[0] + ' e ' + mf.acoes[1] + '") e o crit_inad so nega "' + mf.acoes[0] + '" — quem ' + mf.acoes[0] + ' mas nao ' + mf.acoes[1] + ' fica sem faixa' + crits + '.' });
+        return;
+      }
+      if (!mf.verificavel) return;
+      if (mf.lacunas.length) {
+        issues.push({ severity: 'high', category: 'faixas_lacuna', item_id: it.id,
+          message: 'Item "' + rot + '": com ' + mf.lacunas.join(' ou ') + ' acerto(s) de ' + mf.total + ' subitens o candidato nao cai em faixa nenhuma' + crits + '. Cada numero de acertos de 0 a ' + mf.total + ' tem de cair em exatamente uma faixa.' });
+      }
+      if (mf.sobrepostas.length) {
+        issues.push({ severity: 'high', category: 'faixas_sobrepostas', item_id: it.id,
+          message: 'Item "' + rot + '": ' + mf.sobrepostas.map(function (s) { return 'com ' + s.acertos + ' acerto(s) o candidato cai em ' + s.faixas.join(' e '); }).join('; ') + crits + '. Cada numero de acertos tem de cair em exatamente uma faixa.' });
+      }
+    });
     // Impresso sem dados (rows vazios e sem imagem) = estacao incompleta (provavel truncamento) -> reprova
     var examsArr = Array.isArray(stObj.exams) ? stObj.exams : [];
     var vazios = examsArr.filter(function (e) {
@@ -1275,6 +1409,23 @@
         issues.push({ severity: 'high', category: 'exame_sem_cobertura',
           message: 'Impresso "' + (e.title || '') + '" nao tem cobertura de palavras: ' + n + ' trigger_keyword(s) usavel(is) e o titulo nao casa com nenhum exame reconhecido pelo simulador. O candidato NAO conseguiria solicitar este exame (so via "impresso N") e ele nao apareceria. Adicione 4-8 formas naturais de pedir este exame (nome + sinonimos + regiao/modalidade).' });
       }
+    });
+    // EXAME PAGO SEM GATILHO (1.4.7): o PEP paga solicitar e o candidato nao consegue pedir o impresso.
+    examesPagosSemGatilho(stObj).forEach(function (x) {
+      var msg = 'O PEP paga solicitar "' + x.nome + '", mas nenhum impresso tem titulo ou trigger_keywords desse exame — o candidato nao consegue pedi-lo.';
+      if (x.motivo === 'escondido') msg += ' O resultado esta dentro do impresso "' + x.impresso + '": de ao exame um impresso proprio, com titulo e gatilhos dele.';
+      else if (x.motivo === 'sem_resultado_emerg') msg += ' Em pronto-socorro/UPA/emergencia, item que paga por solicitar exige o resultado num impresso proprio (laudo em texto basta).';
+      else msg += ' Em UBS/ambulatorio pedir sem resultado e valido, mas o Chefe precisa de instrucao para o pedido (ex.: "Caso solicite ' + x.nome + ', diga: Solicitacao registrada.").';
+      var iss = { severity: 'high', category: 'exame_pago_sem_gatilho', message: msg };
+      if (x.impresso) iss.impresso = x.impresso;
+      issues.push(iss);
+    });
+    // IMPRESSO CITADO INEXISTENTE (1.4.7): a instrucao do Chefe manda entregar impresso que nao existe.
+    // Numero que aponta outro impresso (titulo existe) continua aviso 'orientator_ref_quebrada'.
+    refsImpresso(stObj).forEach(function (r) {
+      if (r.tipo !== 'inexistente') return;
+      issues.push({ severity: 'high', category: 'impresso_citado_inexistente',
+        message: 'A instrucao do Chefe (se_perguntado_sobre_exame_fisico) cita "' + r.ref + '", mas a estacao tem ' + examsArr.length + ' impresso(s) e nenhum com esse titulo. O Chefe nao conseguiria entrega-lo: cite o titulo exato de um impresso que existe.' });
     });
     // ── MODO ANCORADO (avancada ancorada em imagem): redes deterministicas do tier ──
     if (anchor) {
@@ -1321,6 +1472,8 @@
       name: stObj.name, area: stObj.area, complexity: stObj.complexity,
       local: stObj.local, caso: stObj.caso, orientMed: stObj.orientMed,
       pIdade: stObj.pIdade, pGenero: stObj.pGenero, pQueixa: stObj.pQueixa,
+      // 1.4.7: o auditor confere personagens (regra 7) e nivel x local (regra 9).
+      nivel: stObj.nivel, pNome: stObj.pNome, acompNome: stObj.acompNome, acompRelacao: stObj.acompRelacao,
       orientAtor_resumo: {
         tom_emocional: oa.tom_emocional || '',
         fala_inicial_espontanea: oa.fala_inicial_espontanea || '',
@@ -1337,6 +1490,17 @@
             out[k] = v.length > 140 ? v.substring(0, 140) + '...' : v;
           });
           return out;
+        })(),
+        // 1.4.7: instrucao do Chefe (regra 8: vazamento e entrega antes do pedido) e perguntas finais.
+        se_perguntado_sobre_exame_fisico: (function () {
+          var v = String(oa.se_perguntado_sobre_exame_fisico == null ? '' : oa.se_perguntado_sobre_exame_fisico);
+          return v.length > 1500 ? v.substring(0, 1500) + '...' : v;
+        })(),
+        fim_da_consulta: (function () {
+          var f = oa.fim_da_consulta;
+          if (f == null || f === '') return undefined;
+          var v = typeof f === 'string' ? f : JSON.stringify(f);
+          return v.length > 600 ? v.substring(0, 600) + '...' : v;
         })(),
         nao_falar_count: (oa.nao_falar_espontaneamente || []).length,
         regra_fundamental_presente: !!(oa.regra_fundamental && oa.regra_fundamental.length > 20)
@@ -1440,6 +1604,307 @@
     return max;
   }
 
+  // ── FAIXAS COMPLETAS (1.4.7) ──────────────────────────────────────────────────────────────────
+  // Item de 3 faixas: cada numero de acertos de 0 ao total de subitens cai em exatamente uma faixa.
+  // Le o limiar de crit_adeq, crit_parc e crit_inad e monta o mapa 0..N -> faixas. So conclui quando
+  // os TRES criterios sao lidos com seguranca; senao devolve verificavel=false e o preValidate nao
+  // bloqueia (o softWarnings avisa 'faixas_nao_verificavel' e o auditor decide). Medido em 08/12:
+  // espermograma com "as tres" / "apenas uma" deixava quem acha duas sem faixa.
+  function contaSubitensFaixa(v) {
+    var n = contaSubitens(v);
+    if (n) return n;
+    var s = String(v == null ? '' : v);
+    var ls = s.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (ls.length < 2) ls = s.split(/;/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return ls.length >= 2 ? ls.length : 0;
+  }
+  // Qualificador que torna o limiar nao-contavel ("tres ou mais medidas incluindo cirurgia").
+  var QUALIF_RX = /(^|[^a-z])(incluindo|inclui|sendo|obrigatoriamente|obrigatoria|obrigatorio|necessariamente|desde que|exceto|entre eles|entre elas|em especial|principalmente)(?![a-z])/;
+  var FAIXA_NOMES_RX = '(subitem|subitens|item|itens|acoes|acao|perguntas?|exames?|manobras?|medidas?|componentes?|elementos?|criterios?|parametros?|orientacoes|orientacao|sinais|sinal|achados?|alteracoes|alteracao|fatores?|etapas?|passos?|topicos?|dados?|aspectos?|informacoes|informacao|condutas?|pontos?)';
+  // Palavra que pode vir logo depois do numero sem mudar o que ele conta (ou, e, adverbio...).
+  var FAIXA_LIGA_RX = /^(ou|e|a|o|em|com|sem|mas|que|para|por|no|na|nos|nas|ao|aos|apenas|somente|mais|menos|todos|todas|nenhum|nenhuma|primeiros|primeiras|corretos|corretas|citados|citadas|listados|listadas|previstos|previstas|esperados|esperadas|pedidos|pedidas|[a-z]+mente)$/;
+  // Numero no criterio (para 'faixas_nao_verificavel'): digito ou dois..dez. 'um/uma' fica de fora,
+  // porque quase sempre e artigo ("realiza uma anamnese").
+  var FAIXA_TEM_NUM_RX = /\d|(^|[^a-z])(dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)(?![a-z])/;
+  // Devolve {vals:{k:1}, excede:bool} com os acertos que o criterio aceita (0..total), ou null.
+  function _numF(tok) {
+    if (tok == null) return NaN;
+    if (/^\d+$/.test(tok)) { var d = parseInt(tok, 10); return d <= 20 ? d : NaN; }
+    if (tok === 'zero') return 0;
+    return NUM_TXT.hasOwnProperty(tok) ? NUM_TXT[tok] : NaN;
+  }
+  function _faixaValores(txt, total) {
+    var t = engNorm(txt || '').replace(/[.:!?()"]/g, ' ').replace(/[–—]/g, '-').replace(/≥/g, '>=').replace(/≤/g, '<=')
+      .replace(/\s+/g, ' ').trim();
+    if (!t || QUALIF_RX.test(t)) return null;
+    t = ' ' + t + ' ';
+    var vals = {}, achou = false, excede = false, ruim = false;
+    function add(a, b) {
+      if (isNaN(a) || isNaN(b)) { ruim = true; return; }
+      achou = true;
+      if (a > total || b > total) excede = true;
+      for (var k = Math.max(0, a); k <= Math.min(total, b); k++) vals[k] = 1;
+    }
+    var N = '(\\d{1,2}|zero|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)', B = '(^|[^a-z0-9#])', F = '(?![a-z0-9])';
+    var um = function (m) { var v = _numF(m[2]); add(v, v); };
+    var faixa = function (m) { var a = _numF(m[2]), b = _numF(m[3]); add(Math.min(a, b), Math.max(a, b)); };
+    // O numero so e limiar se contar os SUBITENS: a palavra seguinte (depois de "dos/das/de", se houver)
+    // tem de ser outro numero, um substantivo de contagem (FAIXA_NOMES_RX) ou uma palavra de ligacao.
+    // "interpreta os 2 blocos", "apenas 1 dos blocos": o numero conta outra coisa -> ilegivel.
+    var nomeRx = new RegExp('^' + FAIXA_NOMES_RX + '$');
+    var NUMW = /^(\d{1,2}|zero|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|#)$/;
+    function contaSubitens_(resto) {
+      var w = resto.trim().split(/\s+/).filter(Boolean);
+      if (!w.length || w[0] === '#') return true;
+      if (/^(dos|das|de|do|da)$/.test(w[0])) {
+        var x = /^(os|as)$/.test(w[1] || '') ? w[2] : w[1];
+        return !x || NUMW.test(x) || nomeRx.test(x);
+      }
+      return NUMW.test(w[0]) || nomeRx.test(w[0]) || FAIXA_LIGA_RX.test(w[0]);
+    }
+    // Ordem importa: cada padrao consome o trecho que casou ('#'), para o seguinte nao reler.
+    var regras = [
+      [new RegExp(B + N + ' ou (?:nenhum|nenhuma)' + F, 'g'), function (m) { add(0, _numF(m[2])); }],
+      [new RegExp(B + '(?:nenhum|nenhuma) ou ' + N + F, 'g'), function (m) { add(0, _numF(m[2])); }],
+      [new RegExp(B + N + ' ou (?:todos|todas)' + F, 'g'), function (m) { add(_numF(m[2]), total); }],
+      [new RegExp(B + N + ' ou mais' + F, 'g'), function (m) { add(_numF(m[2]), total); }],
+      [new RegExp(B + N + '\\+', 'g'), function (m) { add(_numF(m[2]), total); }],
+      [new RegExp(B + '(?:pelo menos|ao menos|no minimo|>=|>) ?' + N + F, 'g'), function (m) { add(_numF(m[2]), total); }],
+      [new RegExp(B + N + ' ou menos' + F, 'g'), function (m) { add(0, _numF(m[2])); }],
+      [new RegExp(B + '(?:ate|no maximo|<=) ?' + N + F, 'g'), function (m) { add(0, _numF(m[2])); }],
+      [new RegExp(B + 'menos de ' + N + F, 'g'), function (m) { add(0, _numF(m[2]) - 1); }],
+      [new RegExp(B + 'mais de ' + N + F, 'g'), function (m) { add(_numF(m[2]) + 1, total); }],
+      [new RegExp(B + N + ' (?:dos|das|de) (?:os |as )?' + N + F, 'g'), um],
+      [new RegExp(B + 'entre ' + N + ' e ' + N + F, 'g'), faixa],
+      [new RegExp(B + N + '(?: a | ou | ?- ?)' + N + F, 'g'), faixa],
+      [new RegExp(B + '(?:todos|todas) (?:os|as) ' + N + F, 'g'), um],
+      [new RegExp(B + '(?:apenas|somente|so|exatamente|unicamente) ' + N + F, 'g'), um],
+      [new RegExp(B + '(?:os|as) ' + N + F, 'g'), um],
+      [new RegExp(B + '(?:realiza|cita|investiga|contempla|aborda|identifica|menciona|pergunta|executa|solicita|orienta|cumpre|atende|verifica|avalia|interpreta|reconhece|descreve|prescreve|examina)\\s+(\\d{1,2}|zero|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)' + F, 'g'), um],
+      [new RegExp(B + N + ' ' + FAIXA_NOMES_RX + F, 'g'), um],
+      [new RegExp('^( )' + N + F, 'g'), um],
+      [/(^|[^a-z0-9#])(todos|todas|ambos|ambas)(?![a-z0-9])/g, function () { add(total, total); }],
+      [/(^|[^a-z0-9#])(nenhum|nenhuma)(?![a-z0-9])/g, function () { add(0, 0); }],
+      // "dois ou mais DOS 3": o total citado depois de um limiar ja lido nao e outro limiar.
+      [new RegExp('(#)\\s+(?:dos|das|de)\\s+(?:os |as )?' + N + F, 'g'), function () {}]
+    ];
+    regras.forEach(function (r, ir) {
+      // Toda regra le numero, menos as tres ultimas ("todos/ambos", "nenhum" e o consumidor "dos N").
+      var leNumero = ir < regras.length - 3;
+      t = t.replace(r[0], function () {
+        var m = Array.prototype.slice.call(arguments, 0, -2);
+        var off = arguments[arguments.length - 2], str = arguments[arguments.length - 1];
+        if (leNumero && !contaSubitens_(str.slice(off + m[0].length))) ruim = true;
+        r[1](m);
+        return (m[1] || '') + ' # ';
+      });
+    });
+    // Negacao sem numero ("nao interpreta", "nao realiza ou realiza apenas um") = zero acertos.
+    t.split(/ ou |;|,/).forEach(function (cl) {
+      var c = cl.trim();
+      if (/^(e )?nao [a-z]/.test(c) && !/\d|#/.test(c)) add(0, 0);
+    });
+    // Numero que sobrou sem leitura: o limiar nao foi entendido por inteiro.
+    if (/\d/.test(t)) ruim = true;
+    if (!achou || ruim) return null;
+    return { vals: vals, excede: excede };
+  }
+  // Duas acoes no limiar ("solicita e interpreta") com crit_inad negando so uma: quem faz so a
+  // primeira fica sem faixa. Devolve [acaoNegada, acaoNaoNegada] ou null.
+  var ACAO_RX = '(solicita|interpreta|realiza|identifica|cita|prescreve|orienta|investiga|pergunta|examina|reconhece|indica|encaminha|calcula|descreve|avalia)';
+  function _acoesMisturadas(it) {
+    var lim = engNorm(String(it.crit_adeq || '') + ' \n ' + String(it.crit_parc || ''));
+    var m = new RegExp('(^|[^a-z])' + ACAO_RX + '\\s+e\\s+' + ACAO_RX + '(?![a-z])').exec(lim);
+    if (!m || m[2] === m[3]) return null;
+    var inad = engNorm(it.crit_inad || '');
+    if (/\d/.test(inad) || /(^|[^a-z])ou(?![a-z])/.test(inad)) return null;
+    var nega = function (v) { return new RegExp('(^|[^a-z])nao\\s+' + v + '(?![a-z])').test(inad); };
+    var cita = function (v) { return new RegExp('(^|[^a-z])' + v + '(?![a-z])').test(inad); };
+    // Se o parcial ou o inadequado ja cobre "faz V1 mas nao/sem V2", nao ha lacuna
+    // ("solicita mas nao interpreta").
+    var parc = engNorm(it.crit_parc || '');
+    var cobre = function (v) {
+      return new RegExp('(^|[^a-z])(nao|sem)\\s+(\\S+\\s+)?' + v.slice(0, -1)).test(parc + ' \n ' + inad);
+    };
+    if (nega(m[2]) && !cita(m[3]) && !cobre(m[3])) return [m[2], m[3]];
+    if (nega(m[3]) && !cita(m[2]) && !cobre(m[2])) return [m[3], m[2]];
+    return null;
+  }
+  // Mapa de faixas de um item. {aplica:false} para item que nao e de 3 faixas.
+  function mapaFaixas(it) {
+    if (!it || !Array.isArray(it.scores) || it.scores.length !== 3) return { aplica: false };
+    var out = { aplica: true, verificavel: false, total: 0, lacunas: [], sobrepostas: [], acoes: null, excede: false, numeroIlegivel: false };
+    out.acoes = _acoesMisturadas(it);
+    var total = contaSubitensFaixa(it.subitens);
+    out.total = total;
+    var crits = [['inadequado', it.crit_inad], ['parcial', it.crit_parc], ['adequado', it.crit_adeq]];
+    var temNum = function (c) { return FAIXA_TEM_NUM_RX.test(engNorm(c || '')); };
+    // 'faixas_nao_verificavel' so quando ha NUMERO no criterio que nao deu para ler. Criterio
+    // puramente qualitativo ("solicita e interpreta corretamente") nao gera aviso.
+    if (!total) { out.numeroIlegivel = crits.some(function (c) { return temNum(c[1]); }); return out; }
+    var fx = crits.map(function (c) { return [c[0], _faixaValores(c[1], total)]; });
+    if (fx.some(function (f) { return !f[1]; })) {
+      out.numeroIlegivel = fx.some(function (f, i) { return !f[1] && temNum(crits[i][1]); });
+      return out;
+    }
+    // Numeral maior que o total de subitens: o aviso 'limiar_inalcancavel' ja cobre; nao conclui.
+    if (fx.some(function (f) { return f[1].excede; })) { out.excede = true; return out; }
+    out.verificavel = true;
+    for (var k = 0; k <= total; k++) {
+      var em = fx.filter(function (f) { return f[1].vals[k]; }).map(function (f) { return f[0]; });
+      // Zero acerto nunca e lacuna: sem faixa, ele pertence ao inadequado.
+      if (!em.length) { if (k > 0) out.lacunas.push(k); }
+      else if (em.length > 1) out.sobrepostas.push({ acertos: k, faixas: em });
+    }
+    return out;
+  }
+
+  // ── EXAME PAGO SEM GATILHO (1.4.7) ────────────────────────────────────────────────────────────
+  // Exame que o PEP paga por SOLICITAR tem de ter impresso que o candidato consiga PEDIR: o titulo ou
+  // as trigger_keywords casam a familia do exame. Achar o valor so dentro das linhas de outro impresso
+  // nao basta (ECG como ultima linha do laboratorio; glicemia capilar dentro do exame fisico).
+  // Lista = EXAM_CHECKS (+ EXAM_CHECKS_EMERG em PS/UPA) + glicemia capilar (caso real de 08/12).
+  var EXAM_CHECKS_GATILHO = [
+    { nome: 'glicemia capilar', rx: /glicemia capilar|glicemia de ponta|dextro|\bhgt\b|hemoglicoteste/i }
+  ];
+  // Formas de nomear o IMPRESSO da familia alem do rx do exame (titulo/gatilho, nao o pedido do PEP).
+  var FAMILIA_EXTRA_RX = {
+    'urina (EAS)': /\burina\b|urinalis|urina tipo/i,
+    'ECG': /\beletro\b|eletrocardiogr|\becg\b/i,
+    'glicemia capilar': /glicemia|dextro|\bhgt\b/i,
+    'beta-HCG': /\bhcg\b|teste de gravidez/i,
+    'coagulograma': /coagul|\btap\b|\btp\b/i,
+    'radiografia': /\brx\b|raio.{0,3}x|radiograf/i,
+    'ultrassom/FAST': /ultrass|\busg\b|ecograf|\bfast\b/i
+  };
+  var SOLICITA_RX = /solicit|requisit|(^|[^a-z])(pede|pedir|pedido)(?![a-z])/;
+  function _orientAtorObj(stObj) {
+    var oa = stObj && stObj.orientAtor;
+    if (typeof oa === 'string') { try { oa = JSON.parse(oa); } catch (_e) { oa = null; } }
+    return (oa && typeof oa === 'object') ? oa : {};
+  }
+  // Texto em que mora a fala do Chefe: se_perguntado_sobre_exame_fisico + respostas de se_perguntado_sobre.
+  function _textoChefe(oa) {
+    var sps = (oa.se_perguntado_sobre && typeof oa.se_perguntado_sobre === 'object') ? oa.se_perguntado_sobre : {};
+    return [String(oa.se_perguntado_sobre_exame_fisico || '')].concat(Object.keys(sps).map(function (k) {
+      return String(sps[k] == null ? '' : sps[k]);
+    })).join(' \n ');
+  }
+  function _isLocalEmerg(stObj) {
+    return LOCAL_EMERG_RX.test(engNorm(stObj.local || '') + ' ' + engNorm(stObj.caso || ''));
+  }
+  // Devolve [{nome, impresso (onde o dado esta escondido, se houver), motivo}] — um por exame.
+  function examesPagosSemGatilho(stObj) {
+    var clArr = Array.isArray(stObj.checklist) ? stObj.checklist : [];
+    var examsArr = Array.isArray(stObj.exams) ? stObj.exams : [];
+    var linhas = [];
+    clArr.forEach(function (it) {
+      if (!it) return;
+      linhas.push(engNorm(it.text), engNorm(it.crit_adeq));
+      String(it.subitens || '').split(/\n/).forEach(function (l) { linhas.push(engNorm(l)); });
+    });
+    var localEmerg = _isLocalEmerg(stObj);
+    var chefe = engNorm(_textoChefe(_orientAtorObj(stObj)));
+    var out = [];
+    EXAM_CHECKS.concat(EXAM_CHECKS_GATILHO, localEmerg ? EXAM_CHECKS_EMERG : []).forEach(function (chk) {
+      var paga = linhas.some(function (l) { return SOLICITA_RX.test(l) && chk.rx.test(l); });
+      if (!paga) return;
+      var fam = FAMILIA_EXTRA_RX[chk.nome];
+      var casaFam = function (s) { var n = engNorm(s); return chk.rx.test(n) || (fam ? fam.test(n) : false); };
+      var temImpresso = examsArr.some(function (e) {
+        if (!e) return false;
+        if (casaFam(e.title || '')) return true;
+        return (Array.isArray(e.trigger_keywords) ? e.trigger_keywords : []).some(function (k) { return typeof k === 'string' && casaFam(k); });
+      });
+      if (temImpresso) return;
+      var onde = null;
+      examsArr.forEach(function (e) {
+        if (!onde && e && Array.isArray(e.rows) && chk.rx.test(engNorm(e.rows.join(' \n ')))) onde = e.title || '';
+      });
+      if (onde !== null) { out.push({ nome: chk.nome, impresso: onde, motivo: 'escondido' }); return; }
+      if (localEmerg) { out.push({ nome: chk.nome, impresso: null, motivo: 'sem_resultado_emerg' }); return; }
+      // UBS/ambulatorio: pedir sem resultado e conduta correta; basta a instrucao do Chefe para o pedido.
+      if (!chk.rx.test(chefe)) out.push({ nome: chk.nome, impresso: null, motivo: 'sem_instrucao_chefe' });
+    });
+    return out;
+  }
+
+  // ── REFERENCIAS A IMPRESSO NA INSTRUCAO DO CHEFE (1.4.7) ──────────────────────────────────────
+  // "IMPRESSO 4 — ELETROCARDIOGRAMA" numa estacao de 3 impressos. Le cada mencao de
+  // se_perguntado_sobre_exame_fisico e classifica: titulo que nao existe (ou numero sem titulo alem do
+  // total) = 'inexistente' (HIGH impresso_citado_inexistente, preValidate); titulo que existe mas com
+  // numero que aponta outro impresso = 'numero' (WARN orientator_ref_quebrada, softWarnings).
+  function refsImpresso(stObj) {
+    var examsArr = Array.isArray(stObj.exams) ? stObj.exams : [];
+    var instr = String(_orientAtorObj(stObj).se_perguntado_sobre_exame_fisico || '');
+    var titulosN = examsArr.map(function (e) { return engNorm((e && e.title) || '').trim(); });
+    var casaTitulo = function (alvo, t) { return t.length >= 3 && (t.indexOf(alvo) >= 0 || alvo.indexOf(t) >= 0); };
+    var out = [];
+    var rx = /IMPRESSO(?![A-Za-zÀ-ÿ])\s*(\d+)?(?:\s*[—–:-]\s*((?:(?!IMPRESSO)[^.;\n(]){3,60}))?/gi;
+    var m;
+    while ((m = rx.exec(instr)) !== null) {
+      var num = m[1] ? parseInt(m[1], 10) : null;
+      var alvo = m[2] ? engNorm(m[2]).replace(/\s+(e|ou)(\s+(o|a|os|as))?\s*$/, '').trim() : '';
+      if (num === null && alvo.length < 3) continue;
+      var ref = m[0].trim();
+      if (alvo.length >= 3) {
+        var idx = -1;
+        titulosN.forEach(function (t, i) { if (idx < 0 && casaTitulo(alvo, t)) idx = i; });
+        if (idx < 0) out.push({ ref: ref, tipo: 'inexistente' });
+        else if (num !== null && !casaTitulo(alvo, titulosN[num - 1] || '')) out.push({ ref: ref, tipo: 'numero', titulo: examsArr[idx].title, posicao: idx + 1 });
+      } else if (num < 1 || num > examsArr.length) {
+        out.push({ ref: ref, tipo: 'inexistente' });
+      }
+    }
+    return out;
+  }
+
+  // ── GATILHO QUE CONTRARIA O CHEFE (1.4.7) ─────────────────────────────────────────────────────
+  // "Caso solicite monitorizacao de forma inespecifica, pergunte quais parametros" + "monitorizacao"
+  // nos gatilhos de SINAIS VITAIS: o impresso sai antes da pergunta que o PEP paga. Aviso (texto).
+  function gatilhosContraChefe(stObj) {
+    var examsArr = Array.isArray(stObj.exams) ? stObj.exams : [];
+    var txt = engNorm(_textoChefe(_orientAtorObj(stObj)));
+    var rx = /caso\s+(?:o\s+[a-z]+\s+)?solicit[a-z]*\s+(.{2,80}?)\s+(?:de\s+forma\s+|de\s+modo\s+)?(?:inespecific[a-z]*|generic[a-z]*|sem\s+especificar)/g;
+    var pedidos = [], m;
+    while ((m = rx.exec(txt)) !== null) {
+      var p = m[1].replace(/^(a|o|as|os|um|uma)\s+/, '').trim();
+      if (p.length >= 3) pedidos.push(p);
+    }
+    var out = [];
+    if (!pedidos.length) return out;
+    examsArr.forEach(function (e) {
+      if (!e) return;
+      var kws = (Array.isArray(e.trigger_keywords) ? e.trigger_keywords : []).filter(function (k) {
+        if (typeof k !== 'string') return false;
+        var kn = engNorm(k).trim();
+        return kn.length >= 4 && pedidos.some(function (p) { return p.indexOf(kn) >= 0 || kn.indexOf(p) >= 0; });
+      });
+      if (kws.length) out.push({ impresso: e.title || '', keywords: kws, pedido: pedidos.join('; ') });
+    });
+    return out;
+  }
+
+  // ── FALA INICIAL SEM SAUDACAO DE HORARIO (1.4.7) ──────────────────────────────────────────────
+  // "Boa tarde, doutor." fica errado de manha e a noite: o ator responde ao cumprimento do medico em
+  // tempo real. Tira "bom dia", "boa tarde" e "boa noite"; se sobrar so o vocativo, vira "Ola, <vocativo>.";
+  // se nao sobrar nada, "Ola.".
+  var SAUDACAO_RX = /(^|[^A-Za-zÀ-ÿ])(bom\s+dia|boa\s+tarde|boa\s+noite)(?![A-Za-zÀ-ÿ])[\s,.!;:]*/gi;
+  var VOCATIVO_RX = /^(doutor|doutora|doutor\(a\)|dr|dra|doc)$/i;
+  function limparSaudacao(fala) {
+    if (typeof fala !== 'string') return fala;
+    SAUDACAO_RX.lastIndex = 0;
+    if (!SAUDACAO_RX.test(fala)) return fala;
+    SAUDACAO_RX.lastIndex = 0;
+    var s = fala.replace(SAUDACAO_RX, function (_m, pre) { return pre || ''; })
+      .replace(/^[\s,.;:!-]+/, '').replace(/\s+([,.!?;:])/g, '$1').replace(/([,;:])(?=[^\s])/g, '$1 ')
+      .replace(/[,;:]\s*$/, '.').replace(/\s{2,}/g, ' ').trim();
+    var semPont = s.replace(/[\s,.!?;:]+$/, '');
+    if (!semPont) return 'Olá.';
+    if (VOCATIVO_RX.test(semPont.replace(/\.$/, ''))) return 'Olá, ' + semPont.charAt(0).toLowerCase() + semPont.slice(1) + '.';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
   // BINARIO CONJUNTIVO (1.4.1, 19/08): item de 2 faixas cujo criterio exige 2+ componentes
   // obrigatorios — quem cumpre 4 de 5 tira zero. Le crit_adeq + subitens (o caso de origem tinha a
   // enumeracao so no subitem). Na duvida NAO avisa: qualquer marca de alternativa desliga o aviso.
@@ -1490,7 +1955,10 @@
     // CRITERIO DO LOCAL (06/08): em PS/UPA/emergencia a lista ganha os exames de IMAGEM — ali, item
     // que paga por solicitar exige o resultado na estacao. Em UBS/ambulatorio, nao.
     var localEmerg = LOCAL_EMERG_RX.test(engNorm(stObj.local || '') + ' ' + engNorm(stObj.caso || ''));
+    // 1.4.7: exame ja reprovado como 'exame_pago_sem_gatilho' (preValidate) nao ganha este aviso tambem.
+    var _semGatilho = examesPagosSemGatilho(stObj).map(function (x) { return x.nome; });
     EXAM_CHECKS.concat(localEmerg ? EXAM_CHECKS_EMERG : []).forEach(function (chk) {
+      if (_semGatilho.indexOf(chk.nome) >= 0) return;
       if (chk.rx.test(pepTxt) && !chk.rx.test(corpus)) {
         warns.push({ severity: 'warn', category: 'pep_exame_ausente',
           message: 'PEP cobra "' + chk.nome + '" mas nenhum impresso fornece esse dado. Adicione ao impresso ou ajuste o subitem (ou confirme que e resposta verbal do chefe).'
@@ -1508,7 +1976,14 @@
         warns.push({ severity: 'warn', category: 'limiar_inalcancavel',
           message: 'Item "' + rot + '": o crit_adeq exige ' + nAdeq + ' mas o item tem apenas ' + nSub + ' subiten(s) — o limiar e inalcancavel e o item nunca pode ser adequado. Alinhe o numeral aos subitens.' });
       }
-      if (nAdeq > 0 && nParc > 0 && nParc >= nAdeq) {
+      // 1.4.7: quando o mapa de faixas foi lido (mapaFaixas), ele e a autoridade — a sobreposicao
+      // vira HIGH 'faixas_sobrepostas' no preValidate, e este aviso nao se repete.
+      var _mf = mapaFaixas(it);
+      if (_mf.aplica && _mf.numeroIlegivel && !_mf.acoes && !_mf.excede && String(it.crit_parc || '').trim() && String(it.crit_adeq || '').trim()) {
+        warns.push({ severity: 'warn', category: 'faixas_nao_verificavel', item_id: it.id,
+          message: 'Item "' + rot + '": o criterio tem numero, mas nao foi possivel ler com seguranca o limiar das tres faixas' + (_mf.total ? '' : ' (subitens nao numerados)') + ' — confira se cada numero de acertos cai em exatamente uma faixa. O auditor confere.' });
+      }
+      if (nAdeq > 0 && nParc > 0 && nParc >= nAdeq && !(_mf.aplica && _mf.verificavel)) {
         warns.push({ severity: 'warn', category: 'limiar_sobreposto',
           message: 'Item "' + rot + '": o limiar parcial (' + nParc + ') nao e MENOR que o adequado (' + nAdeq + ') — as faixas se sobrepoem e o corretor nao consegue separa-las.' });
       }
@@ -1533,15 +2008,17 @@
     var _oa = stObj.orientAtor || {};
     var instr = String(_oa.se_perguntado_sobre_exame_fisico || '');
     var instrN = engNorm(instr);
-    var titulosN = examsArr.map(function (e) { return engNorm((e && e.title) || ''); }).filter(function (t) { return t.length >= 3; });
-    (instr.match(/IMPRESSO\s+\d+\s*[\u2014\u2013:-]\s*[^.;\n]{3,60}/gi) || []).forEach(function (ref) {
-      var alvo = engNorm(ref.replace(/^IMPRESSO\s+\d+\s*[\u2014\u2013:-]\s*/i, '')).trim();
-      if (alvo.length < 3) return;
-      var casa = titulosN.some(function (t) { return t.indexOf(alvo) >= 0 || alvo.indexOf(t) >= 0; });
-      if (!casa) {
-        warns.push({ severity: 'warn', category: 'orientator_ref_quebrada',
-          message: 'orientAtor referencia "' + ref.trim() + '" mas nenhum impresso tem esse titulo. A referencia precisa casar LITERALMENTE com exams[].title, senao o Chefe de estacao nao entrega o impresso.' });
-      }
+    // 1.4.7: referencia a titulo que nao existe virou HIGH 'impresso_citado_inexistente' (preValidate).
+    // Aqui fica so o numero que aponta outro impresso (o titulo existe, a numeracao nao bate).
+    refsImpresso(stObj).forEach(function (r) {
+      if (r.tipo !== 'numero') return;
+      warns.push({ severity: 'warn', category: 'orientator_ref_quebrada',
+        message: 'orientAtor referencia "' + r.ref + '", mas o impresso "' + r.titulo + '" e o de numero ' + r.posicao + '. Alinhe o numero ao titulo (exams[].title), senao o Chefe pode entregar o impresso errado.' });
+    });
+    // GATILHO QUE CONTRARIA O CHEFE (1.4.7): palavra do pedido inespecifico nos gatilhos do impresso.
+    gatilhosContraChefe(stObj).forEach(function (g) {
+      warns.push({ severity: 'warn', category: 'gatilho_contraria_chefe', impresso: g.impresso,
+        message: 'Impresso "' + g.impresso + '": a(s) trigger_keyword(s) ' + g.keywords.map(function (k) { return '"' + k + '"'; }).join(', ') + ' e o pedido inespecifico para o qual o Chefe manda perguntar ("' + g.pedido + '"). O impresso seria entregue antes da pergunta que o PEP paga: tire essa(s) palavra(s) dos gatilhos.' });
     });
     if (instrN) {
       examsArr.forEach(function (e) {
@@ -1626,7 +2103,10 @@
     var local = preValidate(stObj, pepResult, dificuldade, anchor);
     var warnings = softWarnings(stObj, dificuldade, anchor);
     if (local.length > 0) return { passed: false, status: 'FAIL', score: 0, issues: local, warnings: warnings };
-    var mtAudit = maxTokensAudit || 4000; // Fable 5 gasta thinking no mesmo orcamento (media 1.860); 1500 truncava
+    // Fable 5 gasta thinking no mesmo orcamento (media 1.860); 1500 truncava. 1.4.7: 4000 -> 6000 — a
+    // camada de coerencia manda recalcular toda conta e cruzar ator, impressos e PEP (mais raciocinio e
+    // mais achados). Truncamento reprova (AUDIT_ERROR) e custa retry; folga so custa se for usada.
+    var mtAudit = maxTokensAudit || 6000;
     try {
       var r = await aiCall({ model: modelAudit, max_tokens: mtAudit, system: buildSysAudit(dificuldade, anchor),
         messages: [{ role: 'user', content: 'Audite esta estacao OSCE:\n' + JSON.stringify(auditPayload(stObj, anchor), null, 2) }] });
@@ -1777,6 +2257,10 @@
     var _txt1 = extractText(data1);
     if (!_txt1 || !String(_txt1).trim()) throw new Error('Modelo retornou conteudo vazio na Call 1 (possivel recusa). Tente outro modelo ou ajuste o tema.');
     var base = parseLoose(_txt1);
+    // FALA INICIAL SEM SAUDACAO DE HORARIO (1.4.7): deterministico, sem aviso.
+    if (base && base.orientAtor && typeof base.orientAtor === 'object' && typeof base.orientAtor.fala_inicial_espontanea === 'string') {
+      base.orientAtor.fala_inicial_espontanea = limparSaudacao(base.orientAtor.fala_inicial_espontanea);
+    }
     // MODO ANCORADO: reescrita deterministica do impresso-ancora (o tier depende disso).
     if (anchor) base = enforceAnchorImpresso(base, anchor);
 
@@ -1841,6 +2325,7 @@
     normalizeAnchor: normalizeAnchor, enforceAnchorImpresso: enforceAnchorImpresso,
     canonArea: canonArea, eixosDaArea: eixosDaArea,
     nivelBasico: nivelBasico, citaDiagnostico: citaDiagnostico, numeralCriterio: numeralCriterio,
-    binarioConjuntivo: binarioConjuntivo
+    binarioConjuntivo: binarioConjuntivo,
+    mapaFaixas: mapaFaixas, limparSaudacao: limparSaudacao
   };
 })(typeof window !== 'undefined' ? window : this);

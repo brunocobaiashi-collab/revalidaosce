@@ -17,7 +17,9 @@ const vm = require('vm');
 const P = require('./_paths');
 const { semTrechoAlergia, TRECHO_NOVO } = require('./_alergia-1.4.6');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
-const SE = load(P.ENGINE);
+// 1.4.7: os prompts saem sem os trechos da 1.4.7 (_blocos-1.4.7.js) para comparar com as baselines
+// antigas; test-coerencia-1.4.7.js prova que os trechos estao la, exatamente uma vez.
+const SE = require('./_blocos-1.4.7').semBlocos147(load(P.ENGINE));
 const REF145 = load(P.base('1.4.5'));
 
 let pass = 0, fail = 0;
