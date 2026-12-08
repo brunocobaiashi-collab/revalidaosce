@@ -12,6 +12,8 @@
 //   6 jsdom: admin 1.6.63 com o engine novo refaz uma vez e, se truncar de novo, mostra a falha sem exceção.
 // Também: correção truncada continua "falha da própria correção" com o orçamento novo, e os quatro
 // prompts (buildSys1, buildSys2, buildSysAudit, buildSysRepair) idênticos à 1.4.9 byte a byte.
+// 1.4.11: o preValidate não emite mais faixas_lacuna. No 5 e na correção truncada, o gatilho da correção
+// (a faixa com buraco do item 7) vem agora do auditor de IA simulado (AUD_FL), com o mesmo roteiro.
 // Fixtures: trechos mínimos montados para o teste (repositório público), nunca a cópia de uma estação do
 // banco. Sem IA: aiCall é um roteiro de respostas.
 const fs = require('fs');
@@ -52,6 +54,7 @@ const IT2 = { id: '2', text: 'Exame fisico', subitens: '(1) sinais vitais\n(2) a
 const IT7 = { id: '7', text: 'Interpreta o espermograma', subitens: '(1) concentracao\n(2) motilidade\n(3) morfologia', scores: [0, 1, 2],
   crit_adeq: 'interpreta as três alterações', crit_parc: 'interpreta apenas uma', crit_inad: 'não interpreta' };
 const AUD_OK = { status: 'OK', score: 9, issues: [] };
+const AUD_FL = { status: 'FAIL', score: 5, issues: [{ severity: 'high', category: 'faixas_lacuna', item_id: '7', message: 'Item 7: com 2 acertos de 3 subitens o candidato nao cai em faixa nenhuma.' }] };
 
 // O texto do pedido (Call 2 do incidente, cortada dentro de uma string). Em JSON, "\n" é a barra e o n.
 const PEP_CORTADO = '[{"id":"1","text":"Apresentação","subitens":"(1) identifica-se\\n(2) cumpr';
@@ -181,7 +184,7 @@ function formatoTruncado(r) {
   // ── 5. Orçamentos enviados ────────────────────────────────────────────────
   {
     const fix = { op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' };
-    const { r, calls } = await gerar(SE, [semCheck(estacao()), [IT1, IT7], AUD_OK, { operacoes: [fix], nao_corrigido: [] }, AUD_OK]);
+    const { r, calls } = await gerar(SE, [semCheck(estacao()), [IT1, IT7], AUD_FL, { operacoes: [fix], nao_corrigido: [] }, AUD_OK]);
     ok(r && r.repair.aplicada === true && calls.length === 5, '5. roteiro completo com correção (5 chamadas)', J([calls.length, r && r.repair]));
     ok(J(calls.map((c) => c.max_tokens)) === J([16000, 16000, 6000, 12000, 6000]),
        '5. max_tokens: Call 1 16000, Call 2 16000, auditor 6000, correção 12000, nova auditoria 6000', J(calls.map((c) => c.max_tokens)));
@@ -192,7 +195,7 @@ function formatoTruncado(r) {
 
   // ── Correção truncada: falha da própria correção, rodada 1 intacta ────────
   {
-    const { r, erro, calls } = await gerar(SE, [semCheck(estacao()), [IT1, IT7], AUD_OK, { stop: 'max_tokens', body: { operacoes: [] } }]);
+    const { r, erro, calls } = await gerar(SE, [semCheck(estacao()), [IT1, IT7], AUD_FL, { stop: 'max_tokens', body: { operacoes: [] } }]);
     ok(!erro && calls.length === 4 && r.repair.aplicada === false && /truncada/.test(r.repair.erro) && /12000/.test(r.repair.erro),
        '(item 4) correção truncada: repair.erro com o orçamento novo (12000), 4 chamadas', J(r && r.repair.erro));
     ok(r.audit.status === 'FAIL' && cat(r.audit.issues, 'faixas_lacuna').length === 1 && r.station.checklist.find((i) => i.id === '7').crit_parc === IT7.crit_parc,
@@ -219,8 +222,12 @@ function formatoTruncado(r) {
        && SE.buildSysAudit('Avançado', an) === REF.buildSysAudit('Avançado', ar), '(prompts) buildSys1 e buildSysAudit ancorados idênticos à 1.4.9');
     ok(SE.buildSysRepair() === REF.buildSysRepair(), '(prompts) buildSysRepair idêntico à 1.4.9');
     // As mensagens de usuário das chamadas também: mesmo roteiro, mesmo conteúdo (só o max_tokens muda).
-    const fix = { op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' };
-    const roteiroCompleto = () => [semCheck(estacao()), [IT1, IT7], AUD_OK, { operacoes: [fix], nao_corrigido: [] }, AUD_OK];
+    // 1.4.11: sem achado de faixa (que a 1.4.9 reprovava no preValidate e a 1.4.11 só avisa): item 7 com as
+    // três faixas fechadas e o gatilho da correção vindo do auditor de IA, igual nas duas versões.
+    const IT7ok = Object.assign({}, IT7, { crit_parc: 'interpreta uma ou duas alterações' });
+    const fix = { op: 'item_texto', id: '7', text: 'Interpreta o espermograma completo' };
+    const audCoer = { status: 'FAIL', score: 5, issues: [{ severity: 'high', category: 'coerencia', item_id: '7', message: 'Titulo do item 7 nao diz o que se interpreta.' }] };
+    const roteiroCompleto = () => [semCheck(estacao()), [IT1, IT7ok], audCoer, { operacoes: [fix], nao_corrigido: [] }, AUD_OK];
     const a = await gerar(REF, roteiroCompleto(), { tema: 'tema fixo' }), b = await gerar(SE, roteiroCompleto(), { tema: 'tema fixo' });
     const sem = (cs) => cs.map((c) => { const x = Object.assign({}, c); delete x.max_tokens; return x; });
     ok(a.calls.length === 5 && J(sem(a.calls)) === J(sem(b.calls)), '(prompts) as cinco chamadas iguais às da 1.4.9 fora o max_tokens');

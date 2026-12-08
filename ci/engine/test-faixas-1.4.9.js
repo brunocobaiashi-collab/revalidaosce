@@ -9,6 +9,10 @@
 //       "três / um / não investiga" (lacuna só em 2, o 4 fica fora);
 //   (c) controles da 1.4.7 e faixas_sobrepostas iguais;
 //   (d) prompts (buildSys1, buildSys2, buildSysAudit, buildSysRepair) idênticos à 1.4.8 byte a byte.
+// 1.4.11 (pedido do Bruno, 08/12): o leitor de faixas deixa de reprovar. (b) passa a esperar o aviso
+//   faixas_suspeita (mesma mensagem + "Suspeita do leitor automatico: confira. O auditor decide.") e
+//   preValidate vazio; (c) compara com a 1.4.8 traduzindo cada HIGH de faixa da 1.4.8 para esse aviso,
+//   com o limiar_sobreposto de volta no controle de faixas sobrepostas. mapaFaixas segue igual ao da 1.4.8.
 // Fixtures: trechos mínimos montados a partir da descrição do pedido (repositório público), nunca a
 // cópia de uma estação do banco. Sem IA.
 const fs = require('fs');
@@ -17,6 +21,7 @@ const P = require('./_paths');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.8'));
+const REF10 = load(P.base('1.4.10')); // 1.4.11: a mensagem do aviso é a do HIGH da 1.4.10
 
 let pass = 0, fail = 0;
 function ok(cond, nome, extra) {
@@ -27,6 +32,11 @@ const J = (x) => JSON.stringify(x);
 const PEP_OK = { ok: true, total: 10 };
 const cat = (arr, c) => (arr || []).filter((i) => i && i.category === c);
 const ehFaixa = (i) => i && /^faixas_/.test(i.category);
+// 1.4.11: o HIGH de faixa do preValidate da 1.4.8 vira o aviso faixas_suspeita, com a mesma mensagem.
+const FIM = ' Suspeita do leitor automatico: confira. O auditor decide.';
+const ehFaixaHigh = (i) => i && (i.category === 'faixas_lacuna' || i.category === 'faixas_sobrepostas');
+const comoSuspeita = (i) => ({ severity: 'warn', category: 'faixas_suspeita', item_id: i.item_id, message: i.message + FIM });
+const ordena = (arr) => arr.map((x) => J(x)).sort();
 
 // Estação mínima que passa limpa no preValidate (a mesma base das suítes da 1.4.7 e da 1.4.8).
 function estacao() {
@@ -90,7 +100,7 @@ const S_LAB = '(1) solicita os exames laboratoriais\n(2) interpreta anemia aguda
     ok(au.status === 'OK' && chamou === 1 && cat(au.issues, 'faixas_lacuna').length === 0, '(a) 1. FAST: audit() sem faixas_lacuna, status OK', J([au.status, chamou, au.issues]));
   }
 
-  // ── (b) buraco no meio: continua HIGH ─────────────────────────────────────
+  // ── (b) buraco no meio: era HIGH; desde a 1.4.11 é o aviso faixas_suspeita ─
   const meio = [
     ['5. fixture 1310 "realiza os três / apenas um / não realiza nenhum" (3)', item(3, 'realiza os três', 'realiza apenas um', 'não realiza nenhum'), [2]],
     ['5. fixture 1310 original "interpreta as três alterações / apenas uma / não interpreta" (3)', item(3, 'interpreta as três alterações', 'interpreta apenas uma', 'não interpreta'), [2]],
@@ -99,17 +109,21 @@ const S_LAB = '(1) solicita os exames laboratoriais\n(2) interpreta anemia aguda
   ];
   for (const [rot, it, esperado] of meio) {
     const pre = SE.preValidate(comItem(it), PEP_OK, 'Intermediário');
-    const lac = cat(pre, 'faixas_lacuna');
+    const w = SE.softWarnings(comItem(it), 'Intermediário');
+    const lac = cat(w, 'faixas_suspeita');
     const mf = SE.mapaFaixas(it);
     ok(J(mf.lacunas) === J(esperado), '(b) ' + rot + ': lacuna em ' + J(esperado), J(mf));
-    ok(lac.length === 1 && lac[0].severity === 'high' && lac[0].item_id === '7'
-       && new RegExp('com ' + esperado.join(' ou ') + ' acerto\\(s\\) de ' + mf.total + ' subitens').test(lac[0].message),
-       '(b) ' + rot + ': faixas_lacuna high com a mensagem certa', J(pre));
-    ok(pre.length === 1, '(b) ' + rot + ': nenhuma outra issue', J(pre));
+    ok(lac.length === 1 && lac[0].severity === 'warn' && lac[0].item_id === '7'
+       && new RegExp('com ' + esperado.join(' ou ') + ' acerto\\(s\\) de ' + mf.total + ' subitens').test(lac[0].message)
+       && lac[0].message.endsWith(FIM),
+       '(b) ' + rot + ': faixas_suspeita (warn) com a mensagem certa (1.4.11; era faixas_lacuna high)', J(w));
+    ok(pre.length === 0, '(b) ' + rot + ': preValidate sem issue (1.4.11)', J(pre));
+    const refPre = REF10.preValidate(comItem(it), PEP_OK, 'Intermediário');
+    ok(refPre.length === 1 && lac[0].message === refPre[0].message + FIM, '(b) ' + rot + ': mesma informação da mensagem da 1.4.10', J([refPre, lac]));
   }
   ok(J(REF.mapaFaixas(meio[3][1]).lacunas) === '[2,4]', '(b) 7. antes (1.4.8) o 4 também entrava na lacuna', J(REF.mapaFaixas(meio[3][1])));
 
-  // ── (c) controles da 1.4.7: mapa igual ao da 1.4.8 ─────────────────────────
+  // ── (c) controles da 1.4.7: mapa igual ao da 1.4.8; achados de faixa traduzidos para aviso (1.4.11) ─
   const S3 = '(1) concentracao\n(2) motilidade\n(3) morfologia';
   const S8 = subN(8);
   const controles = [
@@ -134,15 +148,23 @@ const S_LAB = '(1) solicita os exames laboratoriais\n(2) interpreta anemia aguda
   for (const [rot, it] of controles) {
     const st = comItem(it);
     ok(J(SE.mapaFaixas(it)) === J(REF.mapaFaixas(it)), '(c) controle ' + rot + ': mapaFaixas igual ao da 1.4.8', J([SE.mapaFaixas(it), REF.mapaFaixas(it)]));
-    ok(J(SE.preValidate(st, PEP_OK, 'Intermediário')) === J(REF.preValidate(st, PEP_OK, 'Intermediário'))
-       && J(SE.softWarnings(st, 'Intermediário')) === J(REF.softWarnings(st, 'Intermediário')),
-       '(c) controle ' + rot + ': preValidate e softWarnings iguais aos da 1.4.8');
+    const refPre = REF.preValidate(st, PEP_OK, 'Intermediário'), refW = REF.softWarnings(st, 'Intermediário');
+    const novoW = SE.softWarnings(st, 'Intermediário');
+    const semLS = (arr) => arr.filter((w) => w.category !== 'limiar_sobreposto');
+    ok(J(SE.preValidate(st, PEP_OK, 'Intermediário')) === J(refPre.filter((i) => !ehFaixaHigh(i)))
+       && J(ordena(semLS(novoW))) === J(ordena(semLS(refW).concat(refPre.filter(ehFaixaHigh).map(comoSuspeita)))),
+       '(c) controle ' + rot + ': preValidate da 1.4.8 sem os achados de faixa; softWarnings da 1.4.8 + esses achados como faixas_suspeita',
+       J([SE.preValidate(st, PEP_OK, 'Intermediário'), novoW]));
+    const lsEsperado = /sobreposta/.test(rot) ? 1 : cat(refW, 'limiar_sobreposto').length;
+    ok(cat(novoW, 'limiar_sobreposto').length === lsEsperado, '(c) controle ' + rot + ': limiar_sobreposto ' + (lsEsperado ? 'presente' : 'ausente')
+       + (/sobreposta/.test(rot) ? ' (1.4.11: a supressão saiu)' : ''), J(novoW));
   }
   {
     const itSob = controles.find((c) => /sobreposta/.test(c[0]))[1];
-    const pre = SE.preValidate(comItem(itSob), PEP_OK, 'Intermediário');
-    ok(cat(pre, 'faixas_sobrepostas').length === 1 && cat(pre, 'faixas_lacuna').length === 1,
-       '(c) faixas_sobrepostas em 2 e lacuna em 1 continuam', J(pre));
+    const w = cat(SE.softWarnings(comItem(itSob), 'Intermediário'), 'faixas_suspeita');
+    ok(SE.preValidate(comItem(itSob), PEP_OK, 'Intermediário').length === 0 && w.length === 2
+       && w.some((x) => /com 2 acerto\(s\) o candidato cai em parcial e adequado/.test(x.message)) && w.some((x) => /com 1 acerto\(s\) de 3/.test(x.message)),
+       '(c) sobreposição em 2 e lacuna em 1 continuam apontadas, como faixas_suspeita (1.4.11)', J(w));
     // Topo sem faixa com sobreposição embaixo: o topo some, a sobreposição fica.
     const itSobTopo = item(4, 'realiza dois ou três', 'realiza dois', 'realiza um ou nenhum');
     const mf = SE.mapaFaixas(itSobTopo);
