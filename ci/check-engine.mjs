@@ -21,7 +21,7 @@ import { ler, relatorio } from './lib/html.mjs';
 
 const ARQUIVO = 'simulador/station-engine.js';
 const DIR = 'ci/engine';
-const SUITES = ['test-regressao.js', 'test-ancora.js', 'test-audit-budget.js', 'test-area-canonica.js', 'test-binario-conjuntivo.js', 'test-parcial-exata.js', 'test-diagnostico-gabarito.js', 'test-impresso-fora-do-nivel.js', 'test-alergia-roteiro.js', 'test-coerencia-1.4.7.js'];
+const SUITES = ['test-regressao.js', 'test-ancora.js', 'test-audit-budget.js', 'test-area-canonica.js', 'test-binario-conjuntivo.js', 'test-parcial-exata.js', 'test-diagnostico-gabarito.js', 'test-impresso-fora-do-nivel.js', 'test-alergia-roteiro.js', 'test-coerencia-1.4.7.js', 'test-correcao-1.4.8.js'];
 
 // Uma linha por baseline. Baseline nova entra aqui no mesmo commit em que entra no diretório.
 const BASELINES = {
@@ -34,6 +34,7 @@ const BASELINES = {
   'station-engine.1.4.4.js':     '4cd14b13bf395071f07f531fd0e485473fad72f3b8df88ab13ac7954ab1b89e3', // a5df598
   'station-engine.1.4.5.js':     'd269d4a137c1e00bee41ce6e74b2ac1e5f35a4914f41e4b594ffbbe86df175ca', // 475e696
   'station-engine.1.4.6.js':     '06c2e67da1eae30b7ec28c837be838fd56839ae251b331d35b0c2515dd898791', // ad8ecb1
+  'station-engine.1.4.7.js':     '7b417ddb2b18043853662e343d5a5135015a39214c0280144d71af9906b2fee4', // bfb9a44
 };
 
 const erros = [];
