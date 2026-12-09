@@ -335,13 +335,34 @@
        'limiar_inalcancavel', 'faixas_lacuna' do auditor de IA (HIGH e corrigivel), os quatro prompts
        (buildSys1, buildSys2, buildSysAudit e buildSysRepair byte a byte iguais a 1.4.10), modelos, sem
        temperature, orcamentos, soma 10.0. ENGINE_VERSION 1.4.11.
+   ITEM OBRIGATORIO DENTRO DE UMA CONTAGEM (2026-12-09, pedido do Bruno). No teste de 08/12 o revisor
+   diario apontou defeito em 5 das 6 estacoes geradas; 5 dos 9 apontamentos sao o mesmo defeito de faixa:
+   adequado "realiza quatro ou cinco itens, obrigatoriamente incluindo X", parcial "realiza dois ou tres",
+   inadequado "realiza um ou nenhum". Quem realiza quatro SEM o X nao cai em faixa nenhuma, e o corretor
+   aplica o criterio ao pe da letra. Censo do Orquestrador em 09/12 (estacoes de IA ativas e pendentes):
+   30 itens suspeitos, 25 defeitos reais e 5 falsos positivos.
+     • faixaObrigatorioSemParcial (nova, separada do mapaFaixas): dispara so quando o crit_adeq tem gatilho
+       de obrigatorio ("obrigatori...", "necessariamente", "incluindo", "desde que"), o numero exigido (o
+       menor da contagem, algarismo ou extenso) e menor que o total de subitens "(1)...(N)", o trecho
+       obrigatorio nao tem "ou" fora de parenteses e nem o crit_parc nem o crit_inad cobrem o caso ("sem",
+       "exceto", "faltando", "omite", "nao inclui", "ausente", ou "nao" + palavra do trecho na mesma oracao).
+     • softWarnings: aviso 'faixa_obrigatorio_sem_parcial' (warn, com item_id), com o numero, o trecho e o
+       conserto esperado; quando dispara, o item nao ganha 'faixas_suspeita'. Nao entra no preValidate e
+       nao reprova. Entra em REPARO_AVISOS: dispara a correcao automatica.
+     • Prompts (blocos aditivos; sem eles, a 1.4.11 byte a byte, provado em ci/engine): buildSys2 ganha o
+       bloco "ITEM OBRIGATORIO DENTRO DE UMA CONTAGEM" logo depois das faixas completas; buildSysRepair, na
+       regra 2, o conserto pelo parcial (item_criterio so com o crit_parc); buildSysAudit, na regra 6 da
+       camada de coerencia, a conta "quem faz N sem o X cai em qual faixa?" (HIGH faixas_lacuna).
+     • Nao muda: buildSys1 (byte a byte igual a 1.4.11), mapaFaixas, preValidate, 'faixas_suspeita' nos
+       outros itens, modelos, sem temperature, orcamentos, soma 10.0. ENGINE_VERSION 1.4.12.
+       Export novo: faixaObrigatorioSemParcial.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.11'; // 2026-12-08 — leitor de faixas deixa de reprovar (provisorio, ate o censo)
+  var ENGINE_VERSION = '1.4.12'; // 2026-12-09 — item obrigatorio dentro de uma contagem
   // Orcamentos de SAIDA da geracao (1.4.10). O modelo de geracao padrao do admin (claude-opus-5) gasta
   // raciocinio no mesmo orcamento da saida: em 08/12 a Call 2 bateu nos 8000 e a correcao chegou a 5237
   // de 6000. So gasta o que usar.
@@ -688,6 +709,17 @@
       'Nao misture duas acoes no limiar ("solicita e interpreta") se o crit_inad nega so uma delas',
       '("nao solicita"): quem solicita e nao interpreta fica sem faixa.',
       '',
+      '⚠️ ITEM OBRIGATORIO DENTRO DE UMA CONTAGEM (todo item de 3 faixas):',
+      'Se o crit_adeq exige um numero de subitens MENOR que o total E um subitem obrigatorio ("tres ou',
+      'mais, incluindo X"), o crit_parc TEM de cobrir quem atinge o numero SEM o X. Exemplo ficticio,',
+      '4 subitens, X = o subitem obrigatorio:',
+      '  ✅ crit_adeq "realiza tres ou mais itens, incluindo X", crit_parc "realiza dois itens, ou tres',
+      '     ou mais sem X", crit_inad "realiza um item ou nenhum".',
+      '  ❌ crit_adeq "realiza tres ou mais itens, incluindo X", crit_parc "realiza dois itens", crit_inad',
+      '     "realiza um item ou nenhum" (quem realiza tres SEM X fica sem faixa).',
+      'Se X for indispensavel a ponto de zerar o item, diga isso no crit_inad ("... ou nao realiza X").',
+      'Nunca deixe o caso "numero atingido sem X" fora das tres faixas.',
+      '',
       '⚠️ DECOMPONHA DIAGNOSTICOS E CONDUTAS INDEPENDENTES EM ITENS SEPARADOS:',
       'Se o caso tem DOIS diagnosticos/hipoteses independentes, ou DUAS condutas independentes, cada um',
       'e um item PROPRIO com sua pontuacao — NUNCA agrupe "diagnostico A e B" num item so, nem "conduta',
@@ -851,6 +883,9 @@
       '     ou o numeral do crit_adeq e maior que o numero de subitens. HIGH faixas_lacuna: item de 3',
       '     faixas em que um numero de acertos (de 0 ao total de subitens) nao cai em faixa nenhuma, ou',
       '     cai em duas.',
+      '     Item obrigatorio dentro de uma contagem: se o crit_adeq diz "N ou mais, incluindo X" (N menor',
+      '     que o total de subitens), faca a conta: quem faz N sem o X cai em qual faixa? Se em nenhuma, e',
+      '     HIGH faixas_lacuna.',
       '  7) PERSONAGENS E LINHA DO TEMPO — HIGH personagem_inconsistente: nome em impresso diferente de',
       '     pNome/acompNome; acompRelacao incompativel; idade em pIdade diferente da do caso (ex.: "1" x',
       '     "10 meses"); tempos que se contradizem.',
@@ -1831,6 +1866,86 @@
     return out;
   }
 
+  // ── ITEM OBRIGATORIO DENTRO DE UMA CONTAGEM (1.4.12) ─────────────────────────────────────────────
+  // Conferencia ESTREITA, separada do mapaFaixas (que nao muda). Padrao do teste de 08/12: adequado
+  // "realiza quatro ou cinco itens, obrigatoriamente incluindo X", parcial "realiza dois ou tres", inadequado
+  // "realiza um ou nenhum". Quem realiza quatro SEM o X nao cai em faixa nenhuma. Dispara so quando:
+  //   1) o crit_adeq tem "obrigatori...", "necessariamente", "incluindo" ou "desde que";
+  //   2) o numero exigido (o MENOR da contagem antes do gatilho, algarismo ou extenso) e menor que o
+  //      total de subitens "(1)...(N)"; nao dispara com "os/as N", "todos/todas", sem numero legivel,
+  //      com numero igual ou maior que o total, nem com menos de 2 subitens;
+  //   3) o trecho obrigatorio nao oferece alternativa: nenhum "ou" fora de parenteses (a barra nao conta);
+  //   4) nem o crit_parc nem o crit_inad cobrem o caso ("sem", "exceto", "faltando", "omite", "nao
+  //      inclui", "ausente"; ou "nao" seguido, na mesma oracao, de palavra de 5+ letras do trecho).
+  // Item binario (scores com 2 valores) fica de fora: nao tem parcial para consertar. Sem scores (o censo
+  // passa so os criterios e os subitens), o item e avaliado.
+  var OBRIG_GATILHO_RX = /(^|[^a-z])(obrigatori[a-z]*|necessariamente|incluindo|desde que)(?![a-z])/;
+  var OBRIG_LIDER_RX = /^[\s,:;-]*(obrigatori[a-z]*|necessariamente|incluindo|inclua|incluir|incluido|incluida|desde que|sempre|o|a|os|as)(?![a-z])/;
+  var OBRIG_NUM_RX = /(^|[^a-z0-9])(\d{1,2}|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)(?![a-z0-9])/g;
+  var OBRIG_NUM_TXT = { dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10 };
+  var OBRIG_TODOS_RX = /(^|[^a-z])(todos|todas)(?![a-z])|(^|[^a-z])(os|as)\s+(\d{1,2}|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)(?![a-z0-9])/;
+  var OBRIG_COBRE_RX = /(^|[^a-z])(sem|exceto|faltando|omite|ausente|nao inclui)(?![a-z])/;
+  // Palavras de 5+ letras que nao identificam o obrigatorio (aparecem em qualquer criterio).
+  var OBRIG_GENERICAS = ['correto', 'correta', 'corretos', 'corretas', 'adequado', 'adequada', 'adequados', 'adequadas',
+    'subitem', 'subitens', 'itens'];
+  function faixaObrigatorioSemParcial(it) {
+    if (!it || typeof it !== 'object') return null;
+    if (Array.isArray(it.scores) && it.scores.length !== 3) return null;
+    var total = contaSubitens(it.subitens);
+    if (total < 2) return null;
+    var orig = String(it.crit_adeq == null ? '' : it.crit_adeq).normalize('NFC');
+    var adeq = engNorm(orig);
+    var g = OBRIG_GATILHO_RX.exec(adeq);
+    if (!g) return null;
+    var iniG = g.index + g[1].length, fimG = iniG + g[2].length;
+    // 2) numero exigido: o menor numero da contagem, antes do gatilho.
+    var antes = adeq.slice(0, iniG);
+    if (OBRIG_TODOS_RX.test(antes)) return null;
+    var nums = [], m;
+    OBRIG_NUM_RX.lastIndex = 0;
+    while ((m = OBRIG_NUM_RX.exec(antes)) !== null) {
+      var v = /^\d+$/.test(m[2]) ? parseInt(m[2], 10) : OBRIG_NUM_TXT[m[2]];
+      if (v >= 1) nums.push(v);
+    }
+    if (!nums.length) return null;
+    var numero = Math.min.apply(null, nums);
+    if (numero >= total) return null;
+    // 3) trecho obrigatorio: depois do gatilho (e das palavras de ligacao), ate fechar o parentese em
+    // que o gatilho esta, se estiver dentro de um.
+    var ini = fimG, resto = adeq.slice(ini), lm;
+    while ((lm = OBRIG_LIDER_RX.exec(resto)) !== null && lm[0].length) { ini += lm[0].length; resto = adeq.slice(ini); }
+    var esp = /^[\s,:;-]*/.exec(resto)[0].length;
+    ini += esp; resto = resto.slice(esp);
+    var prof = 0, corte = resto.length;
+    for (var i = 0; i < resto.length; i++) {
+      if (resto[i] === '(') prof++;
+      else if (resto[i] === ')') { if (prof === 0) { corte = i; break; } prof--; }
+    }
+    resto = resto.slice(0, corte);
+    var trecho = resto.replace(/[\s.,;:]+$/, '');
+    if (!/[a-z]/.test(trecho)) return null;
+    var semParen = trecho, ant;
+    do { ant = semParen; semParen = semParen.replace(/\([^()]*\)/g, ' '); } while (semParen !== ant);
+    if (/(^|[^a-z])ou(?![a-z])/.test(semParen)) return null;
+    // 4) cobertura no parcial ou no inadequado.
+    var palavras = trecho.split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 5 && OBRIG_GENERICAS.indexOf(w) < 0; });
+    var cobre = function (c) {
+      var t = engNorm(c || '');
+      if (OBRIG_COBRE_RX.test(t)) return true;
+      return t.split(/[,;.:()]/).some(function (oracao) {
+        var n = /(^|[^a-z])nao(?![a-z])/.exec(oracao);
+        if (!n) return false;
+        var depois = oracao.slice(n.index + n[0].length);
+        return palavras.some(function (w) { return new RegExp('(^|[^a-z0-9])' + w + '(?![a-z0-9])').test(depois); });
+      });
+    };
+    if (cobre(it.crit_parc) || cobre(it.crit_inad)) return null;
+    // Trecho com a grafia do criterio (acentos e caixa) quando o texto normalizado tem o mesmo tamanho.
+    var fimT = ini + trecho.length;
+    var trechoOrig = adeq.length === orig.length ? orig.slice(ini, fimT) : trecho;
+    return { item_id: it.id, numero: numero, total: total, obrigatorio: trechoOrig, gatilho: g[2] };
+  }
+
   // ── EXAME PAGO SEM GATILHO (1.4.7) ────────────────────────────────────────────────────────────
   // Exame que o PEP paga por SOLICITAR tem de ter impresso que o candidato consiga PEDIR: o titulo ou
   // as trigger_keywords casam a familia do exame. Achar o valor so dentro das linhas de outro impresso
@@ -2053,9 +2168,16 @@
         warns.push({ severity: 'warn', category: 'faixas_nao_verificavel', item_id: it.id,
           message: 'Item "' + rot + '": o criterio tem numero, mas nao foi possivel ler com seguranca o limiar das tres faixas' + (_mf.total ? '' : ' (subitens nao numerados)') + ' — confira se cada numero de acertos cai em exatamente uma faixa. O auditor confere.' });
       }
+      // ITEM OBRIGATORIO DENTRO DE UMA CONTAGEM (1.4.12): defeito concreto, dispara a correcao
+      // (REPARO_AVISOS). Quando dispara, o item nao ganha tambem 'faixas_suspeita'.
+      var _fo = faixaObrigatorioSemParcial(it);
+      if (_fo) {
+        warns.push({ severity: 'warn', category: 'faixa_obrigatorio_sem_parcial', item_id: it.id,
+          message: 'Item "' + rot + '": o crit_adeq exige ' + _fo.numero + ' de ' + _fo.total + ' subitens com o obrigatorio "' + _fo.obrigatorio + '", mas nem o crit_parc nem o crit_inad cobrem quem atinge ' + _fo.numero + ' sem "' + _fo.obrigatorio + '": esse candidato fica sem faixa (adequado: "' + (it.crit_adeq || '') + '"; parcial: "' + (it.crit_parc || '') + '"; inadequado: "' + (it.crit_inad || '') + '"). Conserto: o parcial precisa cobrir quem atinge ' + _fo.numero + ' sem "' + _fo.obrigatorio + '" (acrescente ao crit_parc "..., ou ' + _fo.numero + ' ou mais sem ' + _fo.obrigatorio + '"), sem mexer no adequado nem na pontuacao.' });
+      }
       // FAIXAS SUSPEITAS (1.4.11): o que o preValidate reprovava (1.4.7 a 1.4.10) agora so avisa. O
       // leitor por expressao regular erra redacao correta ("um ou dois dos tres itens"); o auditor decide.
-      if (_mf.aplica && String(it.crit_parc || '').trim() && String(it.crit_adeq || '').trim()) {
+      if (!_fo && _mf.aplica && String(it.crit_parc || '').trim() && String(it.crit_adeq || '').trim()) {
         var _crits = ' (adequado: "' + (it.crit_adeq || '') + '"; parcial: "' + (it.crit_parc || '') + '"; inadequado: "' + (it.crit_inad || '') + '")';
         var _fim = ' Suspeita do leitor automatico: confira. O auditor decide.';
         if (_mf.acoes) {
@@ -2285,8 +2407,9 @@
   ];
   // Avisos do softWarnings que sao defeito concreto (nao opiniao) e tambem disparam a correcao.
   // 'faixas_suspeita' (1.4.11) fica de fora: e suspeita do leitor automatico, nao defeito confirmado.
+  // 'faixa_obrigatorio_sem_parcial' (1.4.12) entra: conferencia estreita, medida no censo de 09/12.
   var REPARO_AVISOS = ['gatilho_contraria_chefe', 'pep_exame_ausente', 'limiar_inalcancavel', 'limiar_sobreposto',
-    'orientator_ref_quebrada', 'impresso_sem_instrucao_entrega'];
+    'orientator_ref_quebrada', 'impresso_sem_instrucao_entrega', 'faixa_obrigatorio_sem_parcial'];
   var REPARO_OPS = ['item_criterio', 'item_texto', 'exame_mover_linhas', 'exame_novo', 'exame_editar', 'exame_remover_linhas',
     'ator_resposta', 'ator_campo'];
   var REPARO_CAMPOS_ATOR = {
@@ -2336,6 +2459,10 @@
       '   personagens. Se a correcao exigir isso, ponha o achado em "nao_corrigido" com o motivo.',
       '2. Faixas de um item de 3 faixas: cada numero de acertos de 0 ao total cai em exatamente uma',
       '   faixa. Escreva o limiar com numero ("cinco ou mais", "tres ou quatro", "dois ou menos").',
+      '   Item obrigatorio dentro de uma contagem: se o crit_adeq exige um numero menor que o total E um',
+      '   subitem obrigatorio ("tres ou mais, incluindo X"), quem atinge o numero sem o X precisa de faixa.',
+      '   Conserte pelo PARCIAL: "item_criterio" so com o crit_parc ("realiza dois itens, ou tres ou mais',
+      '   sem X"). Nao mexa no crit_adeq nem na pontuacao.',
       '3. Exame que o PEP paga por solicitar: tem impresso proprio, com titulo do exame e 4 a 8 gatilhos',
       '   com as formas naturais de pedir. Se o dado ja esta dentro de outro impresso, use',
       '   "exame_mover_linhas" com as linhas exatas, sem reescreve-las. So use "exame_novo" quando o dado',
@@ -2910,6 +3037,7 @@
     nivelBasico: nivelBasico, citaDiagnostico: citaDiagnostico, numeralCriterio: numeralCriterio,
     binarioConjuntivo: binarioConjuntivo,
     mapaFaixas: mapaFaixas, limparSaudacao: limparSaudacao,
-    buildSysRepair: buildSysRepair, aplicarOperacoes: aplicarOperacoes, achadosParaCorrecao: achadosParaCorrecao
+    buildSysRepair: buildSysRepair, aplicarOperacoes: aplicarOperacoes, achadosParaCorrecao: achadosParaCorrecao,
+    faixaObrigatorioSemParcial: faixaObrigatorioSemParcial
   };
 })(typeof window !== 'undefined' ? window : this);

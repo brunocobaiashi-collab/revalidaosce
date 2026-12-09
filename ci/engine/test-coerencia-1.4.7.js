@@ -25,6 +25,8 @@ const fs = require('fs');
 const vm = require('vm');
 const P = require('./_paths');
 const B = require('./_blocos-1.4.7');
+// 1.4.12: o trecho novo da regra 6 fica dentro da camada da 1.4.7; aqui a camada e lida sem ele.
+const B12 = require('./_blocos-1.4.12');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.6'));
@@ -297,7 +299,7 @@ function stubOK() {
     ok(ocorr(s1, B.SYS1) === 1, '(f) buildSys1(' + J(dif) + '): regra 7 exatamente uma vez');
     ok(s1.indexOf(B.SYS1) < s1.indexOf('═══ EXEMPLOS OFICIAIS INEP ═══'), '(f) buildSys1(' + J(dif) + '): regra 7 antes dos exemplos');
     ok(B.sem147(s1, 'sys1') === REF.buildSys1('Clínica Médica', 'UBS', 'FEWSHOT', dif), '(f) buildSys1(' + J(dif) + '): sem a regra 7, idêntico à 1.4.6');
-    const sa = SE.buildSysAudit(dif);
+    const sa = B12.sem1412(SE.buildSysAudit(dif), 'audit');
     ok(ocorr(sa, B.AUDIT) === 1 && ocorr(sa, B.CATEGORIAS) === 1, '(f) buildSysAudit(' + J(dif) + '): camada nova e categorias uma vez');
     ok(B.sem147(sa, 'audit') === REF.buildSysAudit(dif), '(f) buildSysAudit(' + J(dif) + '): sem os trechos, idêntico à 1.4.6');
   }
@@ -333,7 +335,7 @@ function stubOK() {
     'pede e proibe a mesma acao', 'pNome/acompNome', '"1" x', 'entrega impresso antes do pedido', '"Atencao primaria" com UPA', 'Prefira sempre a categoria especifica'])
     ok(B.AUDIT.indexOf(frag) >= 0, '(g) camada contém ' + J(frag));
   for (const dif of ['Básico', 'Intermediário', 'Avançado']) {
-    const sa = SE.buildSysAudit(dif);
+    const sa = B12.sem1412(SE.buildSysAudit(dif), 'audit');
     const fmt = sa.split('\n').pop();
     const iL = sa.indexOf(B.AUDIT), iMed = sa.indexOf('🟡 MEDIUM'), iLow = sa.indexOf('🟢 LOW');
     ok(iL > iMed && iL < iLow, '(g) ' + dif + ': camada entre MEDIUM e LOW');
