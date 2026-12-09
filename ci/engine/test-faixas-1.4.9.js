@@ -21,6 +21,9 @@ const P = require('./_paths');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.8'));
+// 1.4.12: os prompts mudaram de proposito (blocos aditivos do item obrigatorio). Aqui eles sao comparados
+// SEM esses blocos (SP); a prova estrita dos blocos esta em test-obrigatorio-1.4.12.js.
+const SP = require('./_blocos-1.4.12').semBlocos1412(SE);
 const REF10 = load(P.base('1.4.10')); // 1.4.11: a mensagem do aviso é a do HIGH da 1.4.10
 
 let pass = 0, fail = 0;
@@ -185,12 +188,12 @@ const S_LAB = '(1) solicita os exames laboratoriais\n(2) interpreta anemia aguda
       }
     }
     for (const dif of ['Básico', 'Intermediário', 'Avançado', '']) {
-      ok(SE.buildSysAudit(dif) === REF.buildSysAudit(dif), '(d) buildSysAudit(' + J(dif) + ') idêntico à 1.4.8');
+      ok(SP.buildSysAudit(dif) === REF.buildSysAudit(dif), '(d) buildSysAudit(' + J(dif) + ') idêntico à 1.4.8');
     }
-    ok(SE.buildSys2() === REF.buildSys2() && SE.buildSys2(an) === REF.buildSys2(ar), '(d) buildSys2 (sem âncora e ancorado) idêntico à 1.4.8');
+    ok(SP.buildSys2() === REF.buildSys2() && SP.buildSys2(an) === REF.buildSys2(ar), '(d) buildSys2 (sem âncora e ancorado) idêntico à 1.4.8');
     ok(SE.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', an) === REF.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', ar)
-       && SE.buildSysAudit('Avançado', an) === REF.buildSysAudit('Avançado', ar), '(d) buildSys1 e buildSysAudit ancorados idênticos à 1.4.8');
-    ok(SE.buildSysRepair() === REF.buildSysRepair(), '(d) buildSysRepair idêntico à 1.4.8');
+       && SP.buildSysAudit('Avançado', an) === REF.buildSysAudit('Avançado', ar), '(d) buildSys1 e buildSysAudit ancorados idênticos à 1.4.8');
+    ok(SP.buildSysRepair() === REF.buildSysRepair(), '(d) buildSysRepair idêntico à 1.4.8');
   }
 
   console.log('\n=== ' + pass + ' OK / ' + fail + ' FAIL ===');

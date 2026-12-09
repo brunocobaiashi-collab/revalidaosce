@@ -23,6 +23,9 @@ const P = require('./_paths');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.9'));
+// 1.4.12: os prompts mudaram de proposito (blocos aditivos do item obrigatorio). Aqui eles sao comparados
+// SEM esses blocos (SP); a prova estrita dos blocos esta em test-obrigatorio-1.4.12.js.
+const SP = require('./_blocos-1.4.12').semBlocos1412(SE);
 
 let pass = 0, fail = 0;
 function ok(cond, nome, extra) {
@@ -216,11 +219,11 @@ function formatoTruncado(r) {
       }
     }
     ok(dif1.length === 0, '(prompts) buildSys1 idêntico à 1.4.9 em ' + n + ' combinações', dif1.join('; '));
-    ok(['Básico', 'Intermediário', 'Avançado', ''].every((d) => SE.buildSysAudit(d) === REF.buildSysAudit(d)), '(prompts) buildSysAudit idêntico à 1.4.9 nos quatro níveis');
-    ok(SE.buildSys2() === REF.buildSys2() && SE.buildSys2(an) === REF.buildSys2(ar), '(prompts) buildSys2 (sem âncora e ancorado) idêntico à 1.4.9');
+    ok(['Básico', 'Intermediário', 'Avançado', ''].every((d) => SP.buildSysAudit(d) === REF.buildSysAudit(d)), '(prompts) buildSysAudit idêntico à 1.4.9 nos quatro níveis');
+    ok(SP.buildSys2() === REF.buildSys2() && SP.buildSys2(an) === REF.buildSys2(ar), '(prompts) buildSys2 (sem âncora e ancorado) idêntico à 1.4.9');
     ok(SE.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', an) === REF.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', ar)
-       && SE.buildSysAudit('Avançado', an) === REF.buildSysAudit('Avançado', ar), '(prompts) buildSys1 e buildSysAudit ancorados idênticos à 1.4.9');
-    ok(SE.buildSysRepair() === REF.buildSysRepair(), '(prompts) buildSysRepair idêntico à 1.4.9');
+       && SP.buildSysAudit('Avançado', an) === REF.buildSysAudit('Avançado', ar), '(prompts) buildSys1 e buildSysAudit ancorados idênticos à 1.4.9');
+    ok(SP.buildSysRepair() === REF.buildSysRepair(), '(prompts) buildSysRepair idêntico à 1.4.9');
     // As mensagens de usuário das chamadas também: mesmo roteiro, mesmo conteúdo (só o max_tokens muda).
     // 1.4.11: sem achado de faixa (que a 1.4.9 reprovava no preValidate e a 1.4.11 só avisa): item 7 com as
     // três faixas fechadas e o gatilho da correção vindo do auditor de IA, igual nas duas versões.
@@ -229,7 +232,7 @@ function formatoTruncado(r) {
     const audCoer = { status: 'FAIL', score: 5, issues: [{ severity: 'high', category: 'coerencia', item_id: '7', message: 'Titulo do item 7 nao diz o que se interpreta.' }] };
     const roteiroCompleto = () => [semCheck(estacao()), [IT1, IT7ok], audCoer, { operacoes: [fix], nao_corrigido: [] }, AUD_OK];
     const a = await gerar(REF, roteiroCompleto(), { tema: 'tema fixo' }), b = await gerar(SE, roteiroCompleto(), { tema: 'tema fixo' });
-    const sem = (cs) => cs.map((c) => { const x = Object.assign({}, c); delete x.max_tokens; return x; });
+    const sem = (cs) => cs.map((c) => { const x = Object.assign({}, c); delete x.max_tokens; if (x.system) x.system = require('./_blocos-1.4.12').semNovos1412(x.system); return x; });
     ok(a.calls.length === 5 && J(sem(a.calls)) === J(sem(b.calls)), '(prompts) as cinco chamadas iguais às da 1.4.9 fora o max_tokens');
   }
 

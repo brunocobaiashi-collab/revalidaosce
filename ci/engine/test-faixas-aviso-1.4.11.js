@@ -23,6 +23,9 @@ const P = require('./_paths');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.10'));
+// 1.4.12: os prompts mudaram de proposito (blocos aditivos do item obrigatorio). Aqui eles sao comparados
+// SEM esses blocos (SP); a prova estrita dos blocos esta em test-obrigatorio-1.4.12.js.
+const SP = require('./_blocos-1.4.12').semBlocos1412(SE);
 
 let pass = 0, fail = 0;
 function ok(cond, nome, extra) {
@@ -253,11 +256,11 @@ async function auditar(eng, st, resp) {
       }
     }
     ok(dif1.length === 0, '(prompts) buildSys1 idêntico à 1.4.10 em ' + n + ' combinações', dif1.join('; '));
-    ok(['Básico', 'Intermediário', 'Avançado', '', 'medium'].every((d) => SE.buildSysAudit(d) === REF.buildSysAudit(d)), '(prompts) buildSysAudit idêntico à 1.4.10');
-    ok(SE.buildSys2() === REF.buildSys2() && SE.buildSys2(an) === REF.buildSys2(ar), '(prompts) buildSys2 (sem âncora e ancorado) idêntico à 1.4.10');
+    ok(['Básico', 'Intermediário', 'Avançado', '', 'medium'].every((d) => SP.buildSysAudit(d) === REF.buildSysAudit(d)), '(prompts) buildSysAudit idêntico à 1.4.10');
+    ok(SP.buildSys2() === REF.buildSys2() && SP.buildSys2(an) === REF.buildSys2(ar), '(prompts) buildSys2 (sem âncora e ancorado) idêntico à 1.4.10');
     ok(SE.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', an) === REF.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', ar)
-       && SE.buildSysAudit('Avançado', an) === REF.buildSysAudit('Avançado', ar), '(prompts) buildSys1 e buildSysAudit ancorados idênticos à 1.4.10');
-    ok(SE.buildSysRepair() === REF.buildSysRepair(), '(prompts) buildSysRepair idêntico à 1.4.10');
+       && SP.buildSysAudit('Avançado', an) === REF.buildSysAudit('Avançado', ar), '(prompts) buildSys1 e buildSysAudit ancorados idênticos à 1.4.10');
+    ok(SP.buildSysRepair() === REF.buildSysRepair(), '(prompts) buildSysRepair idêntico à 1.4.10');
     ok(/HIGH faixas_lacuna/.test(SE.buildSysAudit('Intermediário')), '(prompts) o auditor segue com a regra HIGH faixas_lacuna');
   }
 

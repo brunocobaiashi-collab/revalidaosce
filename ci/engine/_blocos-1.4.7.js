@@ -100,8 +100,13 @@ function tira(prompt, trecho) {
 }
 const FALHA = '«trecho da 1.4.7 ausente ou repetido»';
 // Prompt sem os trechos da 1.4.7 (tipo: 'sys1' | 'sys2' | 'audit'), ou FALHA.
+// 1.4.12: antes, tira os trechos da 1.4.12 que estiverem no prompt (o da regra 6 do auditor fica dentro
+// do AUDIT daqui). Sem eles o prompt é o da 1.4.11, e daí em diante a conta é a de sempre. A prova estrita
+// dos trechos da 1.4.12 está em test-obrigatorio-1.4.12.js.
+const { semNovos1412, FALHA: FALHA_1412 } = require('./_blocos-1.4.12');
 function sem147(prompt, tipo) {
-  let p = prompt;
+  let p = semNovos1412(prompt);
+  if (p === FALHA_1412) return FALHA;
   if (tipo === 'sys1') p = tira(p, SYS1);
   else if (tipo === 'sys2') { p = tira(p, SYS2_FAIXAS); p = p === null ? null : tira(p, SYS2_SUPORTE); }
   else if (tipo === 'audit') { p = tira(p, AUDIT); p = p === null ? null : tira(p, CATEGORIAS); }
