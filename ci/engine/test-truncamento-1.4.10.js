@@ -283,7 +283,9 @@ async function testeAdmin() {
   await espera(400);
   const w = dom.window, d = w.document;
   ok(erros.length === 0, '6. admin.html carrega sem exceção', erros[0]);
-  ok(versaoAdmin === '1.6.63', '6. admin 1.6.63 (sem alteração neste PR)', versaoAdmin);
+  // admin 1.6.64 (PR B) põe a versão do engine no começo da linha [Gen]; o wrapper de truncamento não muda
+  const _va = String(versaoAdmin || '').split('.').map(Number);
+  ok(_va.length === 3 && (_va[0] > 1 || (_va[0] === 1 && (_va[1] > 6 || (_va[1] === 6 && _va[2] >= 63)))), '6. admin 1.6.63 ou mais novo', versaoAdmin);
   ok(w.StationEngine && w.StationEngine.ENGINE_VERSION === SE.ENGINE_VERSION && typeof w.runGenStation === 'function',
      '6. o admin carregou o engine novo e tem runGenStation', w.StationEngine && w.StationEngine.ENGINE_VERSION);
 
@@ -308,7 +310,7 @@ async function testeAdmin() {
     let excecao = null;
     try { await w.runGenStation(); } catch (e) { excecao = e; }
     await espera();
-    return { n: chamadas.length, sobrou: fila.length, excecao, linhasGen: logs.filter((l) => /\[Gen\] Chamadas de IA neste clique/.test(l)) };
+    return { n: chamadas.length, sobrou: fila.length, excecao, linhasGen: logs.filter((l) => /\[Gen\] (engine \S+ · )?Chamadas de IA neste clique/.test(l)) };
   }
   const BASE = semCheck(estacao());
   const IT7b = Object.assign({}, IT7, { crit_parc: 'interpreta uma ou duas alterações' });

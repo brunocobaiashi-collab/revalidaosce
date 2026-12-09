@@ -10,6 +10,10 @@
 // 9 chamadas no clique, sem terceira tentativa; (e) estação
 // que passa → prévia sem destaque e sem Refazer; (f) Refazer = clique novo, com correção de novo;
 // (g) repetição por recusa fica fora da conta; (h) texto vindo da IA entra escapado.
+// Atualizado no admin 1.6.64: a versão esperada do engine vem do próprio station-engine.js, e o HIGH
+// faixas_lacuna que dispara a correção vem do auditor de IA (AUD_LAC): desde o engine 1.4.11 o leitor
+// determinístico de faixas só avisa (faixas_suspeita) e não dispara correção. Texto do aviso de piorou
+// conforme o PR B.
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -52,6 +56,7 @@ function dublar(w) {
 }
 
 const HTML = fs.readFileSync(ARQ, 'utf8');
+const ENGINE_ARQ = (fs.readFileSync('simulador/station-engine.js', 'utf8').match(/var ENGINE_VERSION = '([^']+)'/) || [])[1];
 console.log('\n── Teste · admin 1.6.63: teto de custo da geração avulsa (jsdom) ─────────────────');
 const erros = [];
 const vc = new VirtualConsole();
@@ -64,7 +69,7 @@ await espera(400);
 const w = dom.window, d = w.document;
 confere(erros.length === 0, 'admin.html carrega sem exceção' + (erros.length ? ' — ' + erros[0] : ''));
 confere(typeof w.runGenStation === 'function' && typeof w.refazerGeracao === 'function', 'runGenStation e refazerGeracao em window');
-confere(w.StationEngine && w.StationEngine.ENGINE_VERSION === '1.4.8', 'engine 1.4.8 carregado pelo admin');
+confere(ENGINE_ARQ && w.StationEngine && w.StationEngine.ENGINE_VERSION === ENGINE_ARQ, 'engine ' + ENGINE_ARQ + ' (o do station-engine.js) carregado pelo admin');
 const bRef = d.getElementById('btn-gen-refazer');
 confere(bRef && bRef.getAttribute('onclick') === 'refazerGeracao()' && bRef.style.display === 'none', 'botão Refazer no passo 3, escondido por padrão');
 
@@ -87,6 +92,8 @@ const IT7b = Object.assign({}, IT7, { crit_parc: 'interpreta uma ou duas altera�
 const AUD_OK = { status: 'OK', score: 9, issues: [] };
 const med = (c, m) => ({ severity: 'medium', category: c, message: m || c });
 const high = (c, m) => ({ severity: 'high', category: c, message: m || c });
+// HIGH de faixa com buraco no item 7, vindo do auditor de IA (corrigível)
+const AUD_LAC = { status: 'FAIL', score: 4, issues: [high('faixas_lacuna', 'Item 7: quem interpreta duas alteracoes fica sem faixa.')] };
 
 let roteiro = [], chamadas = [];
 w.supaFetch = async (url, init) => {
@@ -117,7 +124,7 @@ async function clique(r, fn) {
 }
 
 // (a) correção esgotada: rodada 2 ainda em FAIL (lacuna no item 7)
-let c = await clique([BASE, [IT1, IT7], AUD_OK, { operacoes: [{ op: 'item_texto', id: '1', text: 'Anamnese da dor ' + HOSTIL }] }, AUD_OK]);
+let c = await clique([BASE, [IT1, IT7], AUD_LAC, { operacoes: [{ op: 'item_texto', id: '1', text: 'Anamnese da dor ' + HOSTIL }] }, AUD_LAC]);
 confere(c.n === 5 && c.sobrou === 0 && chamadas.filter((x) => x.purpose === 'gen_repair').length === 1, '(a) esgotado: 5 chamadas no clique, uma de correção (purpose gen_repair)');
 confere(passo() === 3 && alertas.length === 0, '(a) esgotado: não chama generate de novo, abre a prévia sem alerta');
 const dest = d.getElementById('gen-achados');
@@ -127,7 +134,7 @@ confere(bRef.style.display === '', '(a) botão Refazer visível');
 confere(w.genStationData && w.genStationData.checklist[0].text === 'Anamnese da dor ' + HOSTIL, '(a) a prévia mostra a estação corrigida');
 
 // (h) texto vindo da IA escapado no destaque
-c = await clique([BASE, [IT1, IT7], AUD_OK, { operacoes: [{ op: 'item_texto', id: '1', text: 'x' }] }, { status: 'OK', score: 8, issues: [med('coerencia', 'mensagem ' + HOSTIL)] }]);
+c = await clique([BASE, [IT1, IT7], AUD_LAC, { operacoes: [{ op: 'item_texto', id: '1', text: 'x' }] }, { status: 'FAIL', score: 4, issues: AUD_LAC.issues.concat([med('coerencia', 'mensagem ' + HOSTIL)]) }]);
 const dh = d.getElementById('gen-achados');
 confere(dh && dh.querySelectorAll('img, script').length === 0 && dh.textContent.includes('mensagem ' + HOSTIL) && w.__xss === undefined, '(h) mensagem do auditor entra como texto');
 
@@ -135,7 +142,7 @@ confere(dh && dh.querySelectorAll('img, script').length === 0 && dh.textContent.
 c = await clique([BASE, [IT1, IT7b], { status: 'WARN', score: 7, issues: [med('ator_sem_resposta'), med('coerencia')] },
   { operacoes: [{ op: 'ator_resposta', chave: 'inicio', resposta: 'Ontem.' }] }, { status: 'FAIL', score: 3, issues: [high('ator_contradiz')] }]);
 confere(c.n === 5 && c.sobrou === 0 && passo() === 3 && alertas.length === 0, '(b) piorou: 5 chamadas, sem refazer, prévia aberta');
-confere(d.getElementById('gen-achados').textContent.includes('piorava a estação e foi descartada') && bRef.style.display === ''
+confere(d.getElementById('gen-achados').textContent.includes('foi descartada porque piorava a estação') && bRef.style.display === ''
   && !('inicio' in w.genStationData.orientAtor.se_perguntado_sobre), '(b) piorou: versão original, achados da rodada 1 e Refazer visível');
 
 // (e) passa na primeira: prévia limpa
@@ -145,17 +152,17 @@ confere(c.n === 3 && passo() === 3 && !d.getElementById('gen-achados') && bRef.s
 // (c) truncamento: o refazer automático continua, uma vez, agora com correção
 c = await clique([Object.assign({ stop: 'max_tokens' }, { body: BASE }), [IT1, IT7b], AUD_OK, BASE, [IT1, IT7b], AUD_OK]);
 confere(c.n === 6 && c.sobrou === 0 && chamadas.every(naoRepara) && passo() === 3 && alertas.length === 0, '(c) truncamento: refaz sozinho uma vez (3 + 3) e abre a prévia');
-c = await clique([Object.assign({ stop: 'max_tokens' }, { body: BASE }), [IT1, IT7b], AUD_OK, BASE, [IT1, IT7], AUD_OK,
+c = await clique([Object.assign({ stop: 'max_tokens' }, { body: BASE }), [IT1, IT7b], AUD_OK, BASE, [IT1, IT7], AUD_LAC,
   { operacoes: [{ op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' }] }, AUD_OK]);
 confere(c.n === 8 && c.sobrou === 0 && chamadas.slice(0, 3).every(naoRepara) && chamadas[6].purpose === 'gen_repair' && alertas.length === 0
   && passo() === 3 && !d.getElementById('gen-achados'), '(c) a segunda tentativa roda com correção (3 + 5) e a estação corrigida abre na prévia');
 
 // (d) correção que falhou (HTTP 500): regra de hoje para a rodada 1, refazer com correção
-c = await clique([BASE, [IT1, IT7], AUD_OK, { http: 500 }, BASE, [IT1, IT7b], AUD_OK]);
+c = await clique([BASE, [IT1, IT7], AUD_LAC, { http: 500 }, BASE, [IT1, IT7b], AUD_OK]);
 confere(c.n === 7 && c.sobrou === 0 && chamadas.filter((x) => x.purpose === 'gen_repair').length === 1 && passo() === 3,
   '(d) correção com falha: refaz uma vez; a nova estação passa sem precisar de correção (4 + 3)');
 // pior caso: correção falha na 1ª (4) e o refazer corrige sem resolver tudo (5) = 9, e para ali
-c = await clique([BASE, [IT1, IT7], AUD_OK, { http: 500 }, BASE, [IT1, IT7], AUD_OK, { operacoes: [{ op: 'item_texto', id: '1', text: 'w' }] }, AUD_OK]);
+c = await clique([BASE, [IT1, IT7], AUD_LAC, { http: 500 }, BASE, [IT1, IT7], AUD_LAC, { operacoes: [{ op: 'item_texto', id: '1', text: 'w' }] }, AUD_LAC]);
 confere(c.n === 9 && c.sobrou === 0 && chamadas.filter((x) => x.purpose === 'gen_repair').length === 2 && passo() === 3 && alertas.length === 0
   && d.getElementById('gen-achados').textContent.includes('não resolveu tudo') && bRef.style.display === '',
   '(d) pior caso: 9 chamadas no clique (4 + 5), sem terceira tentativa, prévia com achados e Refazer');
@@ -164,15 +171,15 @@ c = await clique([BASE, [IT1, IT7b], { http: 503 }, BASE, [IT1, IT7b], AUD_OK]);
 confere(c.n === 6 && chamadas.every(naoRepara) && passo() === 3, '(d) erro do auditor: refaz uma vez, sem correção');
 
 // (f) Refazer = clique novo, com a correção de volta
-c = await clique([BASE, [IT1, IT7], AUD_OK, { operacoes: [{ op: 'item_texto', id: '1', text: 'y' }] }, AUD_OK]);
+c = await clique([BASE, [IT1, IT7], AUD_LAC, { operacoes: [{ op: 'item_texto', id: '1', text: 'y' }] }, AUD_LAC]);
 confere(passo() === 3 && bRef.style.display === '', '(f) prévia com Refazer');
-c = await clique([BASE, [IT1, IT7], AUD_OK, { operacoes: [{ op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' }] }, AUD_OK], () => w.refazerGeracao());
+c = await clique([BASE, [IT1, IT7], AUD_LAC, { operacoes: [{ op: 'item_criterio', id: '7', crit_parc: 'interpreta uma ou duas alterações' }] }, AUD_OK], () => w.refazerGeracao());
 confere(c.n === 5 && chamadas[3].purpose === 'gen_repair' && passo() === 3 && !d.getElementById('gen-achados') && bRef.style.display === 'none',
   '(f) Refazer gera de novo do zero, com correção, e a estação corrigida passa');
 
 // (g) repetição por recusa fica fora do teto (5 + 1 repetição)
 d.getElementById('gen-model').value = d.getElementById('gen-model').options[0].value;
-c = await clique([BASE, [IT1, IT7], { refusal: true }, AUD_OK, { operacoes: [{ op: 'item_texto', id: '1', text: 'z' }] }, AUD_OK]);
+c = await clique([BASE, [IT1, IT7], { refusal: true }, AUD_LAC, { operacoes: [{ op: 'item_texto', id: '1', text: 'z' }] }, AUD_OK]);
 confere(c.n === 6 && c.sobrou === 0 && passo() === 3 && w._genChamadas - w._genRepeticoes === 5 && w._genRepeticoes === 1,
   '(g) recusa do auditor refeita no fallback: 6 requisições, 5 na conta do teto');
 
