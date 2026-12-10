@@ -33,9 +33,16 @@ const BLOCO = { sys2: SYS2, audit: AUDIT, repair: REPAIR };
 
 function ocorrencias(s, sub) { let n = 0, i = -1; while ((i = s.indexOf(sub, i + 1)) >= 0) n++; return n; }
 const FALHA = '«trecho da 1.4.12 ausente ou repetido»';
+// 1.4.13: antes, desfaz os trechos da 1.4.13 que estiverem no prompt (a regra g nova do buildSys1 volta a ser a
+// da 1.4.7; sai o acréscimo da regra 8 do buildSysAudit). Sem eles o prompt é o da 1.4.12, e daí em diante a
+// conta é a de sempre. A prova estrita dos trechos da 1.4.13 está em test-pedido-generico-1.4.13.js e em
+// test-regressao.js.
+const { semNovos1413, FALHA: FALHA_1413 } = require('./_blocos-1.4.13');
 // Prompt sem o trecho da 1.4.12 (tipo: 'sys2' | 'audit' | 'repair'). Estrito: o trecho tem de estar
 // exatamente uma vez; senão devolve FALHA.
 function sem1412(prompt, tipo) {
+  prompt = semNovos1413(prompt);
+  if (prompt === FALHA_1413) return FALHA;
   const b = BLOCO[tipo];
   if (!b || typeof prompt !== 'string' || ocorrencias(prompt, b) !== 1) return FALHA;
   return prompt.replace(b, '');
@@ -45,7 +52,8 @@ function sem1412(prompt, tipo) {
 // Trecho repetido devolve FALHA.
 function semNovos1412(texto) {
   if (typeof texto !== 'string') return texto;
-  let t = texto;
+  let t = semNovos1413(texto);
+  if (t === FALHA_1413) return FALHA;
   for (const b of [SYS2, AUDIT, REPAIR]) {
     const n = ocorrencias(t, b);
     if (n > 1) return FALHA;
@@ -54,9 +62,10 @@ function semNovos1412(texto) {
   return t;
 }
 // Embrulha o StationEngine: buildSys2, buildSysAudit e buildSysRepair saem sem os trechos da 1.4.12
-// (estrito). buildSys1 não muda na 1.4.12 e fica como está.
+// (estrito). buildSys1 não muda na 1.4.12; desde a 1.4.13 sai com a regra g da 1.4.12 (semNovos1413).
 function semBlocos1412(SE) {
   return Object.assign({}, SE, {
+    buildSys1: function () { const p = semNovos1413(SE.buildSys1.apply(null, arguments)); return p === FALHA_1413 ? FALHA : p; },
     buildSys2: function () { return sem1412(SE.buildSys2.apply(null, arguments), 'sys2'); },
     buildSysAudit: function () { return sem1412(SE.buildSysAudit.apply(null, arguments), 'audit'); },
     buildSysRepair: function () { return sem1412(SE.buildSysRepair.apply(null, arguments), 'repair'); }

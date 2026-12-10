@@ -356,13 +356,34 @@
      • Nao muda: buildSys1 (byte a byte igual a 1.4.11), mapaFaixas, preValidate, 'faixas_suspeita' nos
        outros itens, modelos, sem temperature, orcamentos, soma 10.0. ENGINE_VERSION 1.4.12.
        Export novo: faixaObrigatorioSemParcial.
+   PEDIDO GENERICO ENTREGA O IMPRESSO (2026-12-09, decisao do Bruno). Pedido generico de um exame ("exame
+   fisico", "exames laboratoriais", "monitorizacao", "vou examinar") entrega o impresso. Quem cobra a
+   especificacao e o PEP: o item que paga nomear manobras, dados ou parametros da zero ou parcial a quem
+   nao nomeou. O gerador so cria estacao de IA, entao nunca escreve instrucao para o Chefe exigir
+   especificacao (a excecao e a instrucao expressa do original INEP, que nao passa pelo gerador). Da 1.4.7
+   a 1.4.12 a regra g) fazia o contrario: duas estacoes pending nasceram com "pergunte quais parametros".
+     • buildSys1, regra 7 g): "PEDIDO GENERICO ENTREGA" no lugar de "PEDIDO INESPECIFICO" (mesma letra e
+       lugar). O Chefe entrega o impresso ao pedido generico; nada de perguntar quais dados ou parametros;
+       nada de "nao esta disponivel" para exame cujo impresso a estacao tem; as trigger_keywords incluem as
+       palavras genericas; a regra f) continua (pedido de outro exame nao entrega este impresso).
+     • buildSysAudit, regra 8 (chefe_vaza): pedido generico do mesmo exame entregar o impresso NAO e
+       defeito; e defeito entregar sem pedido, a pedido de outro exame, ou negar exame que a estacao tem.
+     • Aviso 'gatilho_contraria_chefe' removido (funcao, softWarnings, REPARO_CATEGORIAS, REPARO_AVISOS):
+       a correcao automatica tirava a palavra generica dos gatilhos.
+     • Aviso novo 'chefe_exige_especificacao' (warn, em REPARO_AVISOS): o texto do Chefe tem "pergunte/a
+       quais dados|parametros", "peca que especifique|verbalize" ou "seja mais especifico". O conserto e
+       tirar a frase; os gatilhos nao mudam. "Nao esta disponivel" fica fora do aviso e do reparo (so o
+       auditor de IA julga, regra 8).
+     • Nao muda: regras a) a f), buildSys2, buildSysRepair, preValidate, o reparo das demais categorias, o
+       teto de 5 chamadas, modelos, sem temperature, orcamentos, soma 10.0. ENGINE_VERSION 1.4.13.
+       Export novo: chefeExigeEspecificacao.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.12'; // 2026-12-09 — item obrigatorio dentro de uma contagem
+  var ENGINE_VERSION = '1.4.13'; // 2026-12-09 — pedido generico entrega o impresso
   // Orcamentos de SAIDA da geracao (1.4.10). O modelo de geracao padrao do admin (claude-opus-5) gasta
   // raciocinio no mesmo orcamento da saida: em 08/12 a Call 2 bateu nos 8000 e a correcao chegou a 5237
   // de 6000. So gasta o que usar.
@@ -634,10 +655,18 @@
       '      EXATO de um impresso que existe.',
       '      ❌ ultima linha do impresso "LABORATORIO": "ECG: ritmo sinusal, FC 110 bpm"',
       '      ✅ impresso "ELETROCARDIOGRAMA" com trigger_keywords ["ecg","eletrocardiograma","eletro"]',
-      '   g) PEDIDO INESPECIFICO: se o PEP paga especificar parametros (monitorizacao, acesso venoso,',
-      '      dados do exame fisico), o Chefe pergunta quais. Ex.: "Caso solicite monitorizacao de forma',
-      '      inespecifica, pergunte quais parametros deseja." As palavras genericas desse pedido NAO',
-      '      entram nas trigger_keywords do impresso (senao ele e entregue antes da pergunta).',
+      '   g) PEDIDO GENERICO ENTREGA: se o candidato pedir o exame de forma generica ("exame fisico",',
+      '      "exames laboratoriais", "monitorizacao", "sinais vitais"), o Chefe entrega o impresso. NAO',
+      '      escreva instrucao para o Chefe perguntar quais dados ou parametros nem pedir que especifique.',
+      '      Quem cobra a especificacao e o PEP.',
+      '      NAO escreva que o exame "nao esta disponivel" quando a estacao TEM o impresso daquele exame',
+      '      (ex.: negar "tomografia de abdome" tendo o impresso de angiotomografia de abdome). Dizer que',
+      '      nao esta disponivel um exame que a estacao de fato NAO tem continua certo.',
+      '      As trigger_keywords incluem as palavras genericas do pedido.',
+      '      Continua valendo a regra f): pedido de OUTRO exame nao entrega este impresso ("exames de',
+      '      sangue" nao entrega a analise do liquor).',
+      '      ❌ "Caso solicite monitorizacao de forma inespecifica, pergunte quais parametros deseja."',
+      '      ✅ "Caso solicite monitorizacao ou sinais vitais, entregue o IMPRESSO 1 — SINAIS VITAIS."',
       '',
       '═══ EXEMPLOS OFICIAIS INEP ═══',
       fewShotExamples || '(Sem exemplos disponiveis. Siga o padrao INEP geral.)',
@@ -891,6 +920,9 @@
       '     "10 meses"); tempos que se contradizem.',
       '  8) HIGH chefe_vaza: a instrucao do Chefe de estacao (se_perguntado_sobre_exame_fisico) vaza o',
       '     gabarito ou entrega impresso antes do pedido que o PEP pontua.',
+      '     Pedido generico do MESMO exame entregar o impresso NAO e defeito (decisao do Bruno). E defeito',
+      '     so entregar sem pedido ou entregar a pedido de outro exame. Tambem e defeito o Chefe negar',
+      '     ("nao esta disponivel") um exame cujo impresso a estacao tem.',
       '  9) MEDIUM cenario_inconsistente: nivel x local incompativeis (ex.: "Atencao primaria" com UPA).',
       'Prefira sempre a categoria especifica acima a "coerencia", "alinhamento" ou "pep" quando ela couber.',
       '',
@@ -2046,28 +2078,30 @@
     return out;
   }
 
-  // ── GATILHO QUE CONTRARIA O CHEFE (1.4.7) ─────────────────────────────────────────────────────
-  // "Caso solicite monitorizacao de forma inespecifica, pergunte quais parametros" + "monitorizacao"
-  // nos gatilhos de SINAIS VITAIS: o impresso sai antes da pergunta que o PEP paga. Aviso (texto).
-  function gatilhosContraChefe(stObj) {
-    var examsArr = Array.isArray(stObj.exams) ? stObj.exams : [];
-    var txt = engNorm(_textoChefe(_orientAtorObj(stObj)));
-    var rx = /caso\s+(?:o\s+[a-z]+\s+)?solicit[a-z]*\s+(.{2,80}?)\s+(?:de\s+forma\s+|de\s+modo\s+)?(?:inespecific[a-z]*|generic[a-z]*|sem\s+especificar)/g;
-    var pedidos = [], m;
-    while ((m = rx.exec(txt)) !== null) {
-      var p = m[1].replace(/^(a|o|as|os|um|uma)\s+/, '').trim();
-      if (p.length >= 3) pedidos.push(p);
-    }
+  // ── CHEFE EXIGE ESPECIFICACAO (1.4.13) ────────────────────────────────────────────────────────
+  // Decisao do Bruno (09/12): pedido generico do exame ("exame fisico", "monitorizacao") entrega o
+  // impresso; quem cobra a especificacao e o PEP. Instrucao do Chefe que manda perguntar quais dados ou
+  // parametros, ou pedir que o candidato especifique, contraria a regra. Aviso (texto), corrigivel: o
+  // conserto e tirar a frase, sem mexer nos gatilhos. "Nao esta disponivel" fica FORA daqui (medicao de
+  // 09/12: 1 dos 2 casos nas estacoes de IA e legitimo, exame que a estacao nao tem); so o auditor julga.
+  var CHEFE_ESPECIFICA_RX = [
+    /pergunt[ae]\s+quais\s+(?:dados|parametros)/,
+    /pe[cç]a\s+que\s+(?:especifique|verbalize)/,
+    /seja\s+mais\s+especifico/
+  ];
+  // Devolve [{onde, frase}] — uma entrada por frase do Chefe que exige especificacao.
+  function chefeExigeEspecificacao(stObj) {
+    var oa = _orientAtorObj(stObj);
+    var campos = [['se_perguntado_sobre_exame_fisico', oa.se_perguntado_sobre_exame_fisico]];
+    var sps = (oa.se_perguntado_sobre && typeof oa.se_perguntado_sobre === 'object') ? oa.se_perguntado_sobre : {};
+    Object.keys(sps).forEach(function (k) { campos.push(['se_perguntado_sobre.' + k, sps[k]]); });
     var out = [];
-    if (!pedidos.length) return out;
-    examsArr.forEach(function (e) {
-      if (!e) return;
-      var kws = (Array.isArray(e.trigger_keywords) ? e.trigger_keywords : []).filter(function (k) {
-        if (typeof k !== 'string') return false;
-        var kn = engNorm(k).trim();
-        return kn.length >= 4 && pedidos.some(function (p) { return p.indexOf(kn) >= 0 || kn.indexOf(p) >= 0; });
+    campos.forEach(function (c) {
+      var frases = String(c[1] == null ? '' : c[1]).match(/[^.!?\n]+[.!?]*/g) || [];
+      frases.forEach(function (f) {
+        var fn = engNorm(f);
+        if (CHEFE_ESPECIFICA_RX.some(function (rx) { return rx.test(fn); })) out.push({ onde: c[0], frase: f.trim() });
       });
-      if (kws.length) out.push({ impresso: e.title || '', keywords: kws, pedido: pedidos.join('; ') });
     });
     return out;
   }
@@ -2227,10 +2261,10 @@
       warns.push({ severity: 'warn', category: 'orientator_ref_quebrada',
         message: 'orientAtor referencia "' + r.ref + '", mas o impresso "' + r.titulo + '" e o de numero ' + r.posicao + '. Alinhe o numero ao titulo (exams[].title), senao o Chefe pode entregar o impresso errado.' });
     });
-    // GATILHO QUE CONTRARIA O CHEFE (1.4.7): palavra do pedido inespecifico nos gatilhos do impresso.
-    gatilhosContraChefe(stObj).forEach(function (g) {
-      warns.push({ severity: 'warn', category: 'gatilho_contraria_chefe', impresso: g.impresso,
-        message: 'Impresso "' + g.impresso + '": a(s) trigger_keyword(s) ' + g.keywords.map(function (k) { return '"' + k + '"'; }).join(', ') + ' e o pedido inespecifico para o qual o Chefe manda perguntar ("' + g.pedido + '"). O impresso seria entregue antes da pergunta que o PEP paga: tire essa(s) palavra(s) dos gatilhos.' });
+    // CHEFE EXIGE ESPECIFICACAO (1.4.13; substitui 'gatilho_contraria_chefe' da 1.4.7, que fazia o contrario).
+    chefeExigeEspecificacao(stObj).forEach(function (c) {
+      warns.push({ severity: 'warn', category: 'chefe_exige_especificacao',
+        message: 'A instrucao do Chefe (' + c.onde + ') manda exigir que o candidato especifique o pedido: "' + c.frase + '". Pedido generico do exame entrega o impresso; quem cobra a especificacao e o PEP. Correcao: tire so essa frase. Nao mexa nos trigger_keywords.' });
     });
     if (instrN) {
       examsArr.forEach(function (e) {
@@ -2398,7 +2432,7 @@
   // do auditor (coerencia, alinhamento, pep, estrutura) entram: a chamada corrige ou poe em nao_corrigido.
   var REPARO_CATEGORIAS = [
     'faixas_lacuna', 'faixas_sobrepostas', 'crit_adeq_vazio', 'crit_parc_vazio', 'limiar_inalcancavel', 'limiar_sobreposto',
-    'exame_pago_sem_gatilho', 'impresso_citado_inexistente', 'gatilho_contraria_chefe', 'orientator_ref_quebrada',
+    'exame_pago_sem_gatilho', 'impresso_citado_inexistente', 'orientator_ref_quebrada',
     'impresso_sem_instrucao_entrega', 'exame_sem_cobertura', 'pep_exame_ausente',
     'pep_sem_suporte', 'impressos_contraditorios', 'conta_errada',
     'ator_sem_resposta', 'ator_entrega_junto', 'ator_contradiz', 'roteiro_sem_alergia',
@@ -2408,7 +2442,8 @@
   // Avisos do softWarnings que sao defeito concreto (nao opiniao) e tambem disparam a correcao.
   // 'faixas_suspeita' (1.4.11) fica de fora: e suspeita do leitor automatico, nao defeito confirmado.
   // 'faixa_obrigatorio_sem_parcial' (1.4.12) entra: conferencia estreita, medida no censo de 09/12.
-  var REPARO_AVISOS = ['gatilho_contraria_chefe', 'pep_exame_ausente', 'limiar_inalcancavel', 'limiar_sobreposto',
+  // 'chefe_exige_especificacao' (1.4.13) entra no lugar de 'gatilho_contraria_chefe' (removido).
+  var REPARO_AVISOS = ['chefe_exige_especificacao', 'pep_exame_ausente', 'limiar_inalcancavel', 'limiar_sobreposto',
     'orientator_ref_quebrada', 'impresso_sem_instrucao_entrega', 'faixa_obrigatorio_sem_parcial'];
   var REPARO_OPS = ['item_criterio', 'item_texto', 'exame_mover_linhas', 'exame_novo', 'exame_editar', 'exame_remover_linhas',
     'ator_resposta', 'ator_campo'];
@@ -3038,6 +3073,7 @@
     binarioConjuntivo: binarioConjuntivo,
     mapaFaixas: mapaFaixas, limparSaudacao: limparSaudacao,
     buildSysRepair: buildSysRepair, aplicarOperacoes: aplicarOperacoes, achadosParaCorrecao: achadosParaCorrecao,
-    faixaObrigatorioSemParcial: faixaObrigatorioSemParcial
+    faixaObrigatorioSemParcial: faixaObrigatorioSemParcial,
+    chefeExigeEspecificacao: chefeExigeEspecificacao
   };
 })(typeof window !== 'undefined' ? window : this);

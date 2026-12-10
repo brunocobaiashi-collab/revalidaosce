@@ -17,6 +17,8 @@ const fs = require('fs');
 const vm = require('vm');
 const P = require('./_paths');
 const B12 = require('./_blocos-1.4.12');
+// 1.4.13: a regra g do buildSys1 foi trocada; aqui o buildSys1 e comparado com a g da 1.4.12 (sem1413, estrito).
+const B13 = require('./_blocos-1.4.13');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.11'));
@@ -259,17 +261,18 @@ const NAO_DISPARA = [
       area: 'Clínica Médica', image_credits: { license: 'CC BY 4.0' } };
     const an = SE.normalizeAnchor(ANCHOR), ar = REF.normalizeAnchor(ANCHOR);
     const ocorr = (s, sub) => s.split(sub).length - 1;
-    // buildSys1: idêntico à 1.4.11 byte a byte.
+    // buildSys1: idêntico à 1.4.11 byte a byte (1.4.13: desfeita a regra g nova).
+    const S1 = (...a) => B13.sem1413(SE.buildSys1(...a), 'sys1');
     let n = 0; const dif1 = [];
     for (const area of ['Clínica Médica', 'Cirurgia Geral', 'Pediatria', 'Ginecologia e Obstetrícia', 'Medicina de Família e Comunidade']) {
       for (const local of ['UBS', 'PS']) {
         for (const dif of ['Básico', 'Intermediário', 'Avançado', '']) {
-          n++; if (SE.buildSys1(area, local, 'FEW', dif) !== REF.buildSys1(area, local, 'FEW', dif)) dif1.push(J([area, local, dif]));
+          n++; if (S1(area, local, 'FEW', dif) !== REF.buildSys1(area, local, 'FEW', dif)) dif1.push(J([area, local, dif]));
         }
       }
     }
     ok(dif1.length === 0, '5. buildSys1 idêntico à 1.4.11 em ' + n + ' combinações', dif1.join('; '));
-    ok(SE.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', an) === REF.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', ar), '5. buildSys1 ancorado idêntico à 1.4.11');
+    ok(S1('Clínica Médica', 'PS', 'FEW', 'Avançado', an) === REF.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', ar), '5. buildSys1 ancorado idêntico à 1.4.11');
     // buildSys2: o bloco uma vez, logo depois das faixas completas, antes do DECOMPONHA; sem ele, a 1.4.11.
     for (const [rot, s2, r2] of [['sem âncora', SE.buildSys2(), REF.buildSys2()], ['ancorado', SE.buildSys2(an), REF.buildSys2(ar)]]) {
       ok(ocorr(s2, B12.SYS2) === 1, '5. buildSys2 ' + rot + ': bloco novo exatamente uma vez');
