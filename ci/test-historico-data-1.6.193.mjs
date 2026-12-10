@@ -3,8 +3,8 @@
 // Rodar a partir da raiz: node ci/test-historico-data-1.6.193.mjs [arquivo]   (saida 1 = falhou)
 //
 // O relogio do teste fica em outro fuso (Asia/Tokyo, UTC+9) de proposito: o dia do cabecalho
-// tem de ser o de Brasilia, nunca o do aparelho (23:50 e 00:10 de Brasilia caem no mesmo dia
-// em Toquio).
+// e a hora da linha sao os do aparelho, iguais a data da tela da sessao. 23:50 e 00:10 locais
+// caem em dias diferentes (em Brasilia as duas cairiam no mesmo dia, 11:50 e 12:10 do dia 09).
 process.env.TZ = 'Asia/Tokyo';
 
 import fs from 'node:fs';
@@ -19,8 +19,9 @@ function confere(cond, nome, extra) {
   else { falhas++; console.log('   FALHA ' + nome + (extra ? '  ::  ' + extra : '')); }
 }
 
-// "Agora" do teste: quinta, 10/12/2026, 12:00 em Brasilia
-const AGORA = Date.parse('2026-12-10T12:00:00-03:00');
+// "Agora" do teste: quinta, 10/12/2026, 12:00 no horario local (Toquio, +09:00)
+const FUSO = '+09:00';
+const AGORA = Date.parse('2026-12-10T12:00:00' + FUSO);
 const AREAS = ['Clínica Médica', 'Cirurgia Geral', 'Ginecologia e Obstetrícia', 'Pediatria', 'Medicina de Família e Comunidade'];
 const CATALOGO = [
   { id: 'st-1', area: 'Clínica Médica', name: 'Estação 1', trial_available: true },
@@ -28,18 +29,18 @@ const CATALOGO = [
   { id: 'st-3', area: 'Cirurgia Geral', name: 'Estação 3', trial_available: false },
 ];
 
-// 120 sessoes em 9 dias (02/12 a 10/12 de Brasilia) e 5 areas, mais recente primeiro.
-// Entre elas, 00:10 de 10/12 e 23:50 de 09/12 (virada do dia).
+// 120 sessoes em 9 dias (02/12 a 10/12, horario local) e 5 areas, mais recente primeiro.
+// Entre elas, 00:10 de 10/12 e 23:50 de 09/12 locais (virada do dia).
 function gerarSessoes() {
   const out = [];
   let k = 0;
   for (let dia = 0; dia < 9; dia++) {
-    const base = Date.parse('2026-12-10T11:00:00-03:00') - dia * 86400000;
+    const base = Date.parse('2026-12-10T11:00:00' + FUSO) - dia * 86400000;
     const n = dia === 8 ? 120 - 13 * 8 : 13;
     for (let j = 0; j < n; j++) {
       let t = base - j * 37 * 60000; // de 37 em 37 min, sem sair do dia (13*37 = 8h)
-      if (dia === 0 && j === n - 1) t = Date.parse('2026-12-10T00:10:00-03:00');
-      if (dia === 1 && j === 0) t = Date.parse('2026-12-09T23:50:00-03:00');
+      if (dia === 0 && j === n - 1) t = Date.parse('2026-12-10T00:10:00' + FUSO);
+      if (dia === 1 && j === 0) t = Date.parse('2026-12-09T23:50:00' + FUSO);
       k++;
       out.push({
         id: 'h' + String(k).padStart(3, '0'), station_id: k % 7 === 0 ? 'st-removida' : 'st-' + (1 + (k % 3)),
@@ -144,10 +145,10 @@ function dublar(w) {
   w.localStorage.setItem('rv_ant', 'dublado-ci');
 }
 
-// Rotulo esperado, calculado por outro caminho (Intl com America/Sao_Paulo)
-const fmtDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
-const fmtSem = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long' });
-const fmtHora = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+// Rotulo esperado, calculado por outro caminho (Intl no fuso do processo, que e o do "aparelho")
+const fmtDia = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+const fmtSem = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
+const fmtHora = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 function rotuloEsperado(iso) {
   const d = fmtDia.format(new Date(iso)); const h = fmtDia.format(new Date(AGORA));
   const dif = Math.round((Date.parse(h) - Date.parse(d)) / 86400000);
@@ -202,19 +203,19 @@ await H.renderHistory();
 await espera();
 const pag1 = naTela();
 confere(itens().length === 50, 'primeira página mostra 50', String(itens().length));
-confere(JSON.stringify(pag1) === JSON.stringify(sequenciaEsperada(SESS.slice(0, 50))), 'ordem de data e cabeçalhos certos (fuso de Brasília)', pag1.filter((x) => x[0] === '#').join(' · '));
+confere(JSON.stringify(pag1) === JSON.stringify(sequenciaEsperada(SESS.slice(0, 50))), 'ordem de data e cabeçalhos certos (fuso do aparelho)', pag1.filter((x) => x[0] === '#').join(' · '));
 confere(pag1[0] === '#Hoje' && pag1.includes('#Ontem') && pag1.includes('#terça, 08/12'), 'cabeçalhos Hoje, Ontem e "terça, 08/12"', pag1.filter((x) => x[0] === '#').join(' · '));
 const cont = ($('hist-count') || {}).textContent || '';
 confere(cont === 'Mostrando 50 de 120 sessões', '"Mostrando 50 de 120 sessões"', cont);
 confere(!!$('btn-hist-more') && /Carregar mais antigas/.test($('btn-hist-more').textContent), 'botão "Carregar mais antigas" presente');
-// virada do dia: 00:10 de 10/12 sob "Hoje", 23:50 de 09/12 sob "Ontem"
-const idx0010 = SESS.findIndex((s) => s.started_at === new Date(Date.parse('2026-12-10T00:10:00-03:00')).toISOString());
-const idx2350 = SESS.findIndex((s) => s.started_at === new Date(Date.parse('2026-12-09T23:50:00-03:00')).toISOString());
+// virada do dia: 00:10 local de 10/12 sob "Hoje", 23:50 local de 09/12 sob "Ontem"
+const idx0010 = SESS.findIndex((s) => s.started_at === new Date(Date.parse('2026-12-10T00:10:00' + FUSO)).toISOString());
+const idx2350 = SESS.findIndex((s) => s.started_at === new Date(Date.parse('2026-12-09T23:50:00' + FUSO)).toISOString());
 const cabDe = (seq, id) => { let c = null; for (const x of seq) { if (x[0] === '#') c = x; if (x === id) return c; } return null; };
-confere(cabDe(pag1, SESS[idx0010].id) === '#Hoje' && cabDe(pag1, SESS[idx2350].id) === '#Ontem', '00:10 sob Hoje e 23:50 sob Ontem (relógio em Tóquio)',
+confere(cabDe(pag1, SESS[idx0010].id) === '#Hoje' && cabDe(pag1, SESS[idx2350].id) === '#Ontem', '00:10 local sob Hoje e 23:50 local sob Ontem (relógio em Tóquio)',
   cabDe(pag1, SESS[idx0010].id) + ' / ' + cabDe(pag1, SESS[idx2350].id));
 const horas = itens().map((e) => e.querySelector('.sname').nextElementSibling.textContent);
-confere(horas.every((h, i) => h === fmtHora.format(new Date(SESS[i].started_at))), 'hora de cada linha em Brasília (HH:MM)', horas.slice(0, 3).join(','));
+confere(horas.every((h, i) => h === fmtHora.format(new Date(SESS[i].started_at))), 'hora de cada linha no horário local (HH:MM)', horas.slice(0, 3).join(','));
 const linha0 = itens()[0];
 confere(linha0.querySelector('.atag').textContent === SESS[0].station_area && linha0.querySelector('.sname').textContent === SESS[0].station_name,
   'linha com área e nome escapados', linha0.querySelector('.sname').innerHTML);
@@ -251,6 +252,15 @@ async function abrir(id) {
   clica(card);
   await espera(120);
   return $('btn-hd-refazer');
+}
+// hora da linha igual a da tela da sessao (hd-date), inclusive nas duas da virada do dia
+const horaDaLinha = (id) => doc.querySelector('#hist-list .hist-item[data-id="' + id + '"] .sname').nextElementSibling.textContent;
+for (const s of [SESS[idx2350], SESS[idx0010], SESS[0]]) {
+  const hl = horaDaLinha(s.id);
+  clica(doc.querySelector('#hist-list .hist-item[data-id="' + s.id + '"]'));
+  await espera(120);
+  const m = ($('hd-date').textContent || '').match(/às (\d{2}:\d{2})/);
+  confere(m && m[1] === hl, 'hora da linha = hora da tela da sessão (' + hl + ')', m ? m[1] : $('hd-date').textContent);
 }
 H.ux.length = 0; H.carregou.length = 0;
 const naAcervo = SESS.slice(0, 50).find((s) => s.station_id !== 'st-removida');
