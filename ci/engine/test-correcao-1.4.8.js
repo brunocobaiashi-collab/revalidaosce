@@ -21,6 +21,8 @@ const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.7'));
 // 1.4.12: os prompts mudaram de proposito (blocos aditivos do item obrigatorio). Aqui eles sao comparados
 // SEM esses blocos (SP); a prova estrita dos blocos esta em test-obrigatorio-1.4.12.js.
+// 1.4.13: SP tambem desfaz a regra g nova do buildSys1 e o acrescimo da regra 8 do buildSysAudit (pedido
+// generico entrega o impresso); a prova estrita esta em test-pedido-generico-1.4.13.js.
 const SP = require('./_blocos-1.4.12').semBlocos1412(SE);
 
 let pass = 0, fail = 0;
@@ -342,17 +344,19 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
     ok(g.calls.length === 5 && pd && J(pd.achados.map((a) => a.category)) === J(['exame_pago_sem_gatilho']), '11. preValidate corrigível e auditor em AUDIT_ERROR na rodada 1 → a correção roda só com os determinísticos', J(pd && pd.achados));
     ok(g.r.repair.rodada1.erro_auditor && g.r.repair.rodada1.erro_auditor.category === 'auditor_indisponivel' && g.r.repair.aplicada === true,
        '11. o erro do auditor fica em repair.rodada1', J(g.r.repair.rodada1));
-    for (const [rot, w] of [['gatilho_contraria_chefe'], ['pep_exame_ausente'], ['limiar_inalcancavel'], ['orientator_ref_quebrada'], ['impresso_sem_instrucao_entrega']].map((x) => [x[0], { severity: 'warn', category: x[0], message: 'm' }])) {
+    // 1.4.13: 'gatilho_contraria_chefe' foi removido; 'chefe_exige_especificacao' entrou no lugar dele.
+    for (const [rot, w] of [['chefe_exige_especificacao'], ['pep_exame_ausente'], ['limiar_inalcancavel'], ['orientator_ref_quebrada'], ['impresso_sem_instrucao_entrega']].map((x) => [x[0], { severity: 'warn', category: x[0], message: 'm' }])) {
       ok(SE.achadosParaCorrecao({ status: 'OK', issues: [], warnings: [w] }).length === 1, '11. aviso ' + rot + ' dispara a correção');
     }
-    for (const c of ['binario_conjuntivo', 'cobertura_keywords_fraca', 'parcial_fora_granularidade', 'basico_com_imagem', 'basico_com_urgencia', 'pep_imagem_sem_laudo', 'impresso_fora_do_nivel', 'faixas_nao_verificavel']) {
+    for (const c of ['gatilho_contraria_chefe', 'binario_conjuntivo', 'cobertura_keywords_fraca', 'parcial_fora_granularidade', 'basico_com_imagem', 'basico_com_urgencia', 'pep_imagem_sem_laudo', 'impresso_fora_do_nivel', 'faixas_nao_verificavel']) {
       ok(SE.achadosParaCorrecao({ status: 'OK', issues: [], warnings: [{ severity: 'warn', category: c, message: 'm' }] }).length === 0, '11. aviso ' + c + ' não dispara');
     }
     const fnv = { severity: 'warn', category: 'faixas_nao_verificavel', message: 'm' };
     ok(SE.achadosParaCorrecao({ status: 'FAIL', issues: [{ severity: 'high', category: 'pep_sem_suporte', message: 'a' }], warnings: [fnv] }).length === 2,
        '11. faixas_nao_verificavel vai junto com outro achado HIGH');
     for (const c of ['pep_vazio', 'pep_soma_invalida', 'item_morto', 'impresso_vazio', 'vazamento', 'especialista_no_caso', 'demografia', 'banda_invalida',
-      'ancora_sem_imagem', 'credito_desalinhado', 'segundo_impresso_imagem', 'pep_sem_interpretacao', 'truncamento', 'auditor_indisponivel', 'categoria_inventada']) {
+      'ancora_sem_imagem', 'credito_desalinhado', 'segundo_impresso_imagem', 'pep_sem_interpretacao', 'truncamento', 'auditor_indisponivel', 'categoria_inventada',
+      'gatilho_contraria_chefe']) {
       ok(SE.achadosParaCorrecao({ status: 'FAIL', issues: [{ severity: 'high', category: c, message: 'm' }], warnings: [] }).length === 0, '11. ' + c + ' não é corrigível');
     }
     for (const c of ['faixas_lacuna', 'faixas_sobrepostas', 'crit_adeq_vazio', 'crit_parc_vazio', 'exame_pago_sem_gatilho', 'impresso_citado_inexistente',
@@ -493,11 +497,11 @@ const pedidoReparo = (calls) => { const c = calls.find(ehReparo); return c ? JSO
       area: 'Clínica Médica', image_credits: { license: 'CC BY 4.0' } };
     const an = SE.normalizeAnchor(ANCHOR), ar = REF.normalizeAnchor(ANCHOR);
     for (const dif of ['Básico', 'Intermediário', 'Avançado', '']) {
-      ok(SE.buildSys1('Clínica Médica', 'UBS', 'FEW', dif) === REF.buildSys1('Clínica Médica', 'UBS', 'FEW', dif), '16. buildSys1(' + J(dif) + ') idêntico à 1.4.7');
+      ok(SP.buildSys1('Clínica Médica', 'UBS', 'FEW', dif) === REF.buildSys1('Clínica Médica', 'UBS', 'FEW', dif), '16. buildSys1(' + J(dif) + ') idêntico à 1.4.7');
       ok(SP.buildSysAudit(dif) === REF.buildSysAudit(dif), '16. buildSysAudit(' + J(dif) + ') idêntico à 1.4.7');
     }
     ok(SP.buildSys2() === REF.buildSys2() && SP.buildSys2(an) === REF.buildSys2(ar), '16. buildSys2 (sem âncora e ancorado) idêntico à 1.4.7');
-    ok(SE.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', an) === REF.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', ar)
+    ok(SP.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', an) === REF.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', ar)
        && SP.buildSysAudit('Avançado', an) === REF.buildSysAudit('Avançado', ar), '16. buildSys1 e buildSysAudit ancorados idênticos à 1.4.7');
     const sr = SE.buildSysRepair();
     for (const frag of ['Corrija SO o que os achados apontam', 'nao_corrigido', 'exatamente uma', '"cinco ou mais", "tres ou quatro", "dois ou menos"',

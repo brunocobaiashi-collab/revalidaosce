@@ -2,14 +2,19 @@
 // preValidate de uma estação de exemplo têm de sair byte a byte idênticos aos da
 // referência.
 //
-// Parte A — referência = última versão publicada (baselines/station-engine.1.4.11.js; de 1.4.7 a 1.4.11 os
-//   três prompts não mudaram).
+// Parte A — referência = última versão publicada (baselines/station-engine.1.4.12.js; até a 1.4.12 era a
+//   1.4.11, e de 1.4.7 a 1.4.11 os três prompts não mudaram).
 //   1.4.8 (correção automática): os três prompts e o preValidate saem idênticos aos da 1.4.7, sem
 //   nenhuma divergência permitida — o prompt novo é o buildSysRepair, provado em test-correcao-1.4.8.js.
 //   1.4.12 (item obrigatório dentro de uma contagem, pedido do Bruno de 09/12): buildSys2 e buildSysAudit
 //   divergem de propósito (PERMITIDAS abaixo), e a divergência só passa se, tirando os trechos da 1.4.12
 //   (_blocos-1.4.12.js, cada um exatamente uma vez), o prompt for o da 1.4.11 byte a byte. buildSys1 e o
 //   preValidate continuam sem nenhuma divergência permitida.
+//   1.4.13 (pedido genérico entrega o impresso, decisão do Bruno de 09/12): referência passa a ser a 1.4.12.
+//   buildSys1 (regra 7 g trocada) e buildSysAudit (acréscimo na regra 8) divergem de propósito, e a
+//   divergência só passa se, desfeitos os trechos da 1.4.13 (_blocos-1.4.13.js, estrito), o prompt for o da
+//   1.4.12 byte a byte. buildSys2 e o preValidate continuam sem nenhuma divergência permitida. A prova de
+//   que a 1.4.12 é a 1.4.11 + os blocos dela segue em test-obrigatorio-1.4.12.js.
 //   Divergência só é aceita se a função estiver em PERMITIDAS, com a versão e o
 //   motivo. Mudar prompt exige pedido explícito do Bruno; a entrada em PERMITIDAS
 //   é a prova, no diff do pull request, de que a mudança foi intencional.
@@ -44,16 +49,19 @@ function load(path) {
 const MOTIVO_145 = '1.4.5 — impresso com interpretacao/diagnostico vira MEDIUM impresso_fora_do_nivel, nao HIGH (decisao do Bruno, 21/11)';
 const MOTIVO_146 = '1.4.6 — regra 3 cobre alergias (decisão do Bruno, 16/11)';
 const MOTIVO_147 = '1.4.7 — blocos aditivos de coerência (roteiro, faixas, impressos, camada B do auditor; pedido do Bruno, 08/12)';
-const MOTIVO_1412 = '1.4.12 — item obrigatorio dentro de uma contagem: blocos aditivos no buildSys2 e na regra 6 do buildSysAudit (pedido do Bruno, 09/12)';
+const MOTIVO_1413 = '1.4.13 — pedido generico entrega o impresso: regra 7 g do buildSys1 trocada e acrescimo na regra 8 do buildSysAudit (decisao do Bruno, 09/12)';
 const PERMITIDAS = {
-  'buildSys2()': MOTIVO_1412,
-  'buildSysAudit("Intermediário")': MOTIVO_1412,
-  'buildSysAudit("Avançado")': MOTIVO_1412,
-  'buildSysAudit("Básico")': MOTIVO_1412,
-  'buildSysAudit("")': MOTIVO_1412,
-  'buildSysAudit("medium")': MOTIVO_1412,
-  'buildSys2(ancorado)': MOTIVO_1412,
-  'buildSysAudit(ancorado)': MOTIVO_1412,
+  'buildSys1(["Clínica Médica","Emergência","Intermediário"])': MOTIVO_1413,
+  'buildSys1(["Ginecologia e Obstetrícia","UBS","Avançado"])': MOTIVO_1413,
+  'buildSys1(["Pediatria","","Básico"])': MOTIVO_1413,
+  'buildSys1(["","",""])': MOTIVO_1413,
+  'buildSysAudit("Intermediário")': MOTIVO_1413,
+  'buildSysAudit("Avançado")': MOTIVO_1413,
+  'buildSysAudit("Básico")': MOTIVO_1413,
+  'buildSysAudit("")': MOTIVO_1413,
+  'buildSysAudit("medium")': MOTIVO_1413,
+  'buildSys1(ancorado)': MOTIVO_1413,
+  'buildSysAudit(ancorado)': MOTIVO_1413,
 };
 // Parte B: o que mudou de propósito desde o arquivo anterior à 1.1.0 (já sem os trechos da 1.4.7).
 const PERMITIDAS_HIST = {
@@ -64,22 +72,22 @@ const PERMITIDAS_HIST = {
 };
 
 const { sem147 } = require('./_blocos-1.4.7');
-const { sem1412, FALHA } = require('./_blocos-1.4.12');
-const REF = load(P.base('1.4.11'));
+const { sem1413, FALHA } = require('./_blocos-1.4.13');
+const REF = load(P.base('1.4.12'));
 const PRE = load(P.base('pre-1.1.0'));
 const NEW = load(P.ENGINE);
 
 let fails = 0;
 let permitidas = 0;
-// tipo ('sys1' | 'sys2' | 'audit'): divergência permitida só passa se, sem os trechos da 1.4.12, o
-// prompt novo for idêntico à referência (1.4.11).
+// tipo ('sys1' | 'sys2' | 'audit'): divergência permitida só passa se, desfeitos os trechos da 1.4.13, o
+// prompt novo for idêntico à referência (1.4.12).
 function cmp(nome, a, b, lista, tipo) {
   if (a === b) { console.log('OK   ' + nome + ' (idêntico, ' + a.length + ' chars)'); return; }
   if (lista && lista[nome]) {
-    if (tipo && sem1412(b, tipo) !== a) {
+    if (tipo && sem1413(b, tipo) !== a) {
       fails++;
-      const sb = sem1412(b, tipo);
-      console.log('DIFF ' + nome + ' — permitida (' + lista[nome] + '), mas sem os trechos da 1.4.12 ainda difere'
+      const sb = sem1413(b, tipo);
+      console.log('DIFF ' + nome + ' — permitida (' + lista[nome] + '), mas sem os trechos da 1.4.13 ainda difere'
         + (sb === FALHA ? ': trecho ausente ou repetido' : ''));
       return;
     }
@@ -115,7 +123,7 @@ const st = {
   exams: [{ title: 'EXAME FISICO', rows: ['PA: 120x80 mmHg'], images: [], trigger_keywords: ['exame fisico','fisico geral','sinais vitais'] }]
 };
 
-console.log('--- Parte A: contra a 1.4.11 publicada ---');
+console.log('--- Parte A: contra a 1.4.12 publicada ---');
 for (const [area, nivel, few, dif] of casos) {
   cmp('buildSys1(' + JSON.stringify([area, nivel, dif]) + ')',
       REF.buildSys1(area, nivel, few, dif), NEW.buildSys1(area, nivel, few, dif), PERMITIDAS, 'sys1');

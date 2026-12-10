@@ -9,6 +9,9 @@
 //  (c) impresso_citado_inexistente (HIGH): fixture 302 ("IMPRESSO 4 — ELETROCARDIOGRAMA" com 3 impressos);
 //      orientator_ref_quebrada só para número que aponta outro impresso, sem emitir o mesmo defeito duas vezes;
 //  (d) gatilho_contraria_chefe (WARN): fixture da queimadura ("monitorizacao" nos gatilhos de SINAIS VITAIS);
+//      1.4.13 (decisao do Bruno, 09/12): o aviso foi removido (pedido generico entrega o impresso). A mesma
+//      fixture agora da 'chefe_exige_especificacao' (a frase "pergunte quais parametros"), com ou sem a
+//      palavra generica nos gatilhos, e nenhum 'gatilho_contraria_chefe';
 //  (e) fala inicial sem saudação: as três saudações, fala sem saudação intocada, aplicada no generate;
 //  (f) prompts: os trechos da 1.4.7 estão em buildSys1, buildSys2 e buildSysAudit (todos os níveis e
 //      ancorado) exatamente uma vez e, sem eles, os prompts são os da 1.4.6 byte a byte;
@@ -27,6 +30,8 @@ const P = require('./_paths');
 const B = require('./_blocos-1.4.7');
 // 1.4.12: o trecho novo da regra 6 fica dentro da camada da 1.4.7; aqui a camada e lida sem ele.
 const B12 = require('./_blocos-1.4.12');
+// 1.4.13: a regra g da regra 7 (buildSys1) foi trocada; aqui a regra 7 e lida com a g da 1.4.7 (sem1413, estrito).
+const B13 = require('./_blocos-1.4.13');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.6'));
@@ -253,13 +258,15 @@ function stubOK() {
     exams: [{ title: 'SINAIS VITAIS', rows: ['FC: 130 bpm', 'SpO2: 97%'], images: [], trigger_keywords: ['sinais vitais', 'monitorizacao', 'frequencia cardiaca', 'saturacao'] }]
   });
   stQ.orientAtor.se_perguntado_sobre_exame_fisico = 'Caso solicite monitorização de forma inespecífica, pergunte quais parâmetros deseja. Caso especifique os parâmetros, entregue o IMPRESSO 1 — SINAIS VITAIS.';
-  const wQ = cat(SE.softWarnings(stQ, 'Avançado'), 'gatilho_contraria_chefe');
-  ok(wQ.length === 1 && wQ[0].severity === 'warn' && /"monitorizacao"/.test(wQ[0].message) && wQ[0].impresso === 'SINAIS VITAIS',
-     '(d) queimadura: "monitorizacao" nos gatilhos de SINAIS VITAIS → gatilho_contraria_chefe (warn)', J(wQ));
+  const wQ = cat(SE.softWarnings(stQ, 'Avançado'), 'chefe_exige_especificacao');
+  ok(wQ.length === 1 && wQ[0].severity === 'warn' && wQ[0].message.indexOf('pergunte quais parâmetros deseja') >= 0,
+     '(d) 1.4.13: queimadura → chefe_exige_especificacao (warn) com a frase do Chefe', J(wQ));
+  ok(cat(SE.softWarnings(stQ, 'Avançado'), 'gatilho_contraria_chefe').length === 0, '(d) 1.4.13: "monitorizacao" nos gatilhos não é mais aviso (gatilho_contraria_chefe removido)');
   ok(SE.preValidate(stQ, PEP_OK, 'Avançado').length === 0, '(d) é aviso: o preValidate não bloqueia');
   const stQ2 = JSON.parse(J(stQ));
   stQ2.exams[0].trigger_keywords = ['sinais vitais', 'frequencia cardiaca', 'saturacao', 'pressao arterial'];
-  ok(cat(SE.softWarnings(stQ2, 'Avançado'), 'gatilho_contraria_chefe').length === 0, '(d) sem a palavra genérica nos gatilhos → sem aviso');
+  ok(cat(SE.softWarnings(stQ2, 'Avançado'), 'gatilho_contraria_chefe').length === 0, '(d) sem a palavra genérica nos gatilhos → sem gatilho_contraria_chefe');
+  ok(cat(SE.softWarnings(stQ2, 'Avançado'), 'chefe_exige_especificacao').length === 1, '(d) 1.4.13: o aviso novo não depende dos gatilhos (a frase continua lá)');
 
   // ── (e) fala inicial sem saudação ─────────────────────────────────────────
   for (const [de, para] of [
@@ -295,7 +302,7 @@ function stubOK() {
   const anc = SE.normalizeAnchor(ANCHOR), ancR = REF.normalizeAnchor(ANCHOR);
   const ocorr = (s, sub) => s.split(sub).length - 1;
   for (const dif of ['Básico', 'Intermediário', 'Avançado', '']) {
-    const s1 = SE.buildSys1('Clínica Médica', 'UBS', 'FEWSHOT', dif);
+    const s1 = B13.sem1413(SE.buildSys1('Clínica Médica', 'UBS', 'FEWSHOT', dif), 'sys1');
     ok(ocorr(s1, B.SYS1) === 1, '(f) buildSys1(' + J(dif) + '): regra 7 exatamente uma vez');
     ok(s1.indexOf(B.SYS1) < s1.indexOf('═══ EXEMPLOS OFICIAIS INEP ═══'), '(f) buildSys1(' + J(dif) + '): regra 7 antes dos exemplos');
     ok(B.sem147(s1, 'sys1') === REF.buildSys1('Clínica Médica', 'UBS', 'FEWSHOT', dif), '(f) buildSys1(' + J(dif) + '): sem a regra 7, idêntico à 1.4.6');
@@ -303,7 +310,7 @@ function stubOK() {
     ok(ocorr(sa, B.AUDIT) === 1 && ocorr(sa, B.CATEGORIAS) === 1, '(f) buildSysAudit(' + J(dif) + '): camada nova e categorias uma vez');
     ok(B.sem147(sa, 'audit') === REF.buildSysAudit(dif), '(f) buildSysAudit(' + J(dif) + '): sem os trechos, idêntico à 1.4.6');
   }
-  const s1a = SE.buildSys1('Clínica Médica', 'Emergência', 'FEWSHOT', 'Avançado', anc);
+  const s1a = B13.sem1413(SE.buildSys1('Clínica Médica', 'Emergência', 'FEWSHOT', 'Avançado', anc), 'sys1');
   ok(B.sem147(s1a, 'sys1') === REF.buildSys1('Clínica Médica', 'Emergência', 'FEWSHOT', 'Avançado', ancR), '(f) buildSys1 ancorado: sem a regra 7, idêntico à 1.4.6');
   for (const [rot, s2, r2] of [['sem âncora', SE.buildSys2(), REF.buildSys2()], ['ancorado', SE.buildSys2(anc), REF.buildSys2(ancR)]]) {
     ok(ocorr(s2, B.SYS2_FAIXAS) === 1 && ocorr(s2, B.SYS2_SUPORTE) === 1, '(f) buildSys2 ' + rot + ': os dois blocos uma vez');
@@ -364,7 +371,8 @@ function stubOK() {
   ok(au302.status === 'FAIL' && chamouIA === 0 && cat(au302.issues, 'impresso_citado_inexistente').length === 1, '(h) 302: audit() reprova sem chamar a IA');
   chamouIA = 0;
   const auQ = await SE.audit(stQ, stubOK(), 'stub', PEP_OK, 'Avançado');
-  ok(auQ.status === 'OK' && chamouIA === 1 && cat(auQ.warnings, 'gatilho_contraria_chefe').length === 1, '(h) queimadura: aviso não muda o status');
+  ok(auQ.status === 'OK' && chamouIA === 1 && cat(auQ.warnings, 'chefe_exige_especificacao').length === 1 && cat(auQ.warnings, 'gatilho_contraria_chefe').length === 0,
+     '(h) queimadura: aviso (1.4.13: chefe_exige_especificacao) não muda o status');
 
   console.log('\n=== ' + pass + ' OK / ' + fail + ' FAIL ===');
   process.exit(fail ? 1 : 0);

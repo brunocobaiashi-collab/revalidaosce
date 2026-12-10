@@ -23,6 +23,8 @@ const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.8'));
 // 1.4.12: os prompts mudaram de proposito (blocos aditivos do item obrigatorio). Aqui eles sao comparados
 // SEM esses blocos (SP); a prova estrita dos blocos esta em test-obrigatorio-1.4.12.js.
+// 1.4.13: SP tambem desfaz a regra g nova do buildSys1 e o acrescimo da regra 8 do buildSysAudit (pedido
+// generico entrega o impresso); a prova estrita esta em test-pedido-generico-1.4.13.js.
 const SP = require('./_blocos-1.4.12').semBlocos1412(SE);
 const REF10 = load(P.base('1.4.10')); // 1.4.11: a mensagem do aviso é a do HIGH da 1.4.10
 
@@ -183,7 +185,7 @@ const S_LAB = '(1) solicita os exames laboratoriais\n(2) interpreta anemia aguda
     for (const area of ['Clínica Médica', 'Cirurgia Geral', 'Pediatria', 'Ginecologia e Obstetrícia', 'Medicina de Família e Comunidade']) {
       for (const local of ['UBS', 'PS']) {
         for (const dif of ['Básico', 'Intermediário', 'Avançado', '']) {
-          ok(SE.buildSys1(area, local, 'FEW', dif) === REF.buildSys1(area, local, 'FEW', dif), '(d) buildSys1(' + J([area, local, dif]) + ') idêntico à 1.4.8');
+          ok(SP.buildSys1(area, local, 'FEW', dif) === REF.buildSys1(area, local, 'FEW', dif), '(d) buildSys1(' + J([area, local, dif]) + ') idêntico à 1.4.8');
         }
       }
     }
@@ -191,7 +193,7 @@ const S_LAB = '(1) solicita os exames laboratoriais\n(2) interpreta anemia aguda
       ok(SP.buildSysAudit(dif) === REF.buildSysAudit(dif), '(d) buildSysAudit(' + J(dif) + ') idêntico à 1.4.8');
     }
     ok(SP.buildSys2() === REF.buildSys2() && SP.buildSys2(an) === REF.buildSys2(ar), '(d) buildSys2 (sem âncora e ancorado) idêntico à 1.4.8');
-    ok(SE.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', an) === REF.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', ar)
+    ok(SP.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', an) === REF.buildSys1('Clínica Médica', 'PS', 'FEW', 'Avançado', ar)
        && SP.buildSysAudit('Avançado', an) === REF.buildSysAudit('Avançado', ar), '(d) buildSys1 e buildSysAudit ancorados idênticos à 1.4.8');
     ok(SP.buildSysRepair() === REF.buildSysRepair(), '(d) buildSysRepair idêntico à 1.4.8');
   }
