@@ -208,7 +208,7 @@
       '<strong class="ro-c-t">Sua privacidade</strong>' +
       'Usamos cookies para entender como você chegou até aqui e melhorar a nossa divulgação. ' +
       'Recusar não muda nada no simulador. ' +
-      '<a href="https://revalidaosce.com.br/politica-privacidade.html#cookies">Política de privacidade</a>';
+      '<a href="https://www.revalidaosce.com.br/politica-privacidade.html#cookies">Política de privacidade</a>';
 
     // No simulador o banner só aparece nas telas-hub: nunca no login, no paywall,
     // na estação nem no resultado (mesma regra do banner do trial).
