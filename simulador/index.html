@@ -10,7 +10,7 @@
 <script src="/consent.js?v=3"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.206">
+<meta name="app-version" content="1.6.207">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -1985,9 +1985,9 @@ body.light .badge{color:var(--text)}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.206',
+  version: '1.6.207',
   date: '2026-12-13',
-  notes: '1.6.206: Falha do serviço de voz não encerra o atendimento.',
+  notes: '1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -10041,16 +10041,9 @@ async function _runEvalCore(isReeval, _S){
       for(var _att=1; _att<=3 && !results; _att++){
         try{
           if(_att>1) tbody.innerHTML = '<tr><td colspan="4" style="padding:1.5rem;text-align:center;color:var(--text2)">Avaliando com IA\u2026 (tentativa '+_att+'/3)</td></tr>';
-          // v1.6.52: auditor em Fable 5 (mais capaz p/ o crit_adeq vinculante).
-          // v1.6.157: TETO 3000 -> 8000. O Fable raciocina antes de responder e esse raciocinio conta
-          // no max_tokens: em 31% das correcoes (out/2026) ele batia em 3000, o JSON saia cortado e a
-          // nota vinha da reserva. Laboratorio (admin 1.6.51, 30 sessoes reais): com 8000, 0 cortes,
-          // saida max 4785, p95 57 s. RESERVA Opus 4.8 -> Opus 5.5: nas sessoes que cortavam, o Opus 4.8
-          // concordava com o Fable em 67,9% dos itens e inflava a nota em ~1,3 ponto; o Opus 5.5
-          // concordou em 92,7%, levemente mais rigoroso. SYSTEM EM LISTA: o quick-api so poe
-          // cache_control quando o system chega como texto; aqui cada sessao e uma chamada unica e o
-          // cache era escrito (+25%) e quase nunca lido.
-          var _evalModel = (_att === 1) ? 'claude-fable-5' : 'claude-opus-5-5';
+          // v1.6.207: Opus 5.5 primeiro, Fable 5 nas retentativas.
+          // Mantém o teto de 8000 para o raciocínio e o system em lista sem cache.
+          var _evalModel = (_att === 1) ? 'claude-opus-5-5' : 'claude-fable-5';
           var resp = await callAI({
             model:      _evalModel,
             max_tokens: 8000,
