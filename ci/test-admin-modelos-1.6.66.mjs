@@ -6,6 +6,7 @@
 // Prova:
 //  (1) #gen-model e #batch-model têm claude-opus-5-5 e claude-fable-5-2; o padrão segue claude-opus-5;
 //      #batch-model-audit tem claude-fable-5-2 e claude-opus-5-5; o padrão segue claude-fable-5;
+//      #aw-model (desde a 1.6.67, PR #69) tem claude-opus-5-5 como padrão e mantém as opções antigas;
 //  (2) com #gen-model em claude-opus-5-5, runGenStation chama StationEngine.generate com
 //      modelGen claude-opus-5-5 (auditor e fallback da avulsa intocados);
 //  (3) preço: fable-5-2 = 8/40; fable-5-1 e fable-5 = 10/50; opus-5-5 = 4/20; opus-5 = 5/25;
@@ -13,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { versaoPeloMenos } from './lib/versao.mjs';
 
 const ARQ = 'simulador/admin.html';
 let ok = 0, falhas = 0;
@@ -68,8 +70,8 @@ const $ = (id) => d.getElementById(id);
 
 // ── (4) carrega e funções críticas ────────────────────────────────────────────
 confere(erros.length === 0, 'admin.html carrega sem exceção', erros[0]);
-confere(w.APP_VERSION && w.APP_VERSION.version === '1.6.66', 'admin 1.6.66');
-confere(d.querySelector('meta[name="app-version"]').getAttribute('content') === '1.6.66', 'meta app-version 1.6.66');
+confere(w.APP_VERSION && versaoPeloMenos(w.APP_VERSION.version, '1.6.66'), 'admin >= 1.6.66', w.APP_VERSION && w.APP_VERSION.version);
+confere(versaoPeloMenos(d.querySelector('meta[name="app-version"]').getAttribute('content'), '1.6.66'), 'meta app-version >= 1.6.66');
 for (const f of ['loadPending', 'saveStation', 'approveStation', 'loadUsers', 'runGenStation', 'priceFor', 'loadConsumo']) {
   confere(typeof w[f] === 'function', 'função crítica ' + f + ' existe');
 }
@@ -91,8 +93,11 @@ for (const id of ['gen-model', 'batch-model']) {
   confere(padrao('batch-model-audit') === 'claude-fable-5', '#batch-model-audit padrão segue claude-fable-5', padrao('batch-model-audit'));
 }
 {
+  // Na 1.6.66 o #aw-model ficava intocado; o PR #69 (admin 1.6.67) pôs Opus 5.5 como padrão dele, de propósito.
+  // Desde então: claude-opus-5-5 é o padrão e as opções antigas continuam na lista.
   const v = opcoes('aw-model');
-  confere(!v.includes('claude-opus-5-5') && !v.includes('claude-fable-5-2'), '#aw-model intocado (sem as opções novas)', v);
+  confere(padrao('aw-model') === 'claude-opus-5-5' && $('aw-model').value === 'claude-opus-5-5', '#aw-model tem claude-opus-5-5 como padrão (desde a 1.6.67)', [padrao('aw-model'), $('aw-model').value]);
+  confere(v.includes('claude-opus-4-8') && v.includes('claude-fable-5') && v.includes('claude-sonnet-4-6'), '#aw-model continua oferecendo as opções antigas (Opus 4.8, Fable 5, Sonnet 4.6)', v);
 }
 const rotulo = (id, val) => { const o = Array.from($(id).options).find((x) => x.value === val); return o ? o.textContent.trim() : ''; };
 confere(rotulo('gen-model', 'claude-opus-5') === 'Opus 5 (padrão, legado)', 'rótulo Opus 5 (padrão, legado)', rotulo('gen-model', 'claude-opus-5'));

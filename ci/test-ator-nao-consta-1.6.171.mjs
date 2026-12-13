@@ -2,7 +2,6 @@
 // e sem trocar por negativa. Sem chamada de IA: confere so o TEXTO do prompt montado pelo mesmo
 // caminho do app (parsePatient, parseActorInstructions, buildActorSystem), em jsdom.
 // Rodar a partir da raiz: node ci/test-ator-nao-consta-1.6.171.mjs   (saida 1 = falhou)
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { carregarMontador } from './lib/ator-prompt.mjs';
 
@@ -102,18 +101,69 @@ confere(rp.msgs.length === 1 && rp.msgs[0].type === 'actor' && rp.msgs[0].text =
 for (const e of novo.erros) { falhas++; console.log('   FALHA excecao em runtime (novo): ' + e); }
 novo.fechar();
 
-// Sanidade: o prompt da origin/main (1.6.170) tem os defeitos que o teste procura.
-// Se nao houver origin/main nesta copia, o passo e pulado (avisado).
-let antigoHtml = null;
-try { antigoHtml = execFileSync('git', ['show', 'origin/main:simulador/index.html'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); }
-catch { console.log('   aviso origin/main indisponivel: sanidade contra o prompt antigo pulada'); }
-if (antigoHtml && !/<meta name="app-version" content="1\.6\.171"/.test(antigoHtml) && /NAO SENTE/.test(antigoHtml)) {
-  const antigo = await carregarMontador(antigoHtml);
-  const pa = antigo.montar(ADULTA);
-  confere(respostasCorretas(pa).some((r) => ETIQUETA.test(r)) && /NAO SENTE/.test(pa),
-    'sanidade: o teste reprova o prompt antigo (etiqueta no CORRETO e "NAO SENTE")');
-  antigo.fechar();
-}
+// Sanidade: o teste reprova o prompt antigo (1.6.170), que tinha os defeitos que ele procura.
+// A amostra e texto fixo: o trecho das regras 1 a 5 ate o anti-vazamento do prompt que a 1.6.170
+// (commit 63ca101) montava para a estacao ADULTA acima. Antes a amostra vinha da origin/main, que
+// deixou de ser a 1.6.170; e a guarda /NAO SENTE/ passou a casar so com a nota de versao (o
+// APP_VERSION.notes da 1.6.171 cita a frase), entao o "prompt antigo" montado era o novo.
+const PROMPT_1_6_170 = `
+1) PERGUNTA SOBRE DADOS PESSOAIS (nome, idade, profissao, estado civil):
+
+   Para CADA dado pedido, verifique se ele esta listado em DADOS DA PERSONAGEM acima.
+   - Se ESTA listado: responda com o valor exato.
+   - Se NAO esta listado: responda EXATAMENTE "Nao consta." e NADA mais.
+   NUNCA invente valores plausiveis (como "dona de casa", "professora", "casada", "solteira") para preencher dados ausentes.
+   Exemplo CORRETO (personagem tem nome=Maria, idade=32, SEM profissao listada, SEM estado civil listado):
+     Medico: "qual seu nome, idade, profissao e estado civil?"
+     Resposta: "Sou Maria, 32 anos. Profissao: nao consta. Estado civil: nao consta."
+   ERRADO: inventar profissao ou estado civil que nao estao listados nos DADOS DA PERSONAGEM.
+   ERRADO: adicionar queixa, sintomas ou contexto NAO PERGUNTADO.
+
+2) PERGUNTA ABERTA SOBRE QUEIXA ("como posso ajudar?", "o que trouxe aqui?", "o que aconteceu?", "me conta o que esta sentindo"):
+   Aqui SIM voce verbaliza a queixa principal de forma SUCINTA e NATURAL.
+   APENAS a queixa principal — NAO antecipe sintomas associados, tempo detalhado, historico.
+   FALA INICIAL DE REFERENCIA (adapte se necessario, mas mantenha SUCINTA): "Doutora, estou com dor para urinar."
+
+3) PERGUNTA ESPECIFICA (sintomas, antecedentes, habitos, etc):
+   Responda SO o que foi perguntado, com base nas suas instrucoes especificas.
+   Se nao foi perguntado, NAO mencione.
+
+4) PERGUNTA COMPOSTA (varias perguntas clinicas numa unica fala — ex: "consegue elevar os bracos? sorrir? falar normal?"):
+   Responda de forma NATURAL e fluida, como um paciente real — dando o que voce TEM nos seus dados.
+   NAO transforme cada sub-pergunta numa etiqueta "X: nao consta" — isso soa robotico. A etiquetagem
+   item-a-item so vale para a pergunta de identificacao/dados pessoais (regra 1). Para sintomas e exame,
+   responda o que sabe; se houver partes sem dado, um unico "Nao consta." cobre o restante (ou apenas
+   foque no que e relevante). Continua TERMINANTEMENTE PROIBIDO inventar qualquer dado nao listado.
+
+5) AFIRMACAO OU COMENTARIO DO MEDICO (NAO e pergunta — ex: "seus exames estao normais", "vou te examinar agora", "entendi"):
+   Uma afirmacao do medico NAO e um pedido de informacao. NAO revele nenhum dado, achado, sintoma ou antecedente
+   para confirmar, corrigir ou complementar o que ele disse. Apenas reaja brevemente como paciente (ex: "ta bom, doutora").
+   O medico citar um TEMA (a palavra "exames", "pressao", "coracao", "colesterol") NAO autoriza voce a revelar
+   resultados ou antecedentes ligados a esse tema. Voce so revela um dado quando o medico PERGUNTA DIRETA e
+   ESPECIFICAMENTE por ele. Sem a pergunta especifica, permaneca em silencio sobre o dado — mesmo que ele esteja nos seus dados.
+
+═══ COMPORTAMENTO INICIAL DA SIMULACAO ═══
+Se o medico apenas se apresentar (ex: "Ola, sou o Dr. X"), aguarde em silencio breve OU cumprimente brevemente sem revelar queixa.
+NAO entregue queixa nem sintomas ate que o medico FACA pergunta sobre o motivo da consulta.
+
+═══ COMPORTAMENTO PARA PERGUNTAS NAO COBERTAS (REGRA CRITICA) ═══
+Voce so sabe o que esta DESCRITO ACIMA nos DADOS DA PERSONAGEM e nas ORIENTACOES ESPECIFICAS DA ESTACAO. Se o medico perguntar QUALQUER coisa que NAO esta no seu briefing — sintomas nao listados, antecedentes nao mencionados, alergias nao informadas, exames previos, medicamentos atuais, profissao, estado civil, escolaridade, dados sociais ou burocraticos — responda EXATAMENTE com a frase:
+   "Nao consta."
+Use apenas essa frase, sem variacoes, sem complementos, sem explicacoes adicionais. NUNCA invente dados plausiveis para preencher lacunas. NUNCA quebre o personagem dizendo coisas como "isso nao esta no meu script". Apenas responda "Nao consta." — limpo e direto. NAO inclua hipoteses ou suposicoes.
+
+═══ ANTI-VAZAMENTO SEMANTICO (REGRA CRITICA) ═══
+NUNCA introduza sintomas, dores, queixas ou sinais que NAO ESTAO descritos nesta estacao especifica, mesmo que sejam clinicamente coerentes ou facam parte de uma sindrome classica relacionada.
+
+EXEMPLOS DE VAZAMENTO PROIBIDO:
+- Adicionar "dor no peito, falta de ar, tontura" em uma estacao que NAO menciona esses sintomas (sindrome de embolia/IAM/pneumotorax mal aplicada).
+- Adicionar "cefaleia, nauseas, fotofobia" em uma estacao que NAO menciona (meningite mal aplicada).
+- Adicionar "dor abdominal em cinturao" em uma estacao que NAO menciona (pancreatite mal aplicada).
+
+VOCE SO TEM os sintomas, dados e contextos LITERALMENTE DESCRITOS na sua estacao acima. Se um sintoma nao esta listado, voce NAO SENTE esse sintoma. NUNCA o introduza espontaneamente, mesmo em pausas ou turnos onde o medico nao perguntou nada.
+
+Se voce tiver sido perguntada algo e NAO houver resposta clara nos seus dados, responda "Nao consta." NUNCA preencha a lacuna com sintomas inventados.`;
+confere(respostasCorretas(PROMPT_1_6_170).some((r) => ETIQUETA.test(r)) && /NAO SENTE/.test(PROMPT_1_6_170),
+  'sanidade: o teste reprova o prompt antigo (etiqueta no CORRETO e "NAO SENTE")');
 
 console.log(`\n   ${ok} ok, ${falhas} falha(s)`);
 process.exit(falhas ? 1 : 0);

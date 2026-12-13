@@ -92,6 +92,26 @@ portão deixar de reprovar esses casos, o próprio portão reprova.
 
 Números menores que 10 ("3 estações grátis") não entram na regra de exato.
 
+## Testes de versão — `run-tests.mjs`
+
+Além dos 9 portões, cada mudança deixa um `ci/test-*.mjs` que prova a funcionalidade
+daquela versão. Rodam todos juntos, a partir da raiz:
+
+```bash
+node ci/run-tests.mjs
+```
+
+Cada teste roda em processo próprio; saída 1 = algum reprovou, e o resumo lista quais.
+Não faz parte do `run-all.mjs` nem do workflow do GitHub: rode na mão antes do PR.
+
+**Regra do "pelo menos":** teste de versão confere que o arquivo está **na versão em
+que a funcionalidade entrou ou depois** (`versaoPeloMenos(versao, '1.6.67')`, de
+`ci/lib/versao.mjs`, que compara por partes numéricas), nunca que é **igual** a ela.
+Teste que exige a versão exata reprova na versão seguinte, passa a falhar sempre e
+deixa de avisar. As checagens da funcionalidade em si continuam exatas. Quando uma
+decisão de produto muda de propósito o que um teste antigo protegia, o teste passa a
+conferir o comportamento novo, com um comentário dizendo qual PR mudou e por quê.
+
 ## Manutenção
 
 - Portão 1: cada fragmento em `PROIBIDOS` deve corresponder a um incidente real.

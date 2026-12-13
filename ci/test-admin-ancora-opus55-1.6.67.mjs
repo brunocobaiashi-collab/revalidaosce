@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { versaoPeloMenos } from './lib/versao.mjs';
 
 const ARQ = 'simulador/admin.html';
 let ok = 0, falhas = 0;
@@ -69,8 +70,8 @@ w.confirm = () => true;
 
 console.log('\n── Teste · admin 1.6.67 · âncora em Opus 5.5 (jsdom) ─────');
 confere(erros.length === 0, 'admin.html carrega sem exceção', erros[0]);
-confere(w.APP_VERSION && w.APP_VERSION.version === '1.6.67', 'admin 1.6.67');
-confere(d.querySelector('meta[name="app-version"]').getAttribute('content') === '1.6.67', 'meta app-version 1.6.67');
+confere(w.APP_VERSION && versaoPeloMenos(w.APP_VERSION.version, '1.6.67'), 'admin >= 1.6.67', w.APP_VERSION && w.APP_VERSION.version);
+confere(versaoPeloMenos(d.querySelector('meta[name="app-version"]').getAttribute('content'), '1.6.67'), 'meta app-version >= 1.6.67');
 confere(!/'/.test(w.APP_VERSION.notes), 'notes sem aspas simples');
 
 // ── (1) seletor do assistente ancorado ────────────────────────────────────────

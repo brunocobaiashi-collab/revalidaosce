@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { versaoPeloMenos } from './lib/versao.mjs';
 
 const ARQ = 'simulador/admin.html';
 let ok = 0, falhas = 0;
@@ -97,7 +98,7 @@ await espera(400);
 const w = dom.window, d = w.document;
 const $ = (id) => d.getElementById(id);
 confere(erros.length === 0, 'admin.html carrega sem exceção', erros[0]);
-confere(w.APP_VERSION && w.APP_VERSION.version === '1.6.65', 'admin 1.6.65');
+confere(w.APP_VERSION && versaoPeloMenos(w.APP_VERSION.version, '1.6.65'), 'admin >= 1.6.65', w.APP_VERSION && w.APP_VERSION.version);
 
 const alertas = [];
 w.alert = (m) => alertas.push(String(m));

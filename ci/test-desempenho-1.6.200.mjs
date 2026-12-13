@@ -8,7 +8,10 @@
 //     linha de area nao clicavel, mesmo se o servidor mandar refazer por engano);
 // (3) zero sessoes; (4) RPC com erro, lixo, rejeicao e {erro}: "Tentar de novo", nenhuma excecao,
 //     aba Historico funcionando; (5) texto com <script> escapado; (6) faseDesempenho: ajustes da
-//     1.6.200 e as 35 frases da 1.6.194 sem mudanca; (7) select antigo e radares sairam.
+//     1.6.200 e as 35 frases da 1.6.194 sem mudanca; (7) select antigo e radares sairam;
+// (8) getItemPhase = 1.6.193 em 20.000 frases sorteadas (semente fixa) e checklistForAI (entrada
+//     do corretor) = 1.6.193 campo a campo. Vieram do test-desempenho-fases-1.6.194.mjs, apagado
+//     quando o drawRadar saiu (a parte do radar dele morreu junto).
 // Os textos sao sinteticos: o repositorio e publico, nada de PEP de estacao.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -394,6 +397,77 @@ function getItemPhase193(itemText) {
 const FRASES = AJUSTES.concat(TABELA_194).map(([t]) => t);
 const divGip = FRASES.filter((t) => T.getItemPhase(t) !== getItemPhase193(t));
 confere(divGip.length === 0, `(6) getItemPhase igual à 1.6.193 nas ${FRASES.length} frases`, JSON.stringify(divGip));
+
+// ── (8) getItemPhase e checklistForAI congelados na 1.6.193 ──────────────────
+// Movido do test-desempenho-fases-1.6.194.mjs (apagado em 13/12/2026), sem mudar as comparacoes.
+// As duas comparacoes CONGELAM o comportamento da 1.6.193: a getItemPhase decide a fase_esperada
+// e o checklistForAI e o que o corretor recebe. Se um PR mudar uma das duas DE PROPOSITO, ele
+// atualiza a copia de referencia (getItemPhase193 acima, checklist193 abaixo) no mesmo PR e explica
+// por que na descricao. Sem isso, divergencia aqui e regressao.
+//
+// Sorteio reprodutivel: gerador congruente linear com SEMENTE FIXA 194 (nada de Math.random), entao
+// a mesma frase reprova em toda rodada.
+const SEMENTE_SORTEIO = 194;
+const VOCAB = ['apresenta-se', 'cumprimenta', 'exame', 'físico', 'fisico', 'especular', 'luva', 'toque', 'vaginal', 'ausculta',
+  'palpar', 'diagnóstico', 'hipótese', 'interpreta', 'classifica', 'identifica', 'padrão', 'obstrutivo', 'prescreve', 'solicita',
+  'raio', 'ecg', 'indica', 'antibiótico', 'orienta', 'explica', 'informa', 'retorno', 'seguimento', 'sinais', 'de', 'alerta',
+  'não', 'precisa', 'internação', 'analgesia', 'conduta', 'anamnese', 'pergunta', 'nome', 'o', 'a', 'e', '-', '(c)', 'sobre',
+  'hemograma', 'paciente', 'dor', 'saudação', 'sauda', 'verbaliza', 'necessidade', 'relação', 'sexual', 'repouso', 'hioscina'];
+let seed = SEMENTE_SORTEIO;
+const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+const SORTEIO = [];
+for (let i = 0; i < 20000; i++) {
+  const k = 1 + rnd(7), p = [];
+  for (let j = 0; j < k; j++) p.push(VOCAB[rnd(VOCAB.length)]);
+  SORTEIO.push(p.join(rnd(5) ? ' ' : ''));
+}
+const divSorteio = SORTEIO.filter((t) => T.getItemPhase(t) !== getItemPhase193(t));
+const fasesVistas = new Set(SORTEIO.map(getItemPhase193));
+confere(divSorteio.length === 0 && fasesVistas.size === 6,
+  `(8) getItemPhase = 1.6.193 em ${SORTEIO.length} frases sorteadas (semente ${SEMENTE_SORTEIO}, ${fasesVistas.size} fases)`, JSON.stringify(divSorteio.slice(0, 5)));
+
+// checklistForAI: o trecho real do _runEvalCore, rodado com a getItemPhase real, contra o da 1.6.193
+const iniCl = fonte.indexOf('  var checklistForAI = cl.map(function(item){');
+const fimCl = iniCl >= 0 ? fonte.indexOf('\n  });\n', iniCl) : -1;
+confere(iniCl >= 0 && fimCl > iniCl, '(8) trecho do checklistForAI encontrado no _runEvalCore');
+const trechoCl = fonte.slice(iniCl, fimCl + 6);
+function checklist193(cl, getItemPhase) {
+  var checklistForAI = cl.map(function(item){
+    var obj = {
+      id:   item.id,
+      text: item.text,
+      fase_esperada: getItemPhase(item.text),
+      niveis: item.scores.map(function(s,i){ return item.labels[i]+': '+s+' pts'; }).join(' | ')
+    };
+    if(item.subitens && item.subitens.trim()){
+      obj.subitens = item.subitens.trim().split(/\n/).map(function(s){return s.trim();}).filter(Boolean);
+    }
+    if(item.crit_adeq) obj.criterio_adequado    = item.crit_adeq;
+    if(item.crit_parc) obj.criterio_parcial     = item.crit_parc;
+    if(item.crit_inad) obj.criterio_inadequado  = item.crit_inad;
+    return obj;
+  });
+  return checklistForAI;
+}
+const CL = TABELA_194.map(([txt], i) => {
+  const item = { id: 'it-' + (i + 1), text: txt, scores: [0, 0.25], labels: ['Inadequado', 'Adequado'], crit_adeq: 'Critério adequado ' + (i + 1) };
+  if (i % 3 === 0) { item.scores = [0, 0.125, 0.25]; item.labels = ['Inadequado', 'Parcial', 'Adequado']; item.crit_parc = 'Critério parcial ' + (i + 1); item.crit_inad = 'Critério inadequado'; }
+  if (i % 4 === 0) item.subitens = ' (1) primeiro\n(2) segundo \n\n';
+  return item;
+});
+let realCl = null;
+try { realCl = new Function('cl', 'getItemPhase', trechoCl + '\n  return checklistForAI;')(CL, T.getItemPhase); }
+catch (e) { confere(false, '(8) trecho do checklistForAI executa', e.message); }
+const refCl = checklist193(CL, getItemPhase193);
+if (realCl) {
+  const difs = [];
+  refCl.forEach((o, i) => {
+    const r = realCl[i] || {};
+    const chaves = new Set([...Object.keys(o), ...Object.keys(r)]);
+    chaves.forEach((k) => { if (JSON.stringify(o[k]) !== JSON.stringify(r[k])) difs.push(o.id + '.' + k); });
+  });
+  confere(realCl.length === refCl.length && difs.length === 0, `(8) checklistForAI = 1.6.193 campo a campo (${refCl.length} itens)`, JSON.stringify(difs.slice(0, 5)));
+}
 
 console.log(`\n   ${ok} ok, ${falhas} falha(s)`);
 process.exit(falhas ? 1 : 0);

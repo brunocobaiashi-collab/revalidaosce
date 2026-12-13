@@ -191,7 +191,8 @@ for (const perfil of Object.keys(PERFIS)) {
       const btn = t.d.getElementById('acct-cookies-btn');
       confere(!!btn && btn.hasAttribute('data-ro-cookies') && btn.getAttribute('type') === 'button' && !btn.hasAttribute('onclick') && btn.textContent.trim() === 'Alterar minha escolha',
         `${perfil}: botao Alterar minha escolha com data-ro-cookies, sem onclick`);
-      const pol = alvo[0] && alvo[0].querySelector('a[href="https://revalidaosce.com.br/politica-privacidade.html#cookies"]');
+      // Endereço oficial, com www (contrato §15; links internos direto no www desde o PR #71).
+      const pol = alvo[0] && alvo[0].querySelector('a[href="https://www.revalidaosce.com.br/politica-privacidade.html#cookies"]');
       confere(!!pol && pol.target === '_blank' && pol.rel === 'noopener' && !pol.hasAttribute('data-ro-cookies'), `${perfil}: link da politica sem data-ro-cookies`);
       confere(alvo[0] && alvo[0].textContent.includes('Os cookies de mensuração e publicidade só são ativados se você aceitar. Recusar não impede nenhum uso do simulador.'),
         `${perfil}: texto fixo presente`);

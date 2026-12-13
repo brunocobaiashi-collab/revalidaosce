@@ -304,7 +304,7 @@ await espera(60);
 let aj = null; try { aj = JSON.parse(d.getElementById('gen-anchor-json').value); } catch (_) {}
 confere(ultima('admin_ancora_para_engine')[1].p_id === 'b1', 'gerar chama admin_ancora_para_engine');
 confere(aj && aj.image_file === ARQ_B && aj.image_credits.license === 'CC BY 4.0' && d.getElementById('gen-anchor-chk').checked, 'gen-anchor-json com o imageAnchor e gen-anchor-chk marcado');
-confere(d.getElementById('gen-area').value === 'Clínica Médica' && d.getElementById('gen-tema').value === 'Pneumonia' && d.getElementById('gen-model').value === 'claude-opus-4-8' && d.getElementById('gen-instrucoes').value === '', 'área, tema e modelo padrão do assistente ancorado');
+confere(d.getElementById('gen-area').value === 'Clínica Médica' && d.getElementById('gen-tema').value === 'Pneumonia' && d.getElementById('gen-model').value === 'claude-opus-5-5' && d.getElementById('gen-instrucoes').value === '', 'área, tema e modelo padrão do assistente ancorado (claude-opus-5-5, o mesmo do #aw-model desde a 1.6.67)');
 confere(d.getElementById('modal-gen').classList.contains('open') && d.getElementById('gen-step-1').style.display === 'block', 'modal de geração aberto no passo 1');
 confere(disparos === 0, 'gerar NÃO dispara a geração');
 confere(w.__anEmUso && w.__anEmUso.id === 'b1' && w.__anEmUso.image_file === ARQ_B, 'guarda a âncora em uso (id e image_file)');
