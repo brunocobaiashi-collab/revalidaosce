@@ -101,11 +101,17 @@
       landing: { source: 'landing', medium: 'landing_cta' },
       planos: { source: 'planos', medium: 'planos_cta' }
     };
+    function checkout(u) {
+      return u.origin === 'https://pay.kiwify.com.br' ||
+        (u.origin === 'https://www.revalidaosce.com.br' && ['/assinar', '/assinar/'].includes(u.pathname));
+    }
     function linksAlvo() {
       var out = [];
       document.querySelectorAll('a[href]').forEach(function (a) {
         var h = a.getAttribute('data-ro-href') || a.getAttribute('href') || '';
-        if (h.indexOf('pay.kiwify.com.br') < 0 && h.indexOf('simulador.revalidaosce.com.br') < 0) return;
+        var alvo;
+        try { alvo = new URL(h, document.baseURI); } catch (_) { return; }
+        if (!checkout(alvo) && alvo.origin !== 'https://simulador.revalidaosce.com.br') return;
         if (!a.hasAttribute('data-ro-href')) a.setAttribute('data-ro-href', h);  // href original, para refazer
         out.push(a);
       });
@@ -117,8 +123,8 @@
       var click = attr.gclid || attr.gbraid || attr.wbraid || '';
       linksAlvo().forEach(function (a) {
         var u;
-        try { u = new URL(a.getAttribute('data-ro-href')); } catch (_e) { return; }
-        if (u.hostname === 'pay.kiwify.com.br') {
+        try { u = new URL(a.getAttribute('data-ro-href'), document.baseURI); } catch (_e) { return; }
+        if (checkout(u)) {
           if (!u.searchParams.get('utm_source')) u.searchParams.set('utm_source', click ? 'google_ads' : (attr.utm_source || r.source));
           if (!u.searchParams.get('utm_medium')) u.searchParams.set('utm_medium', attr.utm_medium || r.medium);
           if (!u.searchParams.get('utm_campaign')) u.searchParams.set('utm_campaign', attr.utm_campaign || 'preco');

@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/assinar", "destination": "https://pay.kiwify.com.br/tuPlKx8", "permanent": false },
+    { "source": "/assinar/", "destination": "https://pay.kiwify.com.br/tuPlKx8", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

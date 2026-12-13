@@ -102,7 +102,7 @@ export async function verificarComportamento(codigo, { JSDOM, CookieJar, Virtual
   const falhasJs = [];
   const err = m => erros.push('comportamento: ' + m);
   const HTML = (corpo, attr = 'data-atribuicao="landing"') => `<!doctype html><html><head><script ${attr}>${codigo}</script></head><body>
-    <a id="k" href="https://pay.kiwify.com.br/OpKRKOr">Assinar</a>
+    <a id="k" href="https://www.revalidaosce.com.br/assinar">Assinar</a>
     <a id="s" href="https://simulador.revalidaosce.com.br/?signup=1">Teste grátis</a>
     <a id="pref" href="/politica-privacidade.html#cookies" data-ro-cookies>Preferências de cookies</a>${corpo || ''}</body></html>`;
   const espera = ms => new Promise(r => setTimeout(r, ms));

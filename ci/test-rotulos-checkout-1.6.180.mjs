@@ -3,7 +3,7 @@
 //
 // Prova: o cartao "Sem assinatura ativa" (menu da conta) leva utm_medium=conta_inativa; o botao
 // "Assinar acesso ilimitado" do trial na Conta leva utm_medium=conta_trial; o banner do trial segue
-// com trial_banner e o paywall com blocked_screen; todos com utm_source=app e /OpKRKOr.
+// com trial_banner e o paywall com blocked_screen; todos com utm_source=app e /assinar.
 // O contador de cliques (checkout_click) le o rotulo novo sem lista fechada.
 // Contra a 1.6.179 tem de falhar nos dois defeitos.
 // Requer jsdom:  npm install --no-save jsdom
@@ -137,7 +137,7 @@ const espera = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 if (!T) { console.log('   FALHA gancho nao rodou: ' + (w.__GANCHO_ERRO__ || 'script abortou')); process.exit(1); }
 
 const USR = { id: 'u-1', email: 'teste@example.com', email_confirmed_at: '2026-11-01T00:00:00Z', user_metadata: { full_name: 'Teste Silva' } };
-const BASE = 'https://pay.kiwify.com.br/OpKRKOr';
+const BASE = 'https://www.revalidaosce.com.br/assinar';
 function params(href) {
   try { const u = new URL(href); return { caminho: u.origin + u.pathname, source: u.searchParams.get('utm_source'), medium: u.searchParams.get('utm_medium'), campaign: u.searchParams.get('utm_campaign') }; }
   catch (_) { return { caminho: null }; }
@@ -178,12 +178,12 @@ for (const m of ['subscriber', 'admin']) {
   T.modo(m, null); await T.conta();
   const b = d.getElementById('acct-plan-btn');
   const h = b.getAttribute('href') || '';
-  confere(b.style.display === 'none' || !h.includes('pay.kiwify.com.br'), 'sem checkout na Conta para ' + m, h);
+  confere(b.style.display === 'none' || !h.includes('www.revalidaosce.com.br/assinar'), 'sem checkout na Conta para ' + m, h);
 }
 
 // 4) Intocados: banner do trial e paywall
 T.modo('trial', 2); T.banner(2);
-const ban = d.querySelector('#trial-banner a[href*="pay.kiwify.com.br"]');
+const ban = d.querySelector('#trial-banner a[href*="www.revalidaosce.com.br/assinar"]');
 rotulo(ban && ban.getAttribute('href'), 'trial_banner', 'in_app', 'banner do trial intocado');
 T.modo('trial_exhausted', 0); T.showAccessRequired('trial_exhausted');
 rotulo(d.getElementById('btn-acquire-access').getAttribute('href'), 'blocked_screen', 'access_required', 'paywall intocado');

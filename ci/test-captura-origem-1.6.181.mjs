@@ -172,7 +172,7 @@ const apagarRpc = (w) => w.__rpc.filter((r) => r.nome === 'apagar_minha_atribuic
 const conversoes = (w) => [...w.__gtag, ...(w.dataLayer || []).map((a) => Array.from(a))].filter((a) => a[0] === 'event' && a[1] === 'conversion');
 const lsDump = (w) => { const o = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); o[k] = w.localStorage.getItem(k); } return o; };
 async function logar(t, u) { await t.T.login(u); await espera(80); }
-const BASE = 'https://pay.kiwify.com.br/OpKRKOr';
+const BASE = 'https://www.revalidaosce.com.br/assinar';
 const LINK_HOJE = BASE + '?utm_source=app&utm_medium=trial_banner&utm_campaign=in_app';
 const PAYWALL_HOJE = BASE + '?utm_source=app&utm_medium=blocked_screen&utm_campaign=access_required';
 
@@ -373,7 +373,7 @@ for (const modo of ['okfalse', 'throw', 'reject']) {
   const hostil = { gclid: '"><img src=x onerror=window.__xss=4>', utm_term: "' onmouseover='window.__xss=5" };
   const t = await abrir({ cookies: [ACEITO, ck('rosce_attr', hostil)], perfil: 'trial' });
   await logar(t, usuario('u-hostil-trial'));
-  const a = t.d.querySelector('#trial-banner a[href*="pay.kiwify.com.br"]');
+  const a = t.d.querySelector('#trial-banner a[href*="www.revalidaosce.com.br/assinar"]');
   const u = a && new URL(a.getAttribute('href'));
   confere(!!u && u.searchParams.get('sck') === hostil.gclid && u.searchParams.get('utm_term') === hostil.utm_term && u.searchParams.get('utm_medium') === 'trial_banner',
     'hostil: banner do trial com valores so no href, codificados', a && a.getAttribute('href'));
