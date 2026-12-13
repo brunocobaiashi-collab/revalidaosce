@@ -163,7 +163,7 @@ if (SO_MATRIZ) { console.log(JSON.stringify(matriz, null, 1)); process.exit(0); 
 console.log('\n── Matriz dos 4 perfis ──');
 console.log(JSON.stringify(matriz));
 confere(Object.values(T.criticas).every((t) => t === 'function'), 'as 6 funcoes criticas presentes', JSON.stringify(T.criticas));
-confere(matriz.trial_esgotado.cta_href === 'https://pay.kiwify.com.br/OpKRKOr?utm_source=app&utm_medium=blocked_screen&utm_campaign=access_required',
+confere(matriz.trial_esgotado.cta_href === 'https://www.revalidaosce.com.br/assinar?utm_source=app&utm_medium=blocked_screen&utm_campaign=access_required',
   'href/UTM do btn-acquire-access intocados');
 
 // paywall_view no trial_exhausted (do checkSubscription acima)
@@ -272,8 +272,8 @@ async function cap(nome, fn) {
 T.usuario(USR); T.modo('trial_exhausted', 0);
 await cap('paywall', () => { T.showAccessRequired('trial_exhausted'); d.getElementById('btn-acquire-access').click(); });
 T.modo('trial', 2);
-await cap('trial_banner', () => { T.banner(2); d.querySelector('#trial-banner a[href*="pay.kiwify.com.br"]').click(); });
-const hrefBanner = d.querySelector('#trial-banner a[href*="pay.kiwify.com.br"]').getAttribute('href');
+await cap('trial_banner', () => { T.banner(2); d.querySelector('#trial-banner a[href*="www.revalidaosce.com.br/assinar"]').click(); });
+const hrefBanner = d.querySelector('#trial-banner a[href*="www.revalidaosce.com.br/assinar"]').getAttribute('href');
 await cap('conta', async () => { await T.conta(); d.getElementById('acct-plan-btn').click(); });
 await cap('mensagens', () => T.msgAcao('assinar'));
 await cap('invite_gate', () => d.getElementById('invite-gate-buy').click());
@@ -283,7 +283,7 @@ for (const o of ['paywall', 'trial_banner', 'conta', 'mensagens', 'invite_gate',
   const esperado = o === 'paywall' ? 'paywall/trial_exhausted' : o + '/trial';
   confere(origens[o].length === 1 && origens[o][0] === esperado, 'checkout_click origem ' + o, JSON.stringify(origens[o]));
 }
-confere(hrefBanner === 'https://pay.kiwify.com.br/OpKRKOr?utm_source=app&utm_medium=trial_banner&utm_campaign=in_app', 'banner com UTM trial_banner', hrefBanner);
+confere(hrefBanner === 'https://www.revalidaosce.com.br/assinar?utm_source=app&utm_medium=trial_banner&utm_campaign=in_app', 'banner com UTM trial_banner', hrefBanner);
 confere(w.__abertos.some((u) => u.includes('utm_medium=mensagens')) && w.__abertos.some((u) => u.includes('utm_medium=signup_gate')), 'window.open de mensagens e invite intactos');
 
 // Gerenciar assinatura (app.kiwify) nao conta
