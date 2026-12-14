@@ -21,7 +21,7 @@ import { ler, relatorio } from './lib/html.mjs';
 
 const ARQUIVO = 'simulador/station-engine.js';
 const DIR = 'ci/engine';
-const SUITES = ['test-regressao.js', 'test-ancora.js', 'test-audit-budget.js', 'test-area-canonica.js', 'test-binario-conjuntivo.js', 'test-parcial-exata.js', 'test-diagnostico-gabarito.js', 'test-impresso-fora-do-nivel.js', 'test-alergia-roteiro.js', 'test-coerencia-1.4.7.js', 'test-correcao-1.4.8.js', 'test-faixas-1.4.9.js', 'test-truncamento-1.4.10.js', 'test-faixas-aviso-1.4.11.js', 'test-obrigatorio-1.4.12.js', 'test-pedido-generico-1.4.13.js'];
+const SUITES = ['test-regressao.js', 'test-ancora.js', 'test-audit-budget.js', 'test-area-canonica.js', 'test-binario-conjuntivo.js', 'test-parcial-exata.js', 'test-diagnostico-gabarito.js', 'test-impresso-fora-do-nivel.js', 'test-alergia-roteiro.js', 'test-coerencia-1.4.7.js', 'test-correcao-1.4.8.js', 'test-faixas-1.4.9.js', 'test-truncamento-1.4.10.js', 'test-faixas-aviso-1.4.11.js', 'test-obrigatorio-1.4.12.js', 'test-pedido-generico-1.4.13.js', 'test-faixas-compostas.js'];
 
 // Uma linha por baseline. Baseline nova entra aqui no mesmo commit em que entra no diretório.
 const BASELINES = {
