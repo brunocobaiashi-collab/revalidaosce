@@ -26,7 +26,7 @@ const item = {
     '(4) solicita exame D',
     '(5) interpreta ao menos um achado'
   ].join('\n'),
-  crit_adeq: 'solicita tres ou mais exames E interpreta ao menos um achado',
+  crit_adeq: 'solicita tres ou mais dos exames (A, B, C, D) E interpreta ao menos um dos achados (resultado alterado A ou B)',
   crit_parc: 'solicita dois ou mais exames sem interpretar nenhum achado, ou solicita um ou dois exames interpretando ao menos um achado',
   crit_inad: 'solicita um exame ou nenhum e nao interpreta nenhum achado'
 };
