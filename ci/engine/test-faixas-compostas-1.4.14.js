@@ -76,7 +76,8 @@ const CAT = 'faixas_composto';
 const cat = (arr, c) => (arr || []).filter((i) => i && i.category === c);
 const doItem = (arr, id) => (arr || []).filter((i) => i && i.item_id === id);
 // Item não composto = saída da 1.4.13 + composto: false (último campo; tirá-lo preserva a ordem das chaves).
-const semComposto = (m) => { const o = Object.assign({}, m); if (o.composto === false) delete o.composto; return o; };
+// 1.4.15: tambem o campo 'verboFaltando' (segunda acao faltando numa faixa); null sai antes da comparacao.
+const semComposto = (m) => { const o = Object.assign({}, m); if (o.verboFaltando === null) delete o.verboFaltando; if (o.composto === false) delete o.composto; return o; };
 
 // Estação mínima que passa limpa no preValidate (a mesma base das suítes da 1.4.7 a 1.4.13).
 function estacao() {
@@ -151,7 +152,7 @@ const NEG = [
     const it = item(n, a, p, i);
     const st = comItens([C(IT1), it]);
     const mf = SE.mapaFaixas(it);
-    ok(J(mf) === J({ aplica: true, verificavel: false, total: n, lacunas: [], sobrepostas: [], acoes: null, excede: false, numeroIlegivel: false, composto: true }),
+    ok(J(mf) === J({ aplica: true, verificavel: false, total: n, lacunas: [], sobrepostas: [], acoes: null, excede: false, numeroIlegivel: false, composto: true, verboFaltando: null }),
        rot + ': mapaFaixas composto, não verificável, sem lacuna nem sobreposição, total ' + n, J(mf));
     const w = SE.softWarnings(st, NIV);
     const wc = cat(w, CAT);
@@ -161,24 +162,29 @@ const NEG = [
     ok(cat(doItem(w, '7'), 'faixas_suspeita').length === 0 && cat(doItem(w, '7'), 'faixas_nao_verificavel').length === 0,
        rot + ': sem faixas_suspeita nem faixas_nao_verificavel para o item', J(doItem(w, '7')));
     const outros = (ws) => J(ws.filter((x) => !(x.item_id === '7' && /^faixas_/.test(x.category))));
-    ok(outros(w) === outros(REF.softWarnings(st, NIV)), rot + ': os outros avisos iguais aos da 1.4.13');
+    // 1.4.15: item composto nao recebe mais limiar_sobreposto (P4, P6, P8 o tinham na 1.4.13 e na 1.4.14); fora
+    // ele, os outros avisos seguem iguais aos da 1.4.13.
+    const semLS = (ws) => ws.filter((x) => x.category !== 'limiar_sobreposto');
+    ok(outros(w) === outros(semLS(REF.softWarnings(st, NIV))), rot + ': os outros avisos iguais aos da 1.4.13 (sem o limiar_sobreposto, 1.4.15)');
     ok(J(SE.preValidate(st, PEP_OK, NIV)) === J(REF.preValidate(st, PEP_OK, NIV)) && SE.preValidate(st, PEP_OK, NIV).length === 0,
        rot + ': preValidate vazio e igual ao da 1.4.13');
     // O item composto não entra em achadosParaCorrecao, sozinho ou junto de um HIGH. Fora dele, os achados são
     // os da 1.4.13: quando o parcial traz "os tres sem ..." (P4, P6, P8), o numeralCriterio da 1.4.13 lê
     // limiar_sobreposto (sem item_id, em REPARO_AVISOS) — comportamento anterior, fora do escopo deste PR.
     const HIGH = [{ severity: 'high', category: 'coerencia', message: 'm' }];
-    const wr = REF.softWarnings(st, NIV);
+    const wr = REF.softWarnings(st, NIV), wrSemLS = semLS(wr);
     const semFaixa = (arr) => J(arr.filter((x) => !/^faixas_/.test(x.category)));
     const ach = SE.achadosParaCorrecao({ status: 'OK', issues: [], warnings: w });
     const achHigh = SE.achadosParaCorrecao({ status: 'FAIL', issues: HIGH, warnings: w });
     ok(doItem(ach, '7').length === 0 && doItem(achHigh, '7').length === 0 && !ach.concat(achHigh).some((x) => /^faixas_/.test(x.category))
-       && semFaixa(ach) === semFaixa(REF.achadosParaCorrecao({ status: 'OK', issues: [], warnings: wr }))
-       && semFaixa(achHigh) === semFaixa(REF.achadosParaCorrecao({ status: 'FAIL', issues: HIGH, warnings: wr })),
-       rot + ': item fora de achadosParaCorrecao (sozinho e junto de um HIGH); o resto igual à 1.4.13', J([ach, achHigh]));
+       && semFaixa(ach) === semFaixa(REF.achadosParaCorrecao({ status: 'OK', issues: [], warnings: wrSemLS }))
+       && semFaixa(achHigh) === semFaixa(REF.achadosParaCorrecao({ status: 'FAIL', issues: HIGH, warnings: wrSemLS }))
+       && !ach.concat(achHigh).some((x) => x.category === 'limiar_sobreposto'),
+       rot + ': item fora de achadosParaCorrecao (sozinho e junto de um HIGH), sem limiar_sobreposto (1.4.15); o resto igual à 1.4.13', J([ach, achHigh]));
+    // 1.4.15 (mudança B): o limiar_sobreposto que a 1.4.13 lia em P4, P6 e P8 era falso e some no item composto.
     const ls = cat(w, 'limiar_sobreposto');
-    ok(J(ls) === J(cat(wr, 'limiar_sobreposto')) && ls.length === (/^P[468]/.test(rot) ? 1 : 0),
-       rot + ': limiar_sobreposto ' + (/^P[468]/.test(rot) ? 'presente' : 'ausente') + ', igual ao da 1.4.13', J(ls));
+    ok(ls.length === 0 && cat(wr, 'limiar_sobreposto').length === (/^P[468]/.test(rot) ? 1 : 0),
+       rot + ': limiar_sobreposto ausente (1.4.15); na 1.4.13 ' + (/^P[468]/.test(rot) ? 'presente' : 'ausente'), J([ls, cat(wr, 'limiar_sobreposto')]));
   }
   // Prova na 1.4.13 (linha de base): P1 dá seis sobreposições; P2 é verificável e sem aviso nenhum.
   {
@@ -198,13 +204,21 @@ const NEG = [
   }
 
   // ── N. negativos ──────────────────────────────────────────────────────────
+  // 1.4.15: o N1 e a fixture A3 de test-verbo-faltando-1.4.15.js (o inadequado conta so "solicita"): ganha
+  // verboFaltando e o aviso faixas_suspeita "fica sem faixa". Fora isso, a saida segue a da 1.4.13.
+  const VF_1415 = { N1: { presente: 'solicita', ausente: 'interpreta', faixa: 'inadequado' } };
+  const ehVF = (x) => x.category === 'faixas_suspeita' && /fica sem faixa/.test(x.message) && /conta so/.test(x.message);
   for (const [rot, n, a, p, i, sub] of NEG) {
     const it = item(n, a, p, i, sub);
     const st = comItens([C(IT1), it]);
     const mf = SE.mapaFaixas(it), ref = REF.mapaFaixas(it);
+    const vf = VF_1415[rot.split(' ')[0]] || null;
     ok(mf.composto === false, rot + ': composto false', J(mf));
-    ok(J(semComposto(mf)) === J(ref), rot + ': mapaFaixas igual ao da 1.4.13 (fora o campo composto)', J([mf, ref]));
-    ok(J(SE.softWarnings(st, NIV)) === J(REF.softWarnings(st, NIV)), rot + ': softWarnings igual ao da 1.4.13', J([SE.softWarnings(st, NIV), REF.softWarnings(st, NIV)]));
+    ok(J(mf.verboFaltando) === J(vf) && J(semComposto(Object.assign({}, mf, { verboFaltando: null }))) === J(ref),
+       rot + ': mapaFaixas igual ao da 1.4.13 (fora os campos composto e verboFaltando ' + J(vf) + ')', J([mf, ref]));
+    const sw = SE.softWarnings(st, NIV);
+    ok(J(sw.filter((x) => !ehVF(x))) === J(REF.softWarnings(st, NIV)) && sw.filter(ehVF).length === (vf ? 1 : 0),
+       rot + ': softWarnings igual ao da 1.4.13' + (vf ? ' + o aviso de segunda ação faltando (1.4.15)' : ''), J([sw, REF.softWarnings(st, NIV)]));
     ok(J(SE.preValidate(st, PEP_OK, NIV)) === J(REF.preValidate(st, PEP_OK, NIV)), rot + ': preValidate igual ao da 1.4.13');
   }
   // Valores dos negativos que importam (não só a igualdade com a 1.4.13).
@@ -212,7 +226,9 @@ const NEG = [
     const neg = (k) => NEG.find((f) => f[0].split(' ')[0] === k);
     const m = (k) => { const f = neg(k); return SE.mapaFaixas(item(f[1], f[2], f[3], f[4], f[5])); };
     const w = (k) => { const f = neg(k); return SE.softWarnings(comItens([C(IT1), item(f[1], f[2], f[3], f[4], f[5])]), NIV); };
-    ok(m('N1').verificavel === true && J(m('N1').lacunas) === '[]' && J(m('N1').sobrepostas) === '[]' && doItem(w('N1'), '7').length === 0, 'N1: lido como uma contagem só, sem aviso');
+    ok(m('N1').verificavel === true && J(m('N1').lacunas) === '[]' && J(m('N1').sobrepostas) === '[]'
+       && J(doItem(w('N1'), '7').map((x) => x.category)) === '["faixas_suspeita"]' && ehVF(doItem(w('N1'), '7')[0]),
+       'N1: lido como uma contagem só (sem lacuna nem sobreposição); 1.4.15: só o aviso de segunda ação faltando (o inadequado conta so "solicita")');
     ok(m('N2').verificavel === true && J(m('N2').lacunas) === '[]' && doItem(w('N2'), '7').length === 0, 'N2: lido como uma contagem só, sem aviso');
     ok(m('N3').verificavel === true && J(m('N3').lacunas) === '[]' && J(m('N3').sobrepostas) === '[]', 'N3: "entre 2 e 3" lido, sem lacuna');
     ok(m('N4').verificavel === true && J(m('N4').lacunas) === '[]' && J(m('N4').sobrepostas) === '[]', 'N4: "sinais e sintomas" lido, sem lacuna');
@@ -230,7 +246,7 @@ const NEG = [
     const it = item(3, 'solicita e interpreta os três exames e orienta o paciente', 'solicita e interpreta um ou dois exames', 'não solicita exames');
     const st = comItens([C(IT1), it]);
     const mf = SE.mapaFaixas(it), ref = REF.mapaFaixas(it);
-    ok(mf.composto === true && mf.acoes && J(Object.assign({}, mf, { composto: undefined })) === J(ref),
+    ok(mf.composto === true && mf.acoes && mf.verboFaltando === null && J(Object.assign({}, mf, { composto: undefined, verboFaltando: undefined })) === J(ref),
        'precedência: com acoes, mapaFaixas = 1.4.13 + composto true', J([mf, ref]));
     ok(J(SE.softWarnings(st, NIV)) === J(REF.softWarnings(st, NIV)) && cat(SE.softWarnings(st, NIV), CAT).length === 0,
        'precedência: com acoes, softWarnings = 1.4.13 (duas ações), sem faixas_composto');
@@ -316,7 +332,8 @@ const NEG = [
         if (!declarado(it)) compNovo.push(J([it.crit_adeq, it.crit_parc]));
         else vistos.add(it.crit_adeq);
         const esperado = mf.acoes ? ref : Object.assign({}, ref, { verificavel: false, lacunas: [], sobrepostas: [], excede: false, numeroIlegivel: false });
-        if (J(Object.assign({}, mf, { composto: undefined })) !== J(esperado)) difMf.push(J([it.crit_adeq, mf, ref]));
+        // 1.4.15: verboFaltando null sai da comparacao (semComposto); nao nulo continua divergencia.
+        if (J(semComposto(Object.assign({}, mf, { composto: false }))) !== J(esperado)) difMf.push(J([it.crit_adeq, mf, ref]));
       } else if (J(semComposto(mf)) !== J(ref)) difMf.push(J([it.crit_adeq, mf, ref]));
     }
     ok(compNovo.length === 0, 'D. nenhum item composto fora dos declarados', compNovo.slice(0, 5).join('; '));

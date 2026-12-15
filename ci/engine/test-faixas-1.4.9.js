@@ -23,7 +23,8 @@ const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.8'));
 // 1.4.14: o mapaFaixas ganhou o campo 'composto' (criterio que junta contagem e outra acao). Item nao composto
 // = saida antiga + composto: false; aqui o campo sai antes da comparacao estrita. Composto: test-faixas-compostas-1.4.14.js.
-const semComposto = (m) => { const o = Object.assign({}, m); if (o.composto === false) delete o.composto; return o; };
+// 1.4.15: tambem o campo 'verboFaltando' (segunda acao faltando numa faixa); null sai antes da comparacao.
+const semComposto = (m) => { const o = Object.assign({}, m); if (o.verboFaltando === null) delete o.verboFaltando; if (o.composto === false) delete o.composto; return o; };
 // 1.4.12: os prompts mudaram de proposito (blocos aditivos do item obrigatorio). Aqui eles sao comparados
 // SEM esses blocos (SP); a prova estrita dos blocos esta em test-obrigatorio-1.4.12.js.
 // 1.4.13: SP tambem desfaz a regra g nova do buildSys1 e o acrescimo da regra 8 do buildSysAudit (pedido

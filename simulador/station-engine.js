@@ -402,13 +402,35 @@
      • Nao muda: os quatro prompts (buildSys1, buildSys2, buildSysAudit e buildSysRepair byte a byte iguais
        a 1.4.13), _faixaValores, faixaObrigatorioSemParcial, preValidate, correcao automatica, modelos, sem
        temperature, orcamentos, soma 10.0, status pending. ENGINE_VERSION 1.4.14.
+   SEGUNDA ACAO FALTANDO NUMA FAIXA E LIMIAR SOBREPOSTO FALSO (2026-12-15, pedido do Orquestrador). Dois ajustes
+   no leitor de faixas, os dois sobre criterio de dois eixos (contagem + segunda acao).
+     • A — a familia A da 1.4.14 ("solicita e interpreta tres ou quatro exames") e uma contagem so quando todas
+       as faixas contam a mesma coisa. Com o parcial "solicita dois exames" e o inadequado "solicita um ou
+       nenhum", quem solicita os quatro sem interpretar fica sem faixa, e a 1.4.14 dava tudo coberto. Medido
+       em producao (15/12): a mesma redacao, a mesma situacao, notas 0, 0,5 e parcial. _verboFaltandoDet: uma
+       faixa com "V1 e V2 [adverbio] N" (COMPOSTO_VERBO); outra faixa com limiar que cita so um dos radicais
+       (ordem parcial -> inadequado -> adequado; "V1/V2", "sem V2", "nao V2" contam como citar os dois);
+       nenhum subitem com a acao que faltou sozinha; nenhuma faixa cobrindo "V1 sem V2"; e, quando legivel, a
+       contagem da faixa da regra 1 nao cabe toda nas faixas que citam so o verbo presente. Fora: composto,
+       'acoes' e faixa_obrigatorio_sem_parcial.
+     • mapaFaixas: campo novo 'verboFaltando' (ultimo), null ou { presente, ausente, faixa } em toda saida com
+       aplica: true. Os outros campos nao mudam (verificavel e lacunas inclusive).
+     • softWarnings: com verboFaltando, aviso 'faixas_suspeita' (warn, item_id) "... fica sem faixa ...", fora da
+       correcao automatica como todo faixas_suspeita.
+     • B — 'limiar_sobreposto' compara o maior numero do adequado com o do parcial. No parcial composto
+       ("solicita um ou dois exames, ou solicita os tres sem interpretar") o 3 vem sem a segunda acao: alarme
+       falso que disparava a correcao automatica (REPARO_AVISOS). Item composto (mapaFaixas.composto) nao
+       recebe mais limiar_sobreposto; o 'faixas_composto' ja pede a conferencia. Nao composto: como antes.
+     • Nao muda: os quatro prompts (byte a byte iguais a 1.4.14), REPARO_AVISOS, REPARO_CATEGORIAS,
+       achadosParaCorrecao, preValidate, modelos, sem temperature, orcamentos, soma 10.0, status pending.
+       ENGINE_VERSION 1.4.15.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.14'; // 2026-12-15 — criterio composto (contagem + outra acao)
+  var ENGINE_VERSION = '1.4.15'; // 2026-12-15 — segunda acao faltando numa faixa; limiar_sobreposto fora do composto
   // Orcamentos de SAIDA da geracao (1.4.10). O modelo de geracao padrao do admin (claude-opus-5) gasta
   // raciocinio no mesmo orcamento da saida: em 08/12 a Call 2 bateu nos 8000 e a correcao chegou a 5237
   // de 6000. So gasta o que usar.
@@ -1922,10 +1944,78 @@
     });
     return acoes >= 2 && temNum;
   }
+  // ── SEGUNDA ACAO FALTANDO NUMA FAIXA (1.4.15) ─────────────────────────────────────────────────
+  // Familia A da 1.4.14 ("solicita e interpreta tres ou quatro exames") e uma contagem so quando TODAS as
+  // faixas contam a mesma coisa. Quando outra faixa conta so um dos verbos ("solicita dois exames"), quem
+  // atinge a contagem do primeiro verbo sem o segundo fica sem faixa. Regra:
+  //   1) uma faixa (ordem adequado -> parcial -> inadequado) tem "V1 e V2 [adverbio] N" (verbo de COMPOSTO_VERBO);
+  //   2) outra faixa (ordem parcial -> inadequado -> adequado) tem limiar numerico e cita um so dos dois radicais
+  //      (qualquer mencao conta como citar: "sem V2", "nao V2", "V1/V2" com barra);
+  //   3) nenhum subitem traz a acao que faltou sozinha (sem a outra): nesse caso ela e um dos itens contados;
+  //   4) nenhuma faixa cobre a falta ("sem V2", "nao V2" junto de V1 nao negado), e a contagem lida da faixa da
+  //      regra 1 nao fica toda dentro das faixas que citam so o verbo presente (quando as duas sao legiveis).
+  // Composto (1.4.14), 'acoes' e faixa_obrigatorio_sem_parcial ficam de fora (o mapaFaixas nao chama).
+  var VF_N = '(\\d{1,2}|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|todos|todas|ambos|ambas)';
+  var VF_PAR_RX = new RegExp('(^|[^a-z])(' + COMPOSTO_VERBO + ')\\s+e\\s+(' + COMPOSTO_VERBO + ')\\s+(?:[a-z]+mente\\s+)*'
+    + '(?:(?:ao menos|pelo menos|no minimo|todos os|todas as|os|as)\\s+)?' + VF_N + '(?![a-z0-9])');
+  var VF_NUM_RX = /(^|[^a-z])(nenhum|nenhuma|todos|todas|ambos|ambas)(?![a-z])|(^|[^a-z])(um|uma) ou(?![a-z])/;
+  function _vfRadical(v) { return v.replace(/(ando|endo|indo|ar|er|ir|a|e|i)$/, ''); }
+  function _vfCita(t, rad) { return new RegExp('(^|[^a-z])' + rad).test(t); }
+  function _vfTemNum(t) { return FAIXA_TEM_NUM_RX.test(t) || VF_NUM_RX.test(t); }
+  function _verboFaltandoDet(it) {
+    if (!it) return null;
+    var f = {};
+    ['adequado', 'parcial', 'inadequado'].forEach(function (k, i) {
+      f[k] = engNorm([it.crit_adeq, it.crit_parc, it.crit_inad][i] || '').replace(/\s+/g, ' ').trim();
+    });
+    // 1) faixa com os dois verbos coordenados antes de um limiar.
+    var exige = null, m = null;
+    ['adequado', 'parcial', 'inadequado'].some(function (k) {
+      var x = VF_PAR_RX.exec(f[k]);
+      if (x && _vfRadical(x[2]) !== _vfRadical(x[3])) { exige = k; m = x; return true; }
+      return false;
+    });
+    if (!exige) return null;
+    var v = [m[2], m[3]], rad = [_vfRadical(m[2]), _vfRadical(m[3])];
+    // 2) outra faixa com limiar que cita um so dos dois.
+    var achado = null;
+    ['parcial', 'inadequado', 'adequado'].some(function (k) {
+      if (k === exige || !_vfTemNum(f[k])) return false;
+      var c0 = _vfCita(f[k], rad[0]), c1 = _vfCita(f[k], rad[1]);
+      if (c0 === c1) return false;
+      achado = { presente: c0 ? 0 : 1, faixa: k };
+      return true;
+    });
+    if (!achado) return null;
+    var iP = achado.presente, iA = 1 - iP;
+    // 3) subitem com a acao que faltou sozinha: ela ja e um dos itens contados.
+    var s = String(it.subitens == null ? '' : it.subitens);
+    var partes = /\(\s*\d+\s*\)/.test(s) ? s.split(/\(\s*\d+\s*\)/) : s.split(/\n|;/);
+    if (partes.some(function (p) { var t = engNorm(p); return _vfCita(t, rad[iA]) && !_vfCita(t, rad[iP]); })) return null;
+    // 4a) alguma faixa ja cobre quem faz o presente sem o ausente ("..., ou solicita os quatro sem interpretar").
+    var negaA = new RegExp('(^|[^a-z])(sem|nao)\\s+(\\S+\\s+)?' + rad[iA]);
+    var negaP = new RegExp('(^|[^a-z])(nao|nem)\\s+' + rad[iP] + '[a-z]*', 'g');
+    if (['adequado', 'parcial', 'inadequado'].some(function (k) {
+      return negaA.test(f[k]) && _vfCita(f[k].replace(negaP, ' '), rad[iP]);
+    })) return null;
+    // 4b) as faixas que citam so o presente cobrem toda a contagem exigida (quando legivel).
+    var total = contaSubitensFaixa(it.subitens);
+    if (total) {
+      var req = _faixaValores(f[exige], total), uni = {}, legivel = !!req;
+      ['adequado', 'parcial', 'inadequado'].forEach(function (k) {
+        if (!legivel || k === exige || !_vfTemNum(f[k]) || !_vfCita(f[k], rad[iP]) || _vfCita(f[k], rad[iA])) return;
+        var fv = _faixaValores(f[k], total);
+        if (!fv) { legivel = false; return; }
+        for (var q in fv.vals) { if (fv.vals.hasOwnProperty(q)) uni[q] = 1; }
+      });
+      if (legivel && Object.keys(req.vals).every(function (q) { return uni[q]; })) return null;
+    }
+    return { presente: v[iP], ausente: v[iA], faixa: achado.faixa, exige: exige };
+  }
   // Mapa de faixas de um item. {aplica:false} para item que nao e de 3 faixas.
   function mapaFaixas(it) {
     if (!it || !Array.isArray(it.scores) || it.scores.length !== 3) return { aplica: false };
-    var out = { aplica: true, verificavel: false, total: 0, lacunas: [], sobrepostas: [], acoes: null, excede: false, numeroIlegivel: false, composto: false };
+    var out = { aplica: true, verificavel: false, total: 0, lacunas: [], sobrepostas: [], acoes: null, excede: false, numeroIlegivel: false, composto: false, verboFaltando: null };
     out.acoes = _acoesMisturadas(it);
     out.composto = _criterioComposto(it.crit_adeq) || _criterioComposto(it.crit_parc);
     var total = contaSubitensFaixa(it.subitens);
@@ -1933,6 +2023,12 @@
     // 1.4.14: criterio composto (sem 'acoes', que tem precedencia e segue como na 1.4.13) nao e lido pela
     // contagem: nao verificavel, sem lacuna nem sobreposicao. O softWarnings avisa 'faixas_composto'.
     if (out.composto && !out.acoes) return out;
+    // 1.4.15: segunda acao faltando numa faixa (fora de 'acoes' e de faixa_obrigatorio_sem_parcial). Os
+    // outros campos nao mudam.
+    if (!out.acoes && !faixaObrigatorioSemParcial(it)) {
+      var _vf = _verboFaltandoDet(it);
+      if (_vf) out.verboFaltando = { presente: _vf.presente, ausente: _vf.ausente, faixa: _vf.faixa };
+    }
     var crits = [['inadequado', it.crit_inad], ['parcial', it.crit_parc], ['adequado', it.crit_adeq]];
     var temNum = function (c) { return FAIXA_TEM_NUM_RX.test(engNorm(c || '')); };
     // 'faixas_nao_verificavel' so quando ha NUMERO no criterio que nao deu para ler. Criterio
@@ -2285,7 +2381,15 @@
           var _comp = _criterioComposto(it.crit_adeq) ? it.crit_adeq : it.crit_parc;
           warns.push({ severity: 'warn', category: 'faixas_composto', item_id: it.id,
             message: 'Item "' + rot + '": o criterio junta uma contagem e outra acao ("' + (_comp || '') + '"); o leitor automatico nao verifica as combinacoes. Confira quem atinge a contagem sem a outra acao e quem faz a outra acao sem a contagem: cada combinacao tem de cair em exatamente uma faixa' + _crits + '. O auditor decide.' });
-        } else if (_mf.verificavel) {
+        } else {
+          // SEGUNDA ACAO FALTANDO (1.4.15): suspeita do leitor, fora da correcao automatica.
+          var _vfd = _mf.verboFaltando ? _verboFaltandoDet(it) : null;
+          if (_vfd) {
+            warns.push({ severity: 'warn', category: 'faixas_suspeita', item_id: it.id,
+              message: 'Item "' + rot + '": o ' + _vfd.exige + ' exige "' + _vfd.presente + ' e ' + _vfd.ausente + '", mas o ' + _vfd.faixa + ' conta so "' + _vfd.presente + '" — quem ' + _vfd.presente + ' a contagem sem ' + _vfd.ausente + ' fica sem faixa' + _crits + '.' + _fim });
+          }
+        }
+        if (!_mf.acoes && !_mf.composto && _mf.verificavel) {
           if (_mf.lacunas.length) {
             warns.push({ severity: 'warn', category: 'faixas_suspeita', item_id: it.id,
               message: 'Item "' + rot + '": com ' + _mf.lacunas.join(' ou ') + ' acerto(s) de ' + _mf.total + ' subitens o candidato nao cai em faixa nenhuma' + _crits + '. Cada numero de acertos de 0 a ' + _mf.total + ' tem de cair em exatamente uma faixa.' + _fim });
@@ -2297,7 +2401,9 @@
         }
       }
       // 1.4.11: sem a supressao da 1.4.7 (quando o mapa lia o item, o HIGH 'faixas_sobrepostas' cobria).
-      if (nAdeq > 0 && nParc > 0 && nParc >= nAdeq) {
+      // 1.4.15: item composto (1.4.14) nao recebe: o maior numero do parcial composto ("..., ou solicita os tres
+      // sem interpretar") vem sem a segunda acao, e o aviso 'faixas_composto' ja pede a conferencia.
+      if (nAdeq > 0 && nParc > 0 && nParc >= nAdeq && !_mf.composto) {
         warns.push({ severity: 'warn', category: 'limiar_sobreposto',
           message: 'Item "' + rot + '": o limiar parcial (' + nParc + ') nao e MENOR que o adequado (' + nAdeq + ') — as faixas se sobrepoem e o corretor nao consegue separa-las.' });
       }
