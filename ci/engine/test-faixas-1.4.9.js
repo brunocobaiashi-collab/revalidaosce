@@ -21,6 +21,9 @@ const P = require('./_paths');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.8'));
+// 1.4.14: o mapaFaixas ganhou o campo 'composto' (criterio que junta contagem e outra acao). Item nao composto
+// = saida antiga + composto: false; aqui o campo sai antes da comparacao estrita. Composto: test-faixas-compostas-1.4.14.js.
+const semComposto = (m) => { const o = Object.assign({}, m); if (o.composto === false) delete o.composto; return o; };
 // 1.4.12: os prompts mudaram de proposito (blocos aditivos do item obrigatorio). Aqui eles sao comparados
 // SEM esses blocos (SP); a prova estrita dos blocos esta em test-obrigatorio-1.4.12.js.
 // 1.4.13: SP tambem desfaz a regra g nova do buildSys1 e o acrescimo da regra 8 do buildSysAudit (pedido
@@ -90,11 +93,17 @@ const S_LAB = '(1) solicita os exames laboratoriais\n(2) interpreta anemia aguda
     const pre = SE.preValidate(st, PEP_OK, 'Intermediário');
     const w = SE.softWarnings(st, 'Intermediário');
     const mf = SE.mapaFaixas(it);
-    ok(mf.verificavel === true && J(mf.lacunas) === '[]' && J(mf.sobrepostas) === '[]' && !mf.acoes, '(a) ' + rot + ': mapa lido, sem lacuna', J(mf));
+    // 1.4.14: o FAST e o laboratorio ("solicita X e interpreta os dois achados") juntam uma acao e uma
+    // contagem: criterio composto, nao verificavel pela contagem, com o aviso faixas_composto e sem lacuna.
+    const comp = /de 08\/12/.test(rot);
+    if (comp) ok(mf.composto === true && mf.verificavel === false && J(mf.lacunas) === '[]' && J(mf.sobrepostas) === '[]' && !mf.acoes,
+       '(a) ' + rot + ': composto (1.4.14), sem lacuna', J(mf));
+    else ok(mf.verificavel === true && J(mf.lacunas) === '[]' && J(mf.sobrepostas) === '[]' && !mf.acoes, '(a) ' + rot + ': mapa lido, sem lacuna', J(mf));
     // Só os achados de faixa: o item de laboratório cita "lactato" e, sem impresso de laboratório na
     // estação mínima, o exame_pago_sem_gatilho (outro portão, fora deste PR) aparece.
     ok(pre.filter(ehFaixa).length === 0, '(a) ' + rot + ': preValidate sem faixas_lacuna nem faixas_sobrepostas', J(pre));
-    ok(w.filter(ehFaixa).length === 0, '(a) ' + rot + ': sem aviso de faixa', J(w));
+    if (comp) ok(J(w.filter(ehFaixa).map((x) => x.category)) === '["faixas_composto"]', '(a) ' + rot + ': só o aviso faixas_composto (1.4.14)', J(w));
+    else ok(w.filter(ehFaixa).length === 0, '(a) ' + rot + ': sem aviso de faixa', J(w));
     ok(J(REF.mapaFaixas(it).lacunas) === J(antes), '(a) ' + rot + ': antes (1.4.8) era lacuna em ' + J(antes), J(REF.mapaFaixas(it)));
   }
   // audit() não reprova mais o item do FAST (chega à IA, que devolve OK).
@@ -152,8 +161,14 @@ const S_LAB = '(1) solicita os exames laboratoriais\n(2) interpreta anemia aguda
   ];
   for (const [rot, it] of controles) {
     const st = comItem(it);
-    ok(J(SE.mapaFaixas(it)) === J(REF.mapaFaixas(it)), '(c) controle ' + rot + ': mapaFaixas igual ao da 1.4.8', J([SE.mapaFaixas(it), REF.mapaFaixas(it)]));
-    const refPre = REF.preValidate(st, PEP_OK, 'Intermediário'), refW = REF.softWarnings(st, 'Intermediário');
+    // 1.4.14: "os 2 blocos" e criterio composto (acao + contagem): mapaFaixas = 1.4.8 com numeroIlegivel false e
+    // composto true, e o faixas_nao_verificavel da 1.4.8 vira faixas_composto. Os demais controles nao mudam.
+    const comp = /os 2 blocos/.test(rot);
+    const mfRef = comp ? Object.assign(REF.mapaFaixas(it), { numeroIlegivel: false, composto: true }) : REF.mapaFaixas(it);
+    ok(J(semComposto(SE.mapaFaixas(it))) === J(mfRef), '(c) controle ' + rot + ': mapaFaixas igual ao da 1.4.8', J([SE.mapaFaixas(it), mfRef]));
+    const refPre = REF.preValidate(st, PEP_OK, 'Intermediário');
+    const refW = REF.softWarnings(st, 'Intermediário').map((w) => (comp && w.category === 'faixas_nao_verificavel')
+      ? SE.softWarnings(st, 'Intermediário').find((x) => x.category === 'faixas_composto') || w : w);
     const novoW = SE.softWarnings(st, 'Intermediário');
     const semLS = (arr) => arr.filter((w) => w.category !== 'limiar_sobreposto');
     ok(J(SE.preValidate(st, PEP_OK, 'Intermediário')) === J(refPre.filter((i) => !ehFaixaHigh(i)))

@@ -21,6 +21,9 @@ const B12 = require('./_blocos-1.4.12');
 const B13 = require('./_blocos-1.4.13');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
+// 1.4.14: o mapaFaixas ganhou o campo 'composto' (criterio que junta contagem e outra acao). Item nao composto
+// = saida antiga + composto: false; aqui o campo sai antes da comparacao estrita. Composto: test-faixas-compostas-1.4.14.js.
+const semComposto = (m) => { const o = Object.assign({}, m); if (o.composto === false) delete o.composto; return o; };
 const REF = load(P.base('1.4.11'));
 
 let pass = 0, fail = 0;
@@ -182,7 +185,7 @@ const NAO_DISPARA = [
     // Os outros avisos são os da 1.4.11 (faixas_suspeita à parte, ver o 4).
     const outros = (ws) => J(ws.filter((x) => x.category !== CAT && x.category !== 'faixas_suspeita'));
     ok(outros(w) === outros(REF.softWarnings(st, 'Intermediário')), '2. os outros avisos iguais aos da 1.4.11');
-    ok(J(SE.mapaFaixas(item(n, a, p, i))) === J(REF.mapaFaixas(item(n, a, p, i))), '2. mapaFaixas igual ao da 1.4.11');
+    ok(J(semComposto(SE.mapaFaixas(item(n, a, p, i)))) === J(REF.mapaFaixas(item(n, a, p, i))), '2. mapaFaixas igual ao da 1.4.11');
   }
   {
     const st = comItens([IT1, item(...DISPARA[0].slice(0, 4))]);

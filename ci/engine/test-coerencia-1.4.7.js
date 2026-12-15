@@ -156,8 +156,10 @@ function stubOK() {
   }
   const itBlocos = item(S3, 'solicita os exames laboratoriais E interpreta os 2 blocos', 'solicita os exames e interpreta apenas 1 dos blocos', 'não solicita');
   const wBlocos = SE.softWarnings(comItem(itBlocos), 'Intermediário');
-  ok(SE.preValidate(comItem(itBlocos), PEP_OK, 'Intermediário').length === 0 && cat(wBlocos, 'faixas_nao_verificavel').length === 1 && wBlocos.length === 1,
-     '(a) número que conta outra coisa ("os 2 blocos", "1 dos blocos") → ilegível: só faixas_nao_verificavel', J(wBlocos));
+  // 1.4.14: "solicita os exames E interpreta os 2 blocos" junta uma acao e uma contagem: criterio composto. O
+  // aviso passa de faixas_nao_verificavel para faixas_composto (test-faixas-compostas-1.4.14.js).
+  ok(SE.preValidate(comItem(itBlocos), PEP_OK, 'Intermediário').length === 0 && cat(wBlocos, 'faixas_composto').length === 1 && wBlocos.length === 1,
+     '(a) número que conta outra coisa ("os 2 blocos", "1 dos blocos") → só faixas_composto (1.4.14; era faixas_nao_verificavel)', J(wBlocos));
   const itQualPuro = item(S3, 'solicita e interpreta corretamente', 'solicita mas não interpreta', 'não solicita');
   ok(SE.preValidate(comItem(itQualPuro), PEP_OK, 'Intermediário').length === 0 && SE.softWarnings(comItem(itQualPuro), 'Intermediário').length === 0,
      '(a) critério puramente qualitativo ("solicita e interpreta corretamente" / "solicita mas não interpreta" / "não solicita") → sem achado e sem aviso',

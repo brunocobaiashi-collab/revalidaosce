@@ -377,13 +377,38 @@
      • Nao muda: regras a) a f), buildSys2, buildSysRepair, preValidate, o reparo das demais categorias, o
        teto de 5 chamadas, modelos, sem temperature, orcamentos, soma 10.0. ENGINE_VERSION 1.4.13.
        Export novo: chefeExigeEspecificacao.
+   CRITERIO COMPOSTO: CONTAGEM + OUTRA ACAO (2026-12-15, pedido do Orquestrador). O mapaFaixas le o limiar
+   das tres faixas como uma contagem so sobre os subitens. Ha criterio que junta uma contagem e uma segunda
+   acao ("solicita tres ou mais dos exames E interpreta ao menos um achado"). Dois defeitos: alarme falso
+   (a 1.4.13 dava seis sobreposicoes num criterio que, lido nos dois eixos, nao tem nenhuma) e falso
+   negativo ("realiza os tres aspectos e interpreta os achados" / "realiza um ou dois" / "nao realiza": a
+   1.4.13 dava tudo coberto, mas quem realiza os tres sem interpretar nao cai em faixa nenhuma). Censo de
+   15/12 (2.404 itens de tres faixas ativos e pendentes): 60 itens com numero e conjuncao + verbo, em duas
+   familias. A (verbos coordenados antes da contagem: "solicita e interpreta tres ou quatro itens") segue
+   uma contagem so; B (contagem + segunda acao) e composto.
+     • _criterioComposto (crit_adeq e crit_parc, cada um normalizado): corta a frase em "e", "mas", "sem",
+       "porem", "alem de" seguidos de verbo de acao (indicativo, infinitivo ou gerundio). Acao = segmento com
+       palavra alem do verbo inicial (adverbio em -mente e outro verbo de acao nao contam), ou o verbo
+       sozinho no fim da frase ("solicita 4 ou mais e interpreta"). Composto: duas ou mais acoes e um
+       segmento com limiar numerico (FAIXA_TEM_NUM_RX, "todos/todas", "ambos/ambas"). Item composto: o
+       adequado ou o parcial composto.
+     • mapaFaixas: campo novo 'composto' em toda saida com aplica: true. Composto sem 'acoes': verificavel
+       false, lacunas [], sobrepostas [], numeroIlegivel false, excede false, total = contagem de subitens.
+       Com 'acoes' (precedencia), a saida e a da 1.4.13. Nao composto: a saida da 1.4.13 + composto: false.
+     • softWarnings: aviso novo 'faixas_composto' (warn, com item_id), na ordem obrigatorio (1.4.12) -> duas
+       acoes -> composto -> leitura da contagem. Item composto nao recebe mais 'faixas_suspeita' nem
+       'faixas_nao_verificavel' do mapaFaixas. Fora de REPARO_AVISOS, REPARO_CATEGORIAS e
+       achadosParaCorrecao: pedido de conferencia humana, nao defeito confirmado.
+     • Nao muda: os quatro prompts (buildSys1, buildSys2, buildSysAudit e buildSysRepair byte a byte iguais
+       a 1.4.13), _faixaValores, faixaObrigatorioSemParcial, preValidate, correcao automatica, modelos, sem
+       temperature, orcamentos, soma 10.0, status pending. ENGINE_VERSION 1.4.14.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.13'; // 2026-12-09 — pedido generico entrega o impresso
+  var ENGINE_VERSION = '1.4.14'; // 2026-12-15 — criterio composto (contagem + outra acao)
   // Orcamentos de SAIDA da geracao (1.4.10). O modelo de geracao padrao do admin (claude-opus-5) gasta
   // raciocinio no mesmo orcamento da saida: em 08/12 a Call 2 bateu nos 8000 e a correcao chegou a 5237
   // de 6000. So gasta o que usar.
@@ -1864,13 +1889,50 @@
     if (nega(m[3]) && !cita(m[2]) && !cobre(m[2])) return [m[3], m[2]];
     return null;
   }
+  // ── CRITERIO COMPOSTO: CONTAGEM + OUTRA ACAO (1.4.14) ─────────────────────────────────────────
+  // "solicita tres ou mais dos exames E interpreta ao menos um achado": o limiar tem dois eixos (quantos
+  // subitens e se fez a outra acao). O leitor de contagem so ve o primeiro: da sobreposicao falsa ou deixa
+  // de ver quem atinge a contagem sem a outra acao. Corte da frase em "e", "mas", "sem", "porem", "alem de"
+  // seguidos de verbo de acao (indicativo, infinitivo ou gerundio). Composto quando sobram pelo menos duas
+  // acoes e uma delas tem limiar numerico. Acao = segmento com palavra alem do verbo inicial, ou o verbo
+  // sozinho no FIM da frase ("solicita 4 ou mais e interpreta": a segunda acao e exigida). Verbo sozinho
+  // seguido de outro segmento divide o objeto com ele ("solicita e interpreta tres ou quatro itens": uma
+  // contagem so, cada subitem ja e solicitar e interpretar) e nao conta.
+  var COMPOSTO_VERBO = '(?:(?:solicit|interpret|realiz|identific|cit|orient|indic|encaminh|explic|demonstr|verbaliz|calcul|avali|investig|pergunt|examin)(?:a|ar|ando)'
+    + '|(?:reconhec|prescrev|descrev)(?:e|er|endo)|(?:conclu)(?:i|ir|indo))';
+  var COMPOSTO_CORTE_RX = new RegExp('(?:^|[^a-z])(?:e|mas|sem|porem|alem de)\\s+(?=' + COMPOSTO_VERBO + '(?![a-z]))', 'g');
+  var COMPOSTO_VERBO_INI_RX = new RegExp('^' + COMPOSTO_VERBO + '(?![a-z])');
+  var COMPOSTO_VERBO_SO_RX = new RegExp('^' + COMPOSTO_VERBO + '$');
+  var COMPOSTO_NUM_RX = /(^|[^a-z])(todos|todas|ambos|ambas)(?![a-z])/;
+  function _criterioComposto(c) {
+    var t = engNorm(c || '').replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!t) return false;
+    COMPOSTO_CORTE_RX.lastIndex = 0;
+    var segs = t.split(COMPOSTO_CORTE_RX).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (segs.length < 2) return false;
+    var acoes = 0, temNum = false;
+    segs.forEach(function (s, i) {
+      // Palavra alem do verbo inicial. Nao e conteudo: adverbio em -mente ("corretamente") nem outro verbo de
+      // acao ("solicita, interpreta e orienta tres itens": tres verbos coordenados, uma contagem so).
+      var v = COMPOSTO_VERBO_INI_RX.exec(s);
+      var resto = (v ? s.slice(v[0].length) : s).split(' ').filter(function (w) { return w && !/mente$/.test(w) && !COMPOSTO_VERBO_SO_RX.test(w); });
+      if (resto.length) acoes++;
+      else if (v && i === segs.length - 1 && i > 0) acoes++;
+      if (FAIXA_TEM_NUM_RX.test(s) || COMPOSTO_NUM_RX.test(s)) temNum = true;
+    });
+    return acoes >= 2 && temNum;
+  }
   // Mapa de faixas de um item. {aplica:false} para item que nao e de 3 faixas.
   function mapaFaixas(it) {
     if (!it || !Array.isArray(it.scores) || it.scores.length !== 3) return { aplica: false };
-    var out = { aplica: true, verificavel: false, total: 0, lacunas: [], sobrepostas: [], acoes: null, excede: false, numeroIlegivel: false };
+    var out = { aplica: true, verificavel: false, total: 0, lacunas: [], sobrepostas: [], acoes: null, excede: false, numeroIlegivel: false, composto: false };
     out.acoes = _acoesMisturadas(it);
+    out.composto = _criterioComposto(it.crit_adeq) || _criterioComposto(it.crit_parc);
     var total = contaSubitensFaixa(it.subitens);
     out.total = total;
+    // 1.4.14: criterio composto (sem 'acoes', que tem precedencia e segue como na 1.4.13) nao e lido pela
+    // contagem: nao verificavel, sem lacuna nem sobreposicao. O softWarnings avisa 'faixas_composto'.
+    if (out.composto && !out.acoes) return out;
     var crits = [['inadequado', it.crit_inad], ['parcial', it.crit_parc], ['adequado', it.crit_adeq]];
     var temNum = function (c) { return FAIXA_TEM_NUM_RX.test(engNorm(c || '')); };
     // 'faixas_nao_verificavel' so quando ha NUMERO no criterio que nao deu para ler. Criterio
@@ -2217,6 +2279,12 @@
         if (_mf.acoes) {
           warns.push({ severity: 'warn', category: 'faixas_suspeita', item_id: it.id,
             message: 'Item "' + rot + '": o limiar mistura duas acoes ("' + _mf.acoes[0] + ' e ' + _mf.acoes[1] + '") e o crit_inad so nega "' + _mf.acoes[0] + '" — quem ' + _mf.acoes[0] + ' mas nao ' + _mf.acoes[1] + ' fica sem faixa' + _crits + '.' + _fim });
+        } else if (_mf.composto) {
+          // CRITERIO COMPOSTO (1.4.14): pedido de conferencia humana, nao defeito confirmado (fora da
+          // correcao automatica). Cita o criterio composto: o adequado, ou o parcial quando so ele e.
+          var _comp = _criterioComposto(it.crit_adeq) ? it.crit_adeq : it.crit_parc;
+          warns.push({ severity: 'warn', category: 'faixas_composto', item_id: it.id,
+            message: 'Item "' + rot + '": o criterio junta uma contagem e outra acao ("' + (_comp || '') + '"); o leitor automatico nao verifica as combinacoes. Confira quem atinge a contagem sem a outra acao e quem faz a outra acao sem a contagem: cada combinacao tem de cair em exatamente uma faixa' + _crits + '. O auditor decide.' });
         } else if (_mf.verificavel) {
           if (_mf.lacunas.length) {
             warns.push({ severity: 'warn', category: 'faixas_suspeita', item_id: it.id,
