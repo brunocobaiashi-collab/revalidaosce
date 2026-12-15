@@ -22,6 +22,9 @@ const vm = require('vm');
 const P = require('./_paths');
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
+// 1.4.14: o mapaFaixas ganhou o campo 'composto' (criterio que junta contagem e outra acao). Item nao composto
+// = saida antiga + composto: false; aqui o campo sai antes da comparacao estrita. Composto: test-faixas-compostas-1.4.14.js.
+const semComposto = (m) => { const o = Object.assign({}, m); if (o.composto === false) delete o.composto; return o; };
 const REF = load(P.base('1.4.10'));
 // 1.4.12: os prompts mudaram de proposito (blocos aditivos do item obrigatorio). Aqui eles sao comparados
 // SEM esses blocos (SP); a prova estrita dos blocos esta em test-obrigatorio-1.4.12.js.
@@ -140,7 +143,7 @@ async function auditar(eng, st, resp) {
     const refPre = REF.preValidate(st, PEP_OK, 'Intermediário');
     ok(J(REF.mapaFaixas(it).lacunas) === J(lac) && cat(refPre, 'faixas_lacuna').length === 1 && sev(refPre[0]) === 'high',
        '2. ' + rot + ': reproduz na 1.4.10 (faixas_lacuna HIGH, lacunas ' + J(lac) + ')', J([REF.mapaFaixas(it), refPre]));
-    ok(J(SE.mapaFaixas(it)) === J(REF.mapaFaixas(it)), '2. ' + rot + ': mapaFaixas não mudou (o caso não é corrigido neste PR)');
+    ok(J(semComposto(SE.mapaFaixas(it))) === J(REF.mapaFaixas(it)), '2. ' + rot + ': mapaFaixas não mudou (o caso não é corrigido neste PR)');
     const pre = SE.preValidate(st, PEP_OK, 'Intermediário');
     const w = SE.softWarnings(st, 'Intermediário');
     ok(pre.length === 0 && !pre.some((i) => sev(i) === 'high'), '2. ' + rot + ': nenhum HIGH no preValidate', J(pre));
