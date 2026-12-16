@@ -10,7 +10,7 @@
 <script src="/consent.js?v=3"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.207">
+<meta name="app-version" content="1.6.208">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -1985,9 +1985,9 @@ body.light .badge{color:var(--text)}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.207',
-  date: '2026-12-13',
-  notes: '1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  version: '1.6.208',
+  date: '2026-12-16',
+  notes: '1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -2109,6 +2109,25 @@ var supabaseClient = null;
 var currentUser    = null;
 var currentSession = null;
 try{ if(new URLSearchParams(location.search).get('depoimento')==='1') sessionStorage.setItem('rv_depoimento','1'); }catch(_e){}  // v1.6.46: preserva intencao de depoimento atraves do login
+
+// v1.6.208: link direto para uma estacao (?estacao=<uuid>), campanha da estacao da atualidade.
+// O parametro some no caminho (o ?acc= vai ao magic link, o Google e a confirmacao de e-mail voltam
+// sem a query). Por isso o destino e guardado AQUI, antes do initAuth, com validade de 30 min, e so o
+// estacao sai da URL: acc, al, trial, signup, reset e UTMs ficam como estao. Quem consome e
+// _aplicarEstacaoPendente, uma vez, no fim do onLoginSuccess. id que nao e UUID vira id vazio
+// (aviso discreto depois do login). Memoria da pagina cobre o localStorage que falha.
+var _EST_PEND = 'rv_estacao_pendente', _EST_PEND_MS = 30 * 60 * 1000;
+var _EST_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var _estPendMem = null;
+try{
+  var _estQ = new URLSearchParams(location.search);
+  if(_estQ.has('estacao')){
+    var _estId = String(_estQ.get('estacao') || '').trim();
+    _estPendMem = { id: _EST_UUID.test(_estId) ? _estId.toLowerCase() : '', ts: Date.now() };
+    try{ localStorage.setItem(_EST_PEND, JSON.stringify(_estPendMem)); }catch(_s){}
+    try{ var _estU = new URL(location.href); _estU.searchParams.delete('estacao'); history.replaceState(null, '', _estU.pathname + _estU.search + _estU.hash); }catch(_r){}
+  }
+}catch(_e){}
 
 function initSupabaseClient(){
   if(!SUPA_URL || !SUPA_KEY) return null;
@@ -2768,7 +2787,7 @@ async function onLoginSuccess(){
   // Se a assinatura for inválida, checkSubscription faz logout e retorna true
   // (bloqueado) — não mostramos o dashboard nesse caso, evitando o "flash".
   var blocked = await checkSubscription();
-  if(blocked){ _agendarOrigemPosLogin(); return; }   // v1.6.181: origem do anuncio (fire-and-forget, so com aceite)
+  if(blocked){ _descartarEstacaoSeEsgotado(); _agendarOrigemPosLogin(); return; }   // v1.6.181: origem do anuncio (fire-and-forget, so com aceite); v1.6.208: link de estacao
   // v1.6.96: trava de sessão única SÓ p/ assinante pago — agora que já sabemos __accessMode
   await setupSingleSession();
   show('s-dashboard');
@@ -2780,6 +2799,90 @@ async function onLoginSuccess(){
   // v1.6.117: watchdog roda exatamente quando a trava está ativa — sessionToken só
   // é preenchido por setupSingleSession quando shouldLockSession() aprovou.
   if(sessionToken) startSessionWatchdog();
+  _aplicarEstacaoPendente();   // v1.6.208: link ?estacao= (sem pendente, so le o localStorage e sai)
+}
+
+// ── v1.6.208: LINK DIRETO PARA UMA ESTACAO (?estacao=<uuid>) ──────────────────
+// Le e apaga o pendente. So devolve o destino se conseguiu apagar: nunca age duas vezes.
+// Devolve {id} (id vazio = id invalido no link) ou null (sem pendente, vencido ou ilegivel).
+function _consumirEstacaoPendente(){
+  var p = _estPendMem; _estPendMem = null;
+  var raw = null;
+  try{ raw = localStorage.getItem(_EST_PEND); }catch(e){ raw = null; }
+  if(raw !== null){
+    try{ localStorage.removeItem(_EST_PEND); }catch(e){ return null; }
+    if(!p){ try{ p = JSON.parse(raw); }catch(e){ p = null; } }
+  }
+  if(!p || typeof p !== 'object' || typeof p.ts !== 'number') return null;
+  var idade = Date.now() - p.ts;
+  if(!(idade >= 0 && idade <= _EST_PEND_MS)) return null;
+  return { id: (typeof p.id === 'string' && _EST_UUID.test(p.id)) ? p.id : '' };
+}
+
+// Trial esgotado: o paywall ja esta na tela (como hoje); o pendente e descartado.
+// Nao confirmado fica com o pendente: a confirmacao do e-mail volta e faz o login.
+function _descartarEstacaoSeEsgotado(){
+  try{ if(window.__accessMode === 'trial_exhausted') _consumirEstacaoPendente(); }catch(e){}
+}
+
+// Uma linha do catalogo (view stations_catalog = so estacoes active), o mesmo que o acervo le.
+// {achou, row, fonte:'catalogo'} | {achou, row, fonte:'tabela'} (view fora; a RLS de stations
+// so mostra as 3 demos ao trial) | null (nao deu para saber).
+async function _estacaoDoCatalogo(id){
+  var sel = 'select=id,trial_available&id=eq.' + encodeURIComponent(id) + '&limit=1';
+  try{
+    var r = await supaFetch('/rest/v1/stations_catalog?' + sel);
+    if(r && r.ok){ var a = await r.json(); return { achou: Array.isArray(a) && a.length > 0, row: (a && a[0]) || null, fonte: 'catalogo' }; }
+  }catch(e){}
+  try{
+    var r2 = await supaFetch('/rest/v1/stations?' + sel + '&status=eq.active');
+    if(r2 && r2.ok){ var a2 = await r2.json(); return { achou: Array.isArray(a2) && a2.length > 0, row: (a2 && a2[0]) || null, fonte: 'tabela' }; }
+  }catch(e){}
+  return null;
+}
+
+// Aviso curto e discreto, sem botao nem listener; some sozinho.
+function _avisoEstacaoIndisponivel(){
+  try{
+    show('s-select');
+    if(typeof renderStations === 'function') renderStations();
+    var a = document.getElementById('aviso-estacao-link');
+    if(!a){
+      a = document.createElement('div');
+      a.id = 'aviso-estacao-link';
+      a.setAttribute('role', 'status');
+      a.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:95;max-width:90vw;background:rgba(10,26,46,.96);border:1px solid rgba(0,201,255,.35);color:#e8f0f8;padding:9px 16px;border-radius:10px;font-size:.85rem;line-height:1.35;box-shadow:0 4px 18px rgba(0,0,0,.35);text-align:center';
+      document.body.appendChild(a);
+    }
+    a.textContent = 'Essa estação não está disponível.';
+    a.style.display = 'block';
+    setTimeout(function(){ try{ a.style.display = 'none'; }catch(_x){} }, 5000);
+  }catch(e){}
+}
+
+// Decide ANTES do loadStation, como o acervo, a Maratona e o resumo (invariante de 16/08):
+// nenhum caminho chama loadStation com id que a RLS vai negar. Na duvida, paywall.
+// Abre no briefing (autoStart false): sem o gesto do clique o iOS nao destrava o audio;
+// o botao Iniciar simulacao chama startSim, que destrava dentro do gesto.
+async function _aplicarEstacaoPendente(){
+  try{
+    var p = _consumirEstacaoPendente();
+    if(!p) return;
+    var modo = window.__accessMode;
+    if(modo !== 'subscriber' && modo !== 'admin' && modo !== 'trial') return;
+    if(!p.id){ _avisoEstacaoIndisponivel(); return; }
+    var r = await _estacaoDoCatalogo(p.id);
+    if(window.__accessMode !== modo) return;   // o modo mudou no meio (logout, troca de conta): fluxo normal
+    if(modo === 'trial'){
+      var podeTrial = window.__hasActiveAccess === true && typeof window.__trialRemaining === 'number' && window.__trialRemaining > 0;
+      if(r && r.achou && isTrialOpen(r.row) && podeTrial){ loadStation(p.id, false, false); return; }
+      if(r && !r.achou && r.fonte === 'catalogo'){ _avisoEstacaoIndisponivel(); return; }
+      showAccessRequired(currentUser, null, 'locked_station');
+      return;
+    }
+    if(r && r.achou){ loadStation(p.id, false, false); return; }
+    _avisoEstacaoIndisponivel();
+  }catch(e){ console.warn('[estacao-link] falhou, fluxo normal:', e); }
 }
 
 // ── SESSION WATCHDOG ──────────────────────────────────────────────────────────
