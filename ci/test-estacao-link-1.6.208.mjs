@@ -6,6 +6,8 @@
 // paywall. Sem estacao na URL, o comportamento e o de antes.
 // v1.6.209: com destino valido (estacao ou paywall locked_station), o painel nao aparece antes: a
 // sequencia de telas do login e gravada e nao pode ter s-dashboard. O painel carrega por baixo.
+// Decisao do Bruno: id invalido, inexistente ou inativo tambem vai direto ao acervo com o aviso.
+// O Voltar do paywall locked_station aberto pelo link leva ao painel, nunca a tela de login.
 // Rodar a partir da raiz: node ci/test-estacao-link-1.6.208.mjs [arquivo]   (saida 1 = falhou)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -61,7 +63,11 @@ const GANCHO = `
   show = function(id){ window.__F.telas.push(id); return _showOrig(id); };
   // loadStation dublado abre o briefing, como o real; com loadFalha, nao abre (fetch falhou)
   loadStation = async function(id, a, b){ window.__F.loads.push([id, a, b]); if(!window.__CFG__.loadFalha) show('s-brief'); };
-  showAccessRequired = function(u, d, m){ window.__F.paywalls.push(m || null); show('s-access-required'); };
+  // locked_station usa o showAccessRequired real (origem do Voltar); os outros modos so mostram a tela
+  var _sarOrig = showAccessRequired;
+  showAccessRequired = function(u, d, m){ window.__F.paywalls.push(m || null); if(m === 'locked_station') return _sarOrig(u, d, m); show('s-access-required'); };
+  window.__F.lockedDe = function(tela){ show(tela); showAccessRequired(currentUser, null, 'locked_station'); };
+  window.__F.voltar = function(){ var b = document.getElementById('btn-access-back'); if(!b) return 'SEM BOTAO'; if(b.style.display === 'none') return 'BOTAO OCULTO'; b.click(); return document.body.getAttribute('data-screen'); };
   _consentAceito = function(){ return true; };
   window.__F.login = async function(perfil){
     window.__CFG__.perfil = perfil;
@@ -250,6 +256,7 @@ for (const [perfil, id, esperaLoad, esperaPw, nome] of [
   else confere(c.F.loads.length === 0, nome + ' (sem loadStation)', JSON.stringify(c.F.loads));
   if (esperaLoad) confere(semPainel(c.F) && c.tela() === 's-brief', nome + ' (direto, sem painel antes)', telas(c.F));
   if (esperaPw === 'locked_station') confere(semPainel(c.F) && c.tela() === 's-access-required', nome + ' (direto, sem painel antes)', telas(c.F));
+  if (esperaPw === 'locked_station') { const v = c.F.voltar(); confere(v === 's-dashboard', nome + ' → Voltar: painel, nunca login', v); }
   if (esperaLoad || esperaPw === 'locked_station') confere(c.F.saudacao() === ', teste', perfil + ': painel carregado por baixo', String(c.F.saudacao()));
   if (esperaPw) confere(c.F.paywalls[c.F.paywalls.length - 1] === esperaPw, nome + ' (modo ' + esperaPw + ')', JSON.stringify(c.F.paywalls));
   else confere(c.F.paywalls.length === 0, perfil + ': nenhum paywall', JSON.stringify(c.F.paywalls));
@@ -287,7 +294,8 @@ for (const [perfil, id, esperaLoad, esperaPw, nome] of [
   confere(JSON.parse(c.F.ls()).id === '', 'id inválido: guardado como id vazio');
   await c.F.login('subscriber');
   confere(c.F.loads.length === 0 && c.tela() === 's-select' && c.aviso() === AVISO, 'id inválido: acervo + aviso, sem loadStation', c.tela() + ' / ' + c.aviso());
-  confere(telas(c.F) === 's-dashboard > s-select', 'id inválido: painel e depois acervo, como antes', telas(c.F));
+  confere(telas(c.F) === 's-select', 'id inválido: direto ao acervo, sem painel antes', telas(c.F));
+  confere(c.F.saudacao() === ', teste', 'id inválido: painel carregado por baixo', String(c.F.saudacao()));
   confere(c.porId().length === 0, 'id inválido: nem consulta o banco');
 }
 for (const perfil of ['subscriber', 'trial']) {
@@ -295,6 +303,7 @@ for (const perfil of ['subscriber', 'trial']) {
   await c.F.login(perfil);
   confere(c.F.loads.length === 0 && c.F.paywalls.length === 0, perfil + ' + inexistente/inativa: sem loadStation nem paywall', JSON.stringify(c.F.paywalls));
   confere(c.tela() === 's-select' && c.aviso() === AVISO, perfil + ' + inexistente/inativa: acervo + aviso', c.tela());
+  confere(telas(c.F) === 's-select', perfil + ' + inexistente/inativa: direto ao acervo, sem painel antes', telas(c.F));
 }
 
 // 8. Pendente expirado (31 min) e lixo no storage: fluxo normal, apagado
@@ -343,6 +352,7 @@ for (const [perfil, id, entra, pw, nome] of [
   await c.F.login(perfil);
   confere(entra ? (ultimo(c.F) && ultimo(c.F)[0] === id) : c.F.loads.length === 0, nome, JSON.stringify(c.F.loads));
   if (pw) confere(c.F.paywalls[c.F.paywalls.length - 1] === pw, nome + ' (modo)', JSON.stringify(c.F.paywalls));
+  if (pw === 'locked_station') { const v = c.F.voltar(); confere(v === 's-dashboard', nome + ' → Voltar: painel', v); }
 }
 
 // 11. v1.6.209: a estacao nao abriu (fetch falhou): o logado nunca fica na tela de login, cai no painel
@@ -353,6 +363,15 @@ for (const [perfil, id, entra, pw, nome] of [
   const t = await carregar({ semente: fresco(DEMO), loadFalha: true });
   await t.F.login('trial');
   confere(t.F.loads.length === 1 && t.tela() === 's-dashboard', 'trial, loadStation não abriu: cai no painel', telas(t.F));
+}
+
+// 11b. v1.6.209: o Voltar do locked_station aberto no acervo continua voltando ao acervo
+{
+  const c = await carregar();
+  await c.F.login('trial');
+  c.F.lockedDe('s-select');
+  const v = c.F.voltar();
+  confere(v === 's-select', 'locked_station a partir do acervo → Voltar: acervo, como antes', v);
 }
 
 // 12. v1.6.209: modo mudou durante a consulta (troca de conta): fluxo normal, painel

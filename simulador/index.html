@@ -1987,7 +1987,7 @@ body.light .badge{color:var(--text)}
 var APP_VERSION = {
   version: '1.6.209',
   date: '2026-12-16',
-  notes: '1.6.209: Link de estação vai direto para a estação ou o paywall, sem mostrar o painel antes. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  notes: '1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -2791,15 +2791,15 @@ async function onLoginSuccess(){
   // v1.6.96: trava de sessão única SÓ p/ assinante pago — agora que já sabemos __accessMode
   await setupSingleSession();
   // v1.6.209: link ?estacao= decide o destino ANTES do painel aparecer (antes: login, painel, estacao).
-  // Sem pendente, nenhum await a mais: o caminho e o de antes. Com estacao ou paywall, o painel
-  // carrega por baixo sem ser mostrado; nos outros casos (aviso, modo sem acesso), painel como antes.
+  // Sem pendente, nenhum await a mais: o caminho e o de antes. Com estacao, paywall ou aviso (acervo),
+  // o painel carrega por baixo sem ser mostrado; modo sem acesso ou que mudou no meio: painel como antes.
   var _estP = _consumirEstacaoPendente();
   var _estDest = null;
   if(_estP){
     _estDest = await _decidirEstacaoPendente(_estP);
     if(!currentUser) return;   // saiu da conta durante a consulta: nao mostra painel de quem saiu
   }
-  var _estDireto = !!_estDest && (_estDest.acao === 'estacao' || _estDest.acao === 'paywall');
+  var _estDireto = !!_estDest && (_estDest.acao === 'estacao' || _estDest.acao === 'paywall' || _estDest.acao === 'aviso');
   if(!_estDireto) show('s-dashboard');
   renderDashboard();
   _agendarOrigemPosLogin();   // v1.6.181: origem do anuncio e Cadastro pelo Google (fire-and-forget, so com aceite)
@@ -3292,6 +3292,9 @@ function showAccessRequired(currentUser, profileData, mode){
       // captura a tela de origem ANTES do show('s-access-required') trocar o data-screen
       _accessBackTo = document.body.getAttribute('data-screen') || 's-select';
       if(_accessBackTo === 's-access-required') _accessBackTo = 's-select';
+      // v1.6.209: o link ?estacao= abre o paywall direto do login (o painel nao foi mostrado);
+      // o Voltar de um usuario logado nunca leva a tela de login
+      if(_accessBackTo === 's-login' && currentUser) _accessBackTo = 's-dashboard';
       if(titleEl) titleEl.textContent = 'Estação disponível no plano completo';
       if(msgEl){
         var _lockMsg = 'Esta estação faz parte do plano completo, exclusivo para assinantes. Assine para treinar sem limites — estações das provas oficiais do INEP e de curadoria, ator com IA e avaliação pelo PEP.';
