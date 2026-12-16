@@ -207,6 +207,9 @@ const NEG = [
   // 1.4.15: o N1 e a fixture A3 de test-verbo-faltando-1.4.15.js (o inadequado conta so "solicita"): ganha
   // verboFaltando e o aviso faixas_suspeita "fica sem faixa". Fora isso, a saida segue a da 1.4.13.
   const VF_1415 = { N1: { presente: 'solicita', ausente: 'interpreta', faixa: 'inadequado' } };
+  // 1.4.16: o N5 ("um ou dois dos três", classe da 1.4.11) passa a ser lido inteiro: sem a lacuna [1] e sem o
+  // faixas_suspeita dela. Lista e motivo em _total-intervalo-1.4.16.js; com motor anterior à 1.4.16, nada muda.
+  const TI = require('./_total-intervalo-1.4.16').para(SE);
   const ehVF = (x) => x.category === 'faixas_suspeita' && /fica sem faixa/.test(x.message) && /conta so/.test(x.message);
   for (const [rot, n, a, p, i, sub] of NEG) {
     const it = item(n, a, p, i, sub);
@@ -214,10 +217,10 @@ const NEG = [
     const mf = SE.mapaFaixas(it), ref = REF.mapaFaixas(it);
     const vf = VF_1415[rot.split(' ')[0]] || null;
     ok(mf.composto === false, rot + ': composto false', J(mf));
-    ok(J(mf.verboFaltando) === J(vf) && J(semComposto(Object.assign({}, mf, { verboFaltando: null }))) === J(ref),
-       rot + ': mapaFaixas igual ao da 1.4.13 (fora os campos composto e verboFaltando ' + J(vf) + ')', J([mf, ref]));
+    ok(J(mf.verboFaltando) === J(vf) && J(semComposto(Object.assign({}, mf, { verboFaltando: null }))) === J(TI.refTI(it, ref)),
+       rot + ': mapaFaixas igual ao da 1.4.13 (fora os campos composto e verboFaltando ' + J(vf) + (TI.ehTI(it) ? '; 1.4.16: sem a lacuna' : '') + ')', J([mf, ref]));
     const sw = SE.softWarnings(st, NIV);
-    ok(J(sw.filter((x) => !ehVF(x))) === J(REF.softWarnings(st, NIV)) && sw.filter(ehVF).length === (vf ? 1 : 0),
+    ok(J(sw.filter((x) => !ehVF(x))) === J(REF.softWarnings(st, NIV).filter((x) => !TI.avisoTI(st)(x))) && sw.filter(ehVF).length === (vf ? 1 : 0),
        rot + ': softWarnings igual ao da 1.4.13' + (vf ? ' + o aviso de segunda ação faltando (1.4.15)' : ''), J([sw, REF.softWarnings(st, NIV)]));
     ok(J(SE.preValidate(st, PEP_OK, NIV)) === J(REF.preValidate(st, PEP_OK, NIV)), rot + ': preValidate igual ao da 1.4.13');
   }
@@ -232,7 +235,8 @@ const NEG = [
     ok(m('N2').verificavel === true && J(m('N2').lacunas) === '[]' && doItem(w('N2'), '7').length === 0, 'N2: lido como uma contagem só, sem aviso');
     ok(m('N3').verificavel === true && J(m('N3').lacunas) === '[]' && J(m('N3').sobrepostas) === '[]', 'N3: "entre 2 e 3" lido, sem lacuna');
     ok(m('N4').verificavel === true && J(m('N4').lacunas) === '[]' && J(m('N4').sobrepostas) === '[]', 'N4: "sinais e sintomas" lido, sem lacuna');
-    ok(J(m('N5').lacunas) === '[1]' && cat(w('N5'), 'faixas_suspeita').length === 1, 'N5: segue como na 1.4.13 (lacuna [1] e faixas_suspeita; não corrigido aqui)');
+    if (TI.vale) ok(J(m('N5').lacunas) === '[]' && m('N5').verificavel === true && cat(w('N5'), 'faixas_suspeita').length === 0, 'N5: 1.4.16: lido inteiro, sem lacuna e sem faixas_suspeita');
+    else ok(J(m('N5').lacunas) === '[1]' && cat(w('N5'), 'faixas_suspeita').length === 1, 'N5: segue como na 1.4.13 (lacuna [1] e faixas_suspeita; não corrigido aqui)');
     const fo = cat(w('N6'), 'faixa_obrigatorio_sem_parcial');
     const f6 = neg('N6');
     ok(fo.length === 1 && J(fo) === J(cat(REF.softWarnings(comItens([C(IT1), item(f6[1], f6[2], f6[3], f6[4])]), NIV), 'faixa_obrigatorio_sem_parcial')),
@@ -334,7 +338,7 @@ const NEG = [
         const esperado = mf.acoes ? ref : Object.assign({}, ref, { verificavel: false, lacunas: [], sobrepostas: [], excede: false, numeroIlegivel: false });
         // 1.4.15: verboFaltando null sai da comparacao (semComposto); nao nulo continua divergencia.
         if (J(semComposto(Object.assign({}, mf, { composto: false }))) !== J(esperado)) difMf.push(J([it.crit_adeq, mf, ref]));
-      } else if (J(semComposto(mf)) !== J(ref)) difMf.push(J([it.crit_adeq, mf, ref]));
+      } else if (J(semComposto(mf)) !== J(TI.refTI(it, ref))) difMf.push(J([it.crit_adeq, mf, ref])); // 1.4.16: itens declarados sem a lacuna
     }
     ok(compNovo.length === 0, 'D. nenhum item composto fora dos declarados', compNovo.slice(0, 5).join('; '));
     ok(vistos.size === COMPOSTOS_ANTIGOS.length, 'D. os ' + COMPOSTOS_ANTIGOS.length + ' compostos declarados aparecem nas suítes e dão composto', J([...vistos]));
@@ -348,7 +352,8 @@ const NEG = [
       const comp = new Set((Array.isArray(st.checklist) ? st.checklist : []).filter((it) => it && SE.mapaFaixas(it).composto && !SE.mapaFaixas(it).acoes
         && !SE.faixaObrigatorioSemParcial(it) && String(it.crit_parc || '').trim() && String(it.crit_adeq || '').trim()).map((it) => it.id));
       const fora = (x) => !(comp.has(x.item_id) && ['faixas_suspeita', 'faixas_nao_verificavel', CAT].indexOf(x.category) >= 0);
-      if (J(w.filter(fora)) !== J(wr.filter(fora))) difW.push(J([w, wr]).slice(0, 400));
+      const ti = TI.avisoTI(st); // 1.4.16: o faixas_suspeita da lacuna falsa dos itens declarados some
+      if (J(w.filter(fora)) !== J(wr.filter(fora).filter((x) => !ti(x)))) difW.push(J([w, wr]).slice(0, 400));
       for (const id of comp) if (cat(doItem(w, id), CAT).length !== 1 || cat(doItem(w, id), 'faixas_nao_verificavel').length || cat(doItem(w, id), 'faixas_suspeita').length) difW.push('composto ' + id + ' sem o aviso único');
       if (!comp.size && cat(w, CAT).length) difW.push('faixas_composto sem item composto');
     }
