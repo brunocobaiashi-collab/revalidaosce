@@ -10,7 +10,7 @@
 <script src="/consent.js?v=3"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.208">
+<meta name="app-version" content="1.6.209">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -1985,9 +1985,9 @@ body.light .badge{color:var(--text)}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.208',
+  version: '1.6.209',
   date: '2026-12-16',
-  notes: '1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  notes: '1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -2114,7 +2114,7 @@ try{ if(new URLSearchParams(location.search).get('depoimento')==='1') sessionSto
 // O parametro some no caminho (o ?acc= vai ao magic link, o Google e a confirmacao de e-mail voltam
 // sem a query). Por isso o destino e guardado AQUI, antes do initAuth, com validade de 30 min, e so o
 // estacao sai da URL: acc, al, trial, signup, reset e UTMs ficam como estao. Quem consome e
-// _aplicarEstacaoPendente, uma vez, no fim do onLoginSuccess. id que nao e UUID vira id vazio
+// o onLoginSuccess, uma vez, antes de mostrar o painel (v1.6.209). id que nao e UUID vira id vazio
 // (aviso discreto depois do login). Memoria da pagina cobre o localStorage que falha.
 var _EST_PEND = 'rv_estacao_pendente', _EST_PEND_MS = 30 * 60 * 1000;
 var _EST_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -2790,7 +2790,17 @@ async function onLoginSuccess(){
   if(blocked){ _descartarEstacaoSeEsgotado(); _agendarOrigemPosLogin(); return; }   // v1.6.181: origem do anuncio (fire-and-forget, so com aceite); v1.6.208: link de estacao
   // v1.6.96: trava de sessão única SÓ p/ assinante pago — agora que já sabemos __accessMode
   await setupSingleSession();
-  show('s-dashboard');
+  // v1.6.209: link ?estacao= decide o destino ANTES do painel aparecer (antes: login, painel, estacao).
+  // Sem pendente, nenhum await a mais: o caminho e o de antes. Com estacao, paywall ou aviso (acervo),
+  // o painel carrega por baixo sem ser mostrado; modo sem acesso ou que mudou no meio: painel como antes.
+  var _estP = _consumirEstacaoPendente();
+  var _estDest = null;
+  if(_estP){
+    _estDest = await _decidirEstacaoPendente(_estP);
+    if(!currentUser) return;   // saiu da conta durante a consulta: nao mostra painel de quem saiu
+  }
+  var _estDireto = !!_estDest && (_estDest.acao === 'estacao' || _estDest.acao === 'paywall' || _estDest.acao === 'aviso');
+  if(!_estDireto) show('s-dashboard');
   renderDashboard();
   _agendarOrigemPosLogin();   // v1.6.181: origem do anuncio e Cadastro pelo Google (fire-and-forget, so com aceite)
   loadAICredits();
@@ -2799,7 +2809,7 @@ async function onLoginSuccess(){
   // v1.6.117: watchdog roda exatamente quando a trava está ativa — sessionToken só
   // é preenchido por setupSingleSession quando shouldLockSession() aprovou.
   if(sessionToken) startSessionWatchdog();
-  _aplicarEstacaoPendente();   // v1.6.208: link ?estacao= (sem pendente, so le o localStorage e sai)
+  if(_estDest) _executarDestinoEstacao(_estDest);   // v1.6.208/209: link ?estacao=
 }
 
 // ── v1.6.208: LINK DIRETO PARA UMA ESTACAO (?estacao=<uuid>) ──────────────────
@@ -2862,27 +2872,50 @@ function _avisoEstacaoIndisponivel(){
 
 // Decide ANTES do loadStation, como o acervo, a Maratona e o resumo (invariante de 16/08):
 // nenhum caminho chama loadStation com id que a RLS vai negar. Na duvida, paywall.
-// Abre no briefing (autoStart false): sem o gesto do clique o iOS nao destrava o audio;
-// o botao Iniciar simulacao chama startSim, que destrava dentro do gesto.
-async function _aplicarEstacaoPendente(){
+// v1.6.209: so decide (o onLoginSuccess chama antes de mostrar o painel); quem age e
+// _executarDestinoEstacao. Recebe o pendente ja consumido. Devolve {acao:'estacao', id},
+// {acao:'paywall'}, {acao:'aviso'} ou {acao:'nada'} (modo sem acesso, mudou no meio ou erro).
+async function _decidirEstacaoPendente(p){
   try{
-    var p = _consumirEstacaoPendente();
-    if(!p) return;
+    if(!p) return { acao: 'nada' };
     var modo = window.__accessMode;
-    if(modo !== 'subscriber' && modo !== 'admin' && modo !== 'trial') return;
-    if(!p.id){ _avisoEstacaoIndisponivel(); return; }
+    if(modo !== 'subscriber' && modo !== 'admin' && modo !== 'trial') return { acao: 'nada' };
+    if(!p.id) return { acao: 'aviso' };
     var r = await _estacaoDoCatalogo(p.id);
-    if(window.__accessMode !== modo) return;   // o modo mudou no meio (logout, troca de conta): fluxo normal
+    if(window.__accessMode !== modo) return { acao: 'nada' };   // o modo mudou no meio (logout, troca de conta): fluxo normal
     if(modo === 'trial'){
       var podeTrial = window.__hasActiveAccess === true && typeof window.__trialRemaining === 'number' && window.__trialRemaining > 0;
-      if(r && r.achou && isTrialOpen(r.row) && podeTrial){ loadStation(p.id, false, false); return; }
-      if(r && !r.achou && r.fonte === 'catalogo'){ _avisoEstacaoIndisponivel(); return; }
-      showAccessRequired(currentUser, null, 'locked_station');
+      if(r && r.achou && isTrialOpen(r.row) && podeTrial) return { acao: 'estacao', id: p.id };
+      if(r && !r.achou && r.fonte === 'catalogo') return { acao: 'aviso' };
+      return { acao: 'paywall' };
+    }
+    if(r && r.achou) return { acao: 'estacao', id: p.id };
+    return { acao: 'aviso' };
+  }catch(e){ console.warn('[estacao-link] falhou, fluxo normal:', e); return { acao: 'nada' }; }
+}
+
+// Painel como rede de seguranca: se a estacao nao abriu (fetch falhou, onboarding por cima) e a
+// tela ainda e a de login, o usuario logado nunca fica parado nela.
+function _estacaoCaiNoPainel(){
+  try{
+    var lg = $('s-login');
+    if(currentUser && window.__hasActiveAccess === true && lg && lg.classList.contains('active')) show('s-dashboard');
+  }catch(e){}
+}
+
+// Abre no briefing (autoStart false): sem o gesto do clique o iOS nao destrava o audio;
+// o botao Iniciar simulacao chama startSim, que destrava dentro do gesto.
+async function _executarDestinoEstacao(d){
+  try{
+    if(!d) return;
+    if(d.acao === 'estacao'){
+      try{ await loadStation(d.id, false, false); }catch(e){ console.warn('[estacao-link] loadStation falhou:', e); }
+      _estacaoCaiNoPainel();
       return;
     }
-    if(r && r.achou){ loadStation(p.id, false, false); return; }
-    _avisoEstacaoIndisponivel();
-  }catch(e){ console.warn('[estacao-link] falhou, fluxo normal:', e); }
+    if(d.acao === 'paywall'){ showAccessRequired(currentUser, null, 'locked_station'); return; }
+    if(d.acao === 'aviso'){ _avisoEstacaoIndisponivel(); return; }
+  }catch(e){ console.warn('[estacao-link] falhou, fluxo normal:', e); _estacaoCaiNoPainel(); }
 }
 
 // ── SESSION WATCHDOG ──────────────────────────────────────────────────────────
@@ -3259,6 +3292,9 @@ function showAccessRequired(currentUser, profileData, mode){
       // captura a tela de origem ANTES do show('s-access-required') trocar o data-screen
       _accessBackTo = document.body.getAttribute('data-screen') || 's-select';
       if(_accessBackTo === 's-access-required') _accessBackTo = 's-select';
+      // v1.6.209: o link ?estacao= abre o paywall direto do login (o painel nao foi mostrado);
+      // o Voltar de um usuario logado nunca leva a tela de login
+      if(_accessBackTo === 's-login' && currentUser) _accessBackTo = 's-dashboard';
       if(titleEl) titleEl.textContent = 'Estação disponível no plano completo';
       if(msgEl){
         var _lockMsg = 'Esta estação faz parte do plano completo, exclusivo para assinantes. Assine para treinar sem limites — estações das provas oficiais do INEP e de curadoria, ator com IA e avaliação pelo PEP.';

@@ -1,9 +1,13 @@
-// Teste do link direto para uma estacao (?estacao=<uuid>, v1.6.208), em jsdom, com o script real.
+// Teste do link direto para uma estacao (?estacao=<uuid>, v1.6.208; v1.6.209), em jsdom, com o script real.
 // Motivo: campanha da estacao da atualidade leva o medico direto a estacao da noticia. O parametro some
 // no caminho (acc -> magic link, Google, confirmacao de e-mail), entao o destino fica pendente no
 // localStorage por 30 min e e consumido uma vez no onLoginSuccess.
 // Regra (invariante de 16/08): nenhum caminho chama loadStation com id que a RLS vai negar; na duvida,
 // paywall. Sem estacao na URL, o comportamento e o de antes.
+// v1.6.209: com destino valido (estacao ou paywall locked_station), o painel nao aparece antes: a
+// sequencia de telas do login e gravada e nao pode ter s-dashboard. O painel carrega por baixo.
+// Decisao do Bruno: id invalido, inexistente ou inativo tambem vai direto ao acervo com o aviso.
+// O Voltar do paywall locked_station aberto pelo link leva ao painel, nunca a tela de login.
 // Rodar a partir da raiz: node ci/test-estacao-link-1.6.208.mjs [arquivo]   (saida 1 = falhou)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +34,7 @@ const BASE = 'https://simulador.revalidaosce.com.br/';
 // supabase dublado: o perfil da vez decide o modo em checkSubscription; loadStation e o paywall sao gravados
 const GANCHO = `
 ;try{
-  window.__F = { loads: [], paywalls: [] };
+  window.__F = { loads: [], paywalls: [], telas: [] };
   var _P = {
     subscriber: { prof: { role: 'user', subscription_status: 'active', subscription_expires_at: null }, conf: true, rem: 0 },
     admin: { prof: { role: 'admin', subscription_status: null, subscription_expires_at: null }, conf: true, rem: 0 },
@@ -55,8 +59,15 @@ const GANCHO = `
     },
     auth: { getSession: async function(){ return { data: { session: null } }; }, refreshSession: async function(){ return { data: {} }; } }
   };
-  loadStation = function(id, a, b){ window.__F.loads.push([id, a, b]); };
-  showAccessRequired = function(u, d, m){ window.__F.paywalls.push(m || null); };
+  var _showOrig = show;
+  show = function(id){ window.__F.telas.push(id); return _showOrig(id); };
+  // loadStation dublado abre o briefing, como o real; com loadFalha, nao abre (fetch falhou)
+  loadStation = async function(id, a, b){ window.__F.loads.push([id, a, b]); if(!window.__CFG__.loadFalha) show('s-brief'); };
+  // locked_station usa o showAccessRequired real (origem do Voltar); os outros modos so mostram a tela
+  var _sarOrig = showAccessRequired;
+  showAccessRequired = function(u, d, m){ window.__F.paywalls.push(m || null); if(m === 'locked_station') return _sarOrig(u, d, m); show('s-access-required'); };
+  window.__F.lockedDe = function(tela){ show(tela); showAccessRequired(currentUser, null, 'locked_station'); };
+  window.__F.voltar = function(){ var b = document.getElementById('btn-access-back'); if(!b) return 'SEM BOTAO'; if(b.style.display === 'none') return 'BOTAO OCULTO'; b.click(); return document.body.getAttribute('data-screen'); };
   _consentAceito = function(){ return true; };
   window.__F.login = async function(perfil){
     window.__CFG__.perfil = perfil;
@@ -64,12 +75,14 @@ const GANCHO = `
     currentUser = { id: 'u1', email: 'teste@exemplo.invalid', created_at: '2020-01-01', email_confirmed_at: _P[perfil].conf ? '2026-01-01' : null };
     currentSession = { access_token: 'tok', user: currentUser };
     _loginHandled = false;
+    window.__F.telas = [];
     await onLoginSuccess();
     await new Promise(function(r){ setTimeout(r, 80); });
   };
   window.__F.pend = function(v){ localStorage.setItem('${KEY}', typeof v === 'string' ? v : JSON.stringify(v)); };
   window.__F.ls = function(){ try{ return localStorage.getItem('${KEY}'); }catch(e){ return 'ERRO'; } };
   window.__F.origem = function(){ return lerOrigemAnuncio(); };
+  window.__F.saudacao = function(){ var e = document.getElementById('dash-firstname'); return e ? e.textContent : null; };
   window.__F.funcoes = function(){ return [typeof loginWithGoogle, typeof loginWithEmail, typeof checkSubscription, typeof fetchStations, typeof onLoginSuccess].join(','); };
 }catch(e){ window.__GANCHO_ERRO__ = String(e && e.message || e); }
 `;
@@ -159,7 +172,7 @@ function quebrarStorage(w, ops) {
 }
 
 const HTML = injetar(prepararHTML(ARQ));
-async function carregar({ url = BASE, semente = null, quebra = null, catalogoFora = false } = {}) {
+async function carregar({ url = BASE, semente = null, quebra = null, catalogoFora = false, loadFalha = false } = {}) {
   const erros = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => erros.push(e.message));
@@ -167,7 +180,7 @@ async function carregar({ url = BASE, semente = null, quebra = null, catalogoFor
     runScripts: 'dangerously', pretendToBeVisual: true, url, virtualConsole: vc,
     beforeParse: (w) => {
       dublar(w);
-      w.__CFG__ = { perfil: 'subscriber', catalogoFora }; w.__FETCHES__ = [];
+      w.__CFG__ = { perfil: 'subscriber', catalogoFora, loadFalha }; w.__FETCHES__ = [];
       if (semente !== null) w.localStorage.setItem(KEY, semente);
       if (quebra) quebrarStorage(w, quebra);
     },
@@ -183,6 +196,8 @@ async function carregar({ url = BASE, semente = null, quebra = null, catalogoFor
 const fresco = (id, minAtras = 0) => JSON.stringify({ id, ts: Date.now() - minAtras * 60000 });
 const ultimo = (F) => (F.loads.length ? F.loads[F.loads.length - 1] : null);
 const AVISO = 'Essa estação não está disponível.';
+const semPainel = (F) => !F.telas.includes('s-dashboard');
+const telas = (F) => F.telas.join(' > ') || '(nenhuma)';
 
 console.log('\n── Teste · link direto para estação 1.6.208 (' + ARQ + ') ' + '─'.repeat(6));
 
@@ -195,6 +210,7 @@ console.log('\n── Teste · link direto para estação 1.6.208 (' + ARQ + ') 
     const pw = c.F.paywalls.length;
     await c.F.login(perfil);
     confere(c.tela() === 's-dashboard', perfil + ' sem estacao: painel', c.tela());
+    confere(telas(c.F) === 's-dashboard', perfil + ' sem estacao: sequência de telas igual à de antes (só o painel)', telas(c.F));
     confere(c.F.loads.length === 0 && c.F.paywalls.length === pw, perfil + ' sem estacao: nenhum loadStation nem paywall');
   }
   await c.F.login('trial_exhausted');
@@ -217,6 +233,7 @@ console.log('\n── Teste · link direto para estação 1.6.208 (' + ARQ + ') 
   confere(o && !Object.keys(o).some((k) => /estacao/.test(k)) && !Object.values(o).some((v) => String(v).includes(FULL)), 'atribuição: estacao não vai a nenhum campo', JSON.stringify(o));
   await c.F.login('subscriber');
   confere(JSON.stringify(ultimo(c.F)) === JSON.stringify([FULL, false, false]), 'não logado → login assinante: loadStation(id,false,false)', JSON.stringify(c.F.loads));
+  confere(semPainel(c.F) && c.tela() === 's-brief', 'não logado → login assinante: login > estação, sem painel no meio', telas(c.F));
   confere(c.F.ls() === null, 'pendente apagado depois de usado');
   // 3. consumido uma vez so
   await c.F.login('subscriber');
@@ -237,6 +254,10 @@ for (const [perfil, id, esperaLoad, esperaPw, nome] of [
   const l = ultimo(c.F);
   if (esperaLoad) confere(l && l[0] === id && l[2] === false, nome, JSON.stringify(c.F.loads));
   else confere(c.F.loads.length === 0, nome + ' (sem loadStation)', JSON.stringify(c.F.loads));
+  if (esperaLoad) confere(semPainel(c.F) && c.tela() === 's-brief', nome + ' (direto, sem painel antes)', telas(c.F));
+  if (esperaPw === 'locked_station') confere(semPainel(c.F) && c.tela() === 's-access-required', nome + ' (direto, sem painel antes)', telas(c.F));
+  if (esperaPw === 'locked_station') { const v = c.F.voltar(); confere(v === 's-dashboard', nome + ' → Voltar: painel, nunca login', v); }
+  if (esperaLoad || esperaPw === 'locked_station') confere(c.F.saudacao() === ', teste', perfil + ': painel carregado por baixo', String(c.F.saudacao()));
   if (esperaPw) confere(c.F.paywalls[c.F.paywalls.length - 1] === esperaPw, nome + ' (modo ' + esperaPw + ')', JSON.stringify(c.F.paywalls));
   else confere(c.F.paywalls.length === 0, perfil + ': nenhum paywall', JSON.stringify(c.F.paywalls));
   confere(c.F.ls() === null, perfil + ': pendente consumido');
@@ -273,6 +294,8 @@ for (const [perfil, id, esperaLoad, esperaPw, nome] of [
   confere(JSON.parse(c.F.ls()).id === '', 'id inválido: guardado como id vazio');
   await c.F.login('subscriber');
   confere(c.F.loads.length === 0 && c.tela() === 's-select' && c.aviso() === AVISO, 'id inválido: acervo + aviso, sem loadStation', c.tela() + ' / ' + c.aviso());
+  confere(telas(c.F) === 's-select', 'id inválido: direto ao acervo, sem painel antes', telas(c.F));
+  confere(c.F.saudacao() === ', teste', 'id inválido: painel carregado por baixo', String(c.F.saudacao()));
   confere(c.porId().length === 0, 'id inválido: nem consulta o banco');
 }
 for (const perfil of ['subscriber', 'trial']) {
@@ -280,6 +303,7 @@ for (const perfil of ['subscriber', 'trial']) {
   await c.F.login(perfil);
   confere(c.F.loads.length === 0 && c.F.paywalls.length === 0, perfil + ' + inexistente/inativa: sem loadStation nem paywall', JSON.stringify(c.F.paywalls));
   confere(c.tela() === 's-select' && c.aviso() === AVISO, perfil + ' + inexistente/inativa: acervo + aviso', c.tela());
+  confere(telas(c.F) === 's-select', perfil + ' + inexistente/inativa: direto ao acervo, sem painel antes', telas(c.F));
 }
 
 // 8. Pendente expirado (31 min) e lixo no storage: fluxo normal, apagado
@@ -287,6 +311,7 @@ for (const perfil of ['subscriber', 'trial']) {
   const c = await carregar({ semente: fresco(FULL, 31) });
   await c.F.login('subscriber');
   confere(c.F.loads.length === 0 && c.tela() === 's-dashboard' && c.aviso() === '', 'pendente expirado: painel normal, sem loadStation nem aviso');
+  confere(telas(c.F) === 's-dashboard', 'pendente expirado: sequência de telas de antes', telas(c.F));
   confere(c.F.ls() === null, 'pendente expirado: apagado');
   const d = await carregar({ semente: '{quebrado' });
   await d.F.login('subscriber');
@@ -327,6 +352,35 @@ for (const [perfil, id, entra, pw, nome] of [
   await c.F.login(perfil);
   confere(entra ? (ultimo(c.F) && ultimo(c.F)[0] === id) : c.F.loads.length === 0, nome, JSON.stringify(c.F.loads));
   if (pw) confere(c.F.paywalls[c.F.paywalls.length - 1] === pw, nome + ' (modo)', JSON.stringify(c.F.paywalls));
+  if (pw === 'locked_station') { const v = c.F.voltar(); confere(v === 's-dashboard', nome + ' → Voltar: painel', v); }
+}
+
+// 11. v1.6.209: a estacao nao abriu (fetch falhou): o logado nunca fica na tela de login, cai no painel
+{
+  const c = await carregar({ semente: fresco(FULL), loadFalha: true });
+  await c.F.login('subscriber');
+  confere(c.F.loads.length === 1 && c.tela() === 's-dashboard', 'loadStation não abriu: cai no painel, não fica no login', telas(c.F));
+  const t = await carregar({ semente: fresco(DEMO), loadFalha: true });
+  await t.F.login('trial');
+  confere(t.F.loads.length === 1 && t.tela() === 's-dashboard', 'trial, loadStation não abriu: cai no painel', telas(t.F));
+}
+
+// 11b. v1.6.209: o Voltar do locked_station aberto no acervo continua voltando ao acervo
+{
+  const c = await carregar();
+  await c.F.login('trial');
+  c.F.lockedDe('s-select');
+  const v = c.F.voltar();
+  confere(v === 's-select', 'locked_station a partir do acervo → Voltar: acervo, como antes', v);
+}
+
+// 12. v1.6.209: modo mudou durante a consulta (troca de conta): fluxo normal, painel
+{
+  const c = await carregar({ semente: fresco(FULL) });
+  const f0 = c.w.fetch;
+  c.w.fetch = async (url) => { if (/stations_catalog/.test(String(url))) c.w.__accessMode = 'admin'; return f0(url); };
+  await c.F.login('subscriber');
+  confere(c.F.loads.length === 0 && c.tela() === 's-dashboard', 'modo mudou no meio: sem loadStation, painel', telas(c.F));
 }
 
 console.log('\n   ' + ok + ' ok, ' + falhas + ' falha(s)');
