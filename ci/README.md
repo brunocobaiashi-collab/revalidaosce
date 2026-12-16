@@ -20,6 +20,26 @@ node ci/run-all.mjs
 Código de saída 1 = algum portão reprovou. Cada portão roda em processo próprio,
 então uma rodada mostra todos os problemas de uma vez.
 
+## Todos os testes: `run-tests.mjs`
+
+Além dos 12 portões, há os testes de cada versão (`ci/test-*.mjs`) e as suítes do
+gerador (`ci/engine/test-*.js`). Um comando roda todos, cada um em processo próprio:
+
+```bash
+node ci/run-tests.mjs
+```
+
+Sai com código 1 se algum falhar e lista quais; a saída de um teste só aparece se ele
+falhar. Roda 2 por vez (vários montam o simulador em jsdom e demoram); `TESTES_PARALELOS=1`
+roda em série. Não é portão: o `run-all.mjs` e o workflow do GitHub não o chamam.
+
+**Regra do "pelo menos".** Teste de versão confere que o arquivo está **pelo menos** na
+versão em que a funcionalidade entrou, comparando por partes numéricas (`peloMenos`, em
+`ci/lib/versao.mjs`), nunca "igual a". Teste que exige a versão exata falha na versão
+seguinte, e teste que falha sempre deixa de avisar. As suítes do gerador seguem a mesma
+regra pelo `P.expect()` de `ci/engine/_paths.js`: rodadas sozinhas, aceitam um engine na
+versão da suíte ou depois; com `EXPECT_VERSION` (o que o portão 6 passa), exigem a igualdade.
+
 ## Os portões
 
 | # | Arquivo | O que prova | Incidente que motivou |

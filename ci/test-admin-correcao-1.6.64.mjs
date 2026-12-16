@@ -23,6 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { peloMenos } from './lib/versao.mjs';
 
 const ARQ = 'simulador/admin.html';
 let ok = 0, falhas = 0;
@@ -75,12 +76,19 @@ await espera(400);
 const w = dom.window, d = w.document;
 const $ = (id) => d.getElementById(id);
 confere(erros.length === 0, 'admin.html carrega sem exceção', erros[0]);
-confere(w.APP_VERSION && w.APP_VERSION.version === '1.6.64', 'admin 1.6.64');
+confere(w.APP_VERSION && peloMenos(w.APP_VERSION.version, '1.6.64'), 'admin pelo menos 1.6.64', w.APP_VERSION && w.APP_VERSION.version);
 confere(['montarBlocoCorrecoes', 'registrarCorrecaoAuto', 'mostrarCorrecaoAutoNoForm', 'confirmaAtivacaoRevisor', 'engineVersao']
   .every((f) => typeof w[f] === 'function'), 'funções novas presentes');
 
 // ── (v) versão do engine à vista ─────────────────────────────────────────────
-confere(ENGINE_ARQ && $('hdr-versoes') && $('hdr-versoes').textContent === 'admin 1.6.64 · engine ' + ENGINE_ARQ, '(v) cabeçalho: admin e engine', $('hdr-versoes') && $('hdr-versoes').textContent);
+{
+  // Formato "admin X · engine Y": X é a versão do admin carregado e Y a do station-engine.js,
+  // cada uma pelo menos a da 1.6.64 (admin 1.6.64, engine 1.4.11).
+  const hv = $('hdr-versoes') && $('hdr-versoes').textContent;
+  const m = typeof hv === 'string' && hv.match(/^admin (\d+(?:\.\d+)*) · engine (\d+(?:\.\d+)*)$/);
+  confere(ENGINE_ARQ && m && m[1] === (w.APP_VERSION && w.APP_VERSION.version) && peloMenos(m[1], '1.6.64')
+    && m[2] === ENGINE_ARQ && peloMenos(m[2], '1.4.11'), '(v) cabeçalho: admin e engine', hv);
+}
 confere($('app-version-tag').textContent.includes('engine ' + ENGINE_ARQ), '(v) rodapé com a versão do engine');
 confere($('gen-engine-ver') && $('gen-engine-ver').textContent.includes('engine ' + ENGINE_ARQ)
   && $('gen-engine-ver').closest('#gen-step-1'), '(v) janela Gerar com IA, perto do botão de gerar');
