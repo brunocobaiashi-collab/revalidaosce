@@ -16,28 +16,40 @@
      transport_type:'beacon' garante o envio do hit de conversão mesmo com o
      redirect imediato do magic link (auto-login pós-compra). -->
 <script>window.RO_GTAG_CONFIG = { 'transport_type': 'beacon' };</script>
-<script src="/consent.js?v=2" data-sem-banner></script>
+<script src="/consent.js?v=3" data-sem-banner></script>
 <script>
-  // ── Evento de conversão "Compra" (Google Ads) ──────────────────────────
-  // Só com consentimento: dispara se a pessoa já aceitou antes (o aceite vale para
-  // todo o site). Esta página não mostra banner, porque redireciona sozinha.
-  // transaction_id = order da Kiwify (query string) → Google deduplica se a
-  // página for recarregada ou revisitada com o mesmo pedido.
-  (function(){
-    try{
-      if(!window.RoConsent) return;
-      window.RoConsent.quandoAceitar(function(){
-        var qp = new URLSearchParams(window.location.search);
-        var txid = qp.get('order_code') || qp.get('order_ref') || qp.get('order_id') || '';
-        window.gtag('event', 'conversion', {
-          'send_to': 'AW-18306871741/QuYTCMHDyswcEL3jsplE',
-          'value': 197.0,  // 06/09/2026: preço novo (era 97)
-          'currency': 'BRL',
-          'transaction_id': txid
+  function aceitaPublicidade(){
+    try { return window.RoConsent?.aceito() === true; }
+    catch (_) { return false; }
+  }
+
+  // Devolve uma promessa que nunca falha: resolve quando a tag confirma o envio
+  // ou em até 1 s. Sem envio (sem aceite, sem confirmação, sem tag), resolve na hora.
+  // A espera curta evita perder o evento se o gtag.js ainda não carregou quando o
+  // redirecionamento do auto-login acontece.
+  function registrarCompra(compra){
+    return new Promise(function(fim){
+      try {
+        if (!aceitaPublicidade() || !compra || typeof compra.id !== 'string' ||
+            !/^[a-zA-Z0-9_-]{6,128}$/.test(compra.id) ||
+            !Number.isSafeInteger(compra.cents) || compra.cents <= 0) return fim();
+        var enviado = false;
+        window.RoConsent.quandoAceitar(function(){
+          if (!aceitaPublicidade() || typeof window.gtag !== 'function') return;
+          enviado = true;
+          window.gtag('event', 'conversion', {
+            'send_to': 'AW-18306871741/QuYTCMHDyswcEL3jsplE',
+            'value': compra.cents / 100,
+            'currency': 'BRL',
+            'transaction_id': compra.id,
+            'event_callback': function(){ fim(); }
+          });
         });
-      });
-    }catch(_e){}
-  })();
+        if (!enviado) return fim();
+        setTimeout(fim, 1000);
+      } catch (_) { fim(); /* A medição é opcional. */ }
+    });
+  }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -170,10 +182,6 @@ async function checkAndSetup(){
   var orderId = p.orderCode;   // order_code || order_id — o que a Kiwify anexar
   var email = p.email;
 
-  // ── DIAGNÓSTICO (útil no 1º teste de compra) ──────────────────────────────
-  // Revela EXATAMENTE o que a Kiwify anexa na URL. Se não vier order_id/order_code,
-  // é preciso configurar o parâmetro no painel da Kiwify (ver instruções do dev).
-  console.log('[obrigado] query recebida da Kiwify:', window.location.search || '(vazio)');
   if(!orderId) console.warn('[obrigado] Sem order_id/order_code na URL — auto-login sem atrito indisponível; usando fluxo por e-mail.');
 
   // Show loading state
@@ -188,12 +196,14 @@ async function checkAndSetup(){
   if(orderId){
     for(var i = 0; i < 8; i++){
       try{
+        var medir = aceitaPublicidade();
         var res = await fetch(
-          SUPA_URL + '/functions/v1/quick-api?autologin_claim=1&order=' + encodeURIComponent(orderId),
+          SUPA_URL + '/functions/v1/quick-api?autologin_claim=1&order=' + encodeURIComponent(orderId) + (medir ? '&confirmar_compra=1' : ''),
           { headers: { 'apikey': SUPA_KEY } }
         );
         var data = await res.json();
         if(data && data.ok && data.magic_link){
+          if (medir) await registrarCompra(data.compra);
           window.location.href = data.magic_link;   // logado, sem clique
           return;
         }
