@@ -27,6 +27,9 @@ const SE = load(P.ENGINE);
 // 1.4.15: tambem o campo 'verboFaltando' (segunda acao faltando numa faixa); null sai antes da comparacao.
 const semComposto = (m) => { const o = Object.assign({}, m); if (o.verboFaltando === null) delete o.verboFaltando; if (o.composto === false) delete o.composto; return o; };
 const REF = load(P.base('1.4.10'));
+// 1.4.16: os três casos das 19:10 (seção 2) passam a ser lidos inteiros ("A ou B dos N"): sem lacuna e sem o
+// faixas_suspeita. Lista e motivo em _total-intervalo-1.4.16.js; com motor anterior à 1.4.16, nada muda aqui.
+const TI = require('./_total-intervalo-1.4.16').para(SE);
 // 1.4.12: os prompts mudaram de proposito (blocos aditivos do item obrigatorio). Aqui eles sao comparados
 // SEM esses blocos (SP); a prova estrita dos blocos esta em test-obrigatorio-1.4.12.js.
 // 1.4.13: SP tambem desfaz a regra g nova do buildSys1 e o acrescimo da regra 8 do buildSysAudit (pedido
@@ -144,12 +147,14 @@ async function auditar(eng, st, resp) {
     const refPre = REF.preValidate(st, PEP_OK, 'Intermediário');
     ok(J(REF.mapaFaixas(it).lacunas) === J(lac) && cat(refPre, 'faixas_lacuna').length === 1 && sev(refPre[0]) === 'high',
        '2. ' + rot + ': reproduz na 1.4.10 (faixas_lacuna HIGH, lacunas ' + J(lac) + ')', J([REF.mapaFaixas(it), refPre]));
-    ok(J(semComposto(SE.mapaFaixas(it))) === J(REF.mapaFaixas(it)), '2. ' + rot + ': mapaFaixas não mudou (o caso não é corrigido neste PR)');
+    ok(TI.ehTI(it) === TI.vale, '2. ' + rot + ': declarado em _total-intervalo-1.4.16.js (a partir da 1.4.16)');
+    ok(J(semComposto(SE.mapaFaixas(it))) === J(TI.refTI(it, REF.mapaFaixas(it))),
+       '2. ' + rot + (TI.vale ? ': 1.4.16: mapaFaixas da 1.4.10 sem a lacuna (corrigido pelo intervalo antes de "N dos N")' : ': mapaFaixas não mudou (o caso não é corrigido neste PR)'), J(SE.mapaFaixas(it)));
     const pre = SE.preValidate(st, PEP_OK, 'Intermediário');
     const w = SE.softWarnings(st, 'Intermediário');
     ok(pre.length === 0 && !pre.some((i) => sev(i) === 'high'), '2. ' + rot + ': nenhum HIGH no preValidate', J(pre));
-    ok(w.every((x) => x.category === 'faixas_suspeita' && x.severity === 'warn') && w.length === 1,
-       '2. ' + rot + ': no máximo o aviso faixas_suspeita', J(w));
+    ok(w.every((x) => x.category === 'faixas_suspeita' && x.severity === 'warn') && w.length === (TI.vale ? 0 : 1),
+       '2. ' + rot + (TI.vale ? ': 1.4.16: nenhum aviso (o faixas_suspeita da lacuna falsa some)' : ': no máximo o aviso faixas_suspeita'), J(w));
     ok(SE.achadosParaCorrecao({ status: 'OK', issues: pre, warnings: w }).length === 0, '2. ' + rot + ': achadosParaCorrecao vazio');
     const { r, calls } = await gerar(SE, [IT1, it], [AUD_OK]);
     ok(calls.length === 3 && !calls.some(ehReparo) && r.audit.status === 'OK' && J(r.repair) === '{"aplicada":false}'

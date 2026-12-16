@@ -21,7 +21,7 @@ import { ler, relatorio } from './lib/html.mjs';
 
 const ARQUIVO = 'simulador/station-engine.js';
 const DIR = 'ci/engine';
-const SUITES = ['test-regressao.js', 'test-ancora.js', 'test-audit-budget.js', 'test-area-canonica.js', 'test-binario-conjuntivo.js', 'test-parcial-exata.js', 'test-diagnostico-gabarito.js', 'test-impresso-fora-do-nivel.js', 'test-alergia-roteiro.js', 'test-coerencia-1.4.7.js', 'test-correcao-1.4.8.js', 'test-faixas-1.4.9.js', 'test-truncamento-1.4.10.js', 'test-faixas-aviso-1.4.11.js', 'test-obrigatorio-1.4.12.js', 'test-pedido-generico-1.4.13.js', 'test-faixas-compostas-1.4.14.js', 'test-verbo-faltando-1.4.15.js'];
+const SUITES = ['test-regressao.js', 'test-ancora.js', 'test-audit-budget.js', 'test-area-canonica.js', 'test-binario-conjuntivo.js', 'test-parcial-exata.js', 'test-diagnostico-gabarito.js', 'test-impresso-fora-do-nivel.js', 'test-alergia-roteiro.js', 'test-coerencia-1.4.7.js', 'test-correcao-1.4.8.js', 'test-faixas-1.4.9.js', 'test-truncamento-1.4.10.js', 'test-faixas-aviso-1.4.11.js', 'test-obrigatorio-1.4.12.js', 'test-pedido-generico-1.4.13.js', 'test-faixas-compostas-1.4.14.js', 'test-verbo-faltando-1.4.15.js', 'test-total-intervalo-1.4.16.js'];
 
 // Uma linha por baseline. Baseline nova entra aqui no mesmo commit em que entra no diretório.
 const BASELINES = {
@@ -42,6 +42,7 @@ const BASELINES = {
   'station-engine.1.4.12.js':    '5624c67c7bf0b17c3729973bf5d20c7d4e18a02f0b06f00f7be85d19feb0cc00', // 2fac1d2
   'station-engine.1.4.13.js':    'be30639dfb4af7359103a44b7894b201809f3d0b02086d712ca91fada6a1e63b', // ade8e8e
   'station-engine.1.4.14.js':    '3ee582b29604f2a243ed6df0567599e939630961072c345d8b9340847280785d', // 1446175
+  'station-engine.1.4.15.js':    '1b155954d689101f34e35f779f9936a48ed2b2e8c37ac6bdc901d8ec98d48f2d', // 0fe1e76
 };
 
 const erros = [];

@@ -424,13 +424,38 @@
      • Nao muda: os quatro prompts (byte a byte iguais a 1.4.14), REPARO_AVISOS, REPARO_CATEGORIAS,
        achadosParaCorrecao, preValidate, modelos, sem temperature, orcamentos, soma 10.0, status pending.
        ENGINE_VERSION 1.4.15.
+   TOTAL "DOS N SUBITENS" E INTERVALO "X A Y" (2026-12-15, pedido do Orquestrador). As 5 estacoes ancora de
+   15/12 (motor 1.4.15) sairam com 20 avisos de qualidade, cerca de 15 alarmes falsos do leitor de limiar sobre
+   criterios corretos. Defeito antigo (ja na 1.4.13), mais frequente com o gerador que escreve o total depois do
+   limiar ("dos sete subitens"). So o leitor de limiar das faixas (_faixaValores) muda.
+     • Total depois do limiar: em "dois ou menos dos sete subitens" a regra "N ou menos" lia 0-2 e deixava
+       "# dos sete subitens"; antes do consumidor do fim, "N + substantivo de contagem" lia "sete subitens" como 7
+       (sobreposicao falsa em 7). O mesmo em "nenhuma das duas acoes" (2). Agora o total citado depois de um
+       limiar ja lido, ou de "nenhum/nenhuma" ("# | nenhum dos|das|de [os|as] N [substantivo de contagem]"), e
+       consumido logo depois das regras de limiar, antes das que leem numero solto ("os N", verbo + N,
+       "N subitens"). O consumidor do fim continua.
+     • Intervalo: em "um ou dois dos quatro" e "tres a cinco dos oito" a regra "N dos N" rodava antes da de
+       intervalo, lia "dois dos quatro" (2) ou "cinco dos oito" (5) e a outra ponta sobrava sem leitura (lacuna
+       falsa). As regras de intervalo ("entre N e N", "N a N", "N ou N", "N-N") rodam agora antes de "N dos N";
+       sem intervalo, "dois dos tres" segue lido como 2.
+     • Continua ilegivel o numero que conta outra coisa ("interpreta os 2 blocos", "apenas 1 dos blocos"), e
+       continuam os avisos de criterio composto (1.4.14), de segunda acao faltando (1.4.15) e de "nao foi
+       possivel ler". Defeito real segue pego ("dois a quatro dos sete" contra "dois ou menos dos sete":
+       sobreposicao em 2).
+     • Muda de proposito a classe "A ou B dos N" por extenso que a 1.4.11 registrou como alarme falso nao
+       corrigido ("realiza um ou dois dos tres itens" e outros dois, lacunas falsas): agora lida inteira, sem
+       lacuna nem faixas_suspeita.
+     • Nao muda: as outras regras de _faixaValores, mapaFaixas (campos e ordem), softWarnings, preValidate, os
+       quatro prompts (byte a byte iguais a 1.4.15), REPARO_AVISOS, REPARO_CATEGORIAS, achadosParaCorrecao,
+       correcao automatica, modelos, sem temperature, orcamentos, soma 10.0, status pending.
+       ENGINE_VERSION 1.4.16.
    ════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   var NL = '\n';
   // Versionamento do engine (disciplina do projeto: todo arquivo entregue incrementa versao).
-  var ENGINE_VERSION = '1.4.15'; // 2026-12-15 — segunda acao faltando numa faixa; limiar_sobreposto fora do composto
+  var ENGINE_VERSION = '1.4.16'; // 2026-12-15 — total "dos N subitens" e intervalo "X a Y" no leitor de limiar
   // Orcamentos de SAIDA da geracao (1.4.10). O modelo de geracao padrao do admin (claude-opus-5) gasta
   // raciocinio no mesmo orcamento da saida: em 08/12 a Call 2 bateu nos 8000 e a correcao chegou a 5237
   // de 6000. So gasta o que usar.
@@ -1855,9 +1880,16 @@
       [new RegExp(B + '(?:ate|no maximo|<=) ?' + N + F, 'g'), function (m) { add(0, _numF(m[2])); }],
       [new RegExp(B + 'menos de ' + N + F, 'g'), function (m) { add(0, _numF(m[2]) - 1); }],
       [new RegExp(B + 'mais de ' + N + F, 'g'), function (m) { add(_numF(m[2]) + 1, total); }],
-      [new RegExp(B + N + ' (?:dos|das|de) (?:os |as )?' + N + F, 'g'), um],
+      // 1.4.16: intervalo antes de "N dos N". Em "um ou dois dos quatro" e "tres a cinco dos oito", "N dos N"
+      // lia "dois dos quatro" (2) e a outra ponta sobrava sem leitura. Sem intervalo, "dois dos tres" segue 2.
       [new RegExp(B + 'entre ' + N + ' e ' + N + F, 'g'), faixa],
       [new RegExp(B + N + '(?: a | ou | ?- ?)' + N + F, 'g'), faixa],
+      [new RegExp(B + N + ' (?:dos|das|de) (?:os |as )?' + N + F, 'g'), um],
+      // 1.4.16: o total citado depois de um limiar ja lido ("dois ou menos # dos sete subitens") ou de
+      // "nenhum/nenhuma" ("nenhuma das duas acoes") e consumido aqui, antes das regras que leem numero solto
+      // ("os N", verbo + N, "N subitens"), que o liam como outro limiar. Nao le numero; "nenhum" fica para a
+      // regra dele, adiante. O consumidor do fim continua.
+      [new RegExp('(#\\s+|(?:^|[^a-z0-9#])(?:nenhum|nenhuma)\\s+)(?:dos|das|de)\\s+(?:os |as )?' + N + '(?:\\s+' + FAIXA_NOMES_RX + ')?' + F, 'g'), function () {}, 'consome'],
       [new RegExp(B + '(?:todos|todas) (?:os|as) ' + N + F, 'g'), um],
       [new RegExp(B + '(?:apenas|somente|so|exatamente|unicamente) ' + N + F, 'g'), um],
       [new RegExp(B + '(?:os|as) ' + N + F, 'g'), um],
@@ -1870,8 +1902,9 @@
       [new RegExp('(#)\\s+(?:dos|das|de)\\s+(?:os |as )?' + N + F, 'g'), function () {}]
     ];
     regras.forEach(function (r, ir) {
-      // Toda regra le numero, menos as tres ultimas ("todos/ambos", "nenhum" e o consumidor "dos N").
-      var leNumero = ir < regras.length - 3;
+      // Toda regra le numero, menos as tres ultimas ("todos/ambos", "nenhum" e o consumidor "dos N") e o
+      // consumidor do total (1.4.16, marcado 'consome').
+      var leNumero = ir < regras.length - 3 && r[2] !== 'consome';
       t = t.replace(r[0], function () {
         var m = Array.prototype.slice.call(arguments, 0, -2);
         var off = arguments[arguments.length - 2], str = arguments[arguments.length - 1];

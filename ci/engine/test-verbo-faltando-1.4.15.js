@@ -60,6 +60,9 @@ if (process.env.VERBO_ESPIAO_SAIDA && require.main !== module) {
 function load(p) { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(p, 'utf8'), c); return c.StationEngine; }
 const SE = load(P.ENGINE);
 const REF = load(P.base('1.4.14'));
+// 1.4.16: itens da classe "A ou B dos N" (1.4.11 e N5 da 1.4.14) passam a ser lidos inteiros, sem a lacuna falsa
+// e sem o faixas_suspeita dela. Lista e motivo em _total-intervalo-1.4.16.js; com motor anterior à 1.4.16, nada muda.
+const TI = require('./_total-intervalo-1.4.16').para(SE);
 
 let pass = 0, fail = 0;
 function ok(cond, nome, extra) {
@@ -326,7 +329,7 @@ const NEG = [
     for (const it of itens.values()) {
       let mf, ref;
       try { mf = SE.mapaFaixas(it); ref = REF.mapaFaixas(it); } catch (e) { difMf.push('lança: ' + e.message); continue; }
-      if (J(mf.aplica ? semVF(mf) : mf) !== J(ref)) difMf.push(J([it.crit_adeq, mf, ref]));
+      if (J(mf.aplica ? semVF(mf) : mf) !== J(TI.refTI(it, ref))) difMf.push(J([it.crit_adeq, mf, ref])); // 1.4.16: declarados sem a lacuna
       if (mf.verboFaltando) { if (VF_ANTIGOS.indexOf(chave(it)) >= 0) vfVistos.add(chave(it)); else vfNovo.push(chave(it)); }
       else if (mf.aplica && mf.verboFaltando !== null) difMf.push('sem verboFaltando: ' + J(mf));
     }
@@ -348,7 +351,8 @@ const NEG = [
       const somem = wr.filter((x) => x.category === 'limiar_sobreposto' && lsRots.some((r) => x.message.indexOf('Item "' + r + '"') === 0));
       cl.forEach((it) => { if (it && SE.mapaFaixas(it).composto && somem.some((x) => x.message.indexOf('Item "' + (it.text || '') + '"') === 0)) lsVistos.add(chave(it)); });
       if (cat(w, 'limiar_sobreposto').some((x) => lsRots.some((r) => x.message.indexOf('Item "' + r + '"') === 0))) difW.push('limiar_sobreposto em item composto');
-      if (J(w.filter((x) => !ehVF(x))) !== J(wr.filter((x) => somem.indexOf(x) < 0))) difW.push(J([w, wr]).slice(0, 400));
+      const ti = TI.avisoTI(st); // 1.4.16: o faixas_suspeita da lacuna falsa dos itens declarados some
+      if (J(w.filter((x) => !ehVF(x))) !== J(wr.filter((x) => somem.indexOf(x) < 0 && !ti(x)))) difW.push(J([w, wr]).slice(0, 400));
     }
     ok(difW.length === 0, 'D. softWarnings da 1.4.15 = 1.4.14 em ' + ests.size + ' estações (salvo o aviso novo e o limiar_sobreposto dos compostos)', difW.slice(0, 2).join('; '));
     ok(J([...lsVistos].sort()) === J(LS_ANTIGOS.slice().sort()), 'D. o limiar_sobreposto some exatamente nos ' + LS_ANTIGOS.length + ' compostos declarados', J([...lsVistos]));
