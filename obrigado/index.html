@@ -23,21 +23,32 @@
     catch (_) { return false; }
   }
 
+  // Devolve uma promessa que nunca falha: resolve quando a tag confirma o envio
+  // ou em até 1 s. Sem envio (sem aceite, sem confirmação, sem tag), resolve na hora.
+  // A espera curta evita perder o evento se o gtag.js ainda não carregou quando o
+  // redirecionamento do auto-login acontece.
   function registrarCompra(compra){
-    try {
-      if (!aceitaPublicidade() || !compra || typeof compra.id !== 'string' ||
-          !/^[a-zA-Z0-9_-]{6,128}$/.test(compra.id) ||
-          !Number.isSafeInteger(compra.cents) || compra.cents <= 0) return;
-      window.RoConsent.quandoAceitar(function(){
-        if (!aceitaPublicidade()) return;
-        window.gtag('event', 'conversion', {
-          'send_to': 'AW-18306871741/QuYTCMHDyswcEL3jsplE',
-          'value': compra.cents / 100,
-          'currency': 'BRL',
-          'transaction_id': compra.id
+    return new Promise(function(fim){
+      try {
+        if (!aceitaPublicidade() || !compra || typeof compra.id !== 'string' ||
+            !/^[a-zA-Z0-9_-]{6,128}$/.test(compra.id) ||
+            !Number.isSafeInteger(compra.cents) || compra.cents <= 0) return fim();
+        var enviado = false;
+        window.RoConsent.quandoAceitar(function(){
+          if (!aceitaPublicidade() || typeof window.gtag !== 'function') return;
+          enviado = true;
+          window.gtag('event', 'conversion', {
+            'send_to': 'AW-18306871741/QuYTCMHDyswcEL3jsplE',
+            'value': compra.cents / 100,
+            'currency': 'BRL',
+            'transaction_id': compra.id,
+            'event_callback': function(){ fim(); }
+          });
         });
-      });
-    } catch (_) { /* A medição é opcional. */ }
+        if (!enviado) return fim();
+        setTimeout(fim, 1000);
+      } catch (_) { fim(); /* A medição é opcional. */ }
+    });
   }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -192,7 +203,7 @@ async function checkAndSetup(){
         );
         var data = await res.json();
         if(data && data.ok && data.magic_link){
-          if (medir) registrarCompra(data.compra);
+          if (medir) await registrarCompra(data.compra);
           window.location.href = data.magic_link;   // logado, sem clique
           return;
         }
