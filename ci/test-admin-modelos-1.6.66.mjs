@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { peloMenos } from './lib/versao.mjs';
 
 const ARQ = 'simulador/admin.html';
 let ok = 0, falhas = 0;
@@ -68,8 +69,8 @@ const $ = (id) => d.getElementById(id);
 
 // ── (4) carrega e funções críticas ────────────────────────────────────────────
 confere(erros.length === 0, 'admin.html carrega sem exceção', erros[0]);
-confere(w.APP_VERSION && w.APP_VERSION.version === '1.6.66', 'admin 1.6.66');
-confere(d.querySelector('meta[name="app-version"]').getAttribute('content') === '1.6.66', 'meta app-version 1.6.66');
+confere(w.APP_VERSION && peloMenos(w.APP_VERSION.version, '1.6.66'), 'admin pelo menos 1.6.66', w.APP_VERSION && w.APP_VERSION.version);
+confere(peloMenos(d.querySelector('meta[name="app-version"]').getAttribute('content'), '1.6.66'), 'meta app-version pelo menos 1.6.66');
 for (const f of ['loadPending', 'saveStation', 'approveStation', 'loadUsers', 'runGenStation', 'priceFor', 'loadConsumo']) {
   confere(typeof w[f] === 'function', 'função crítica ' + f + ' existe');
 }
@@ -92,7 +93,10 @@ for (const id of ['gen-model', 'batch-model']) {
 }
 {
   const v = opcoes('aw-model');
-  confere(!v.includes('claude-opus-5-5') && !v.includes('claude-fable-5-2'), '#aw-model intocado (sem as opções novas)', v);
+  // Na 1.6.66 o #aw-model ficava intocado; desde a 1.6.67 (PR #69, decisão de produto) o padrão é
+  // claude-opus-5-5. As opções antigas continuam oferecidas.
+  confere(padrao('aw-model') === 'claude-opus-5-5', '#aw-model padrão claude-opus-5-5 (desde a 1.6.67)', padrao('aw-model'));
+  confere(['claude-opus-4-8', 'claude-fable-5', 'claude-sonnet-4-6'].every((m) => v.includes(m)), '#aw-model continua com as opções antigas (opus-4-8, fable-5, sonnet-4-6)', v);
 }
 const rotulo = (id, val) => { const o = Array.from($(id).options).find((x) => x.value === val); return o ? o.textContent.trim() : ''; };
 confere(rotulo('gen-model', 'claude-opus-5') === 'Opus 5 (padrão, legado)', 'rótulo Opus 5 (padrão, legado)', rotulo('gen-model', 'claude-opus-5'));

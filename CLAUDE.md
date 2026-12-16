@@ -21,6 +21,10 @@ comunicação, comentário de código e mensagem de commit em português do Bras
 6. **Medir antes de teorizar.** Erro real do console, log, consulta ao banco — depois
    a correção. Hipótese sem dado já quase custou um revert errado.
 7. Na dúvida sobre o que foi pedido, pergunte. Não amplie o escopo por conta própria.
+8. **Conector antes de trabalho manual.** Em qualquer tarefa, se existir um conector ou
+   ferramenta que ajude (Supabase, Vercel, Sentry, Resend, Search Console via Rampify,
+   GitHub…), use ou sugira ao Bruno antes de pedir print ou trabalho manual. Regra de base
+   do projeto, pedida por ele em 11/12/2026.
 
 ## Mapa do repositório
 
@@ -73,6 +77,8 @@ quebrado aqui custa cliente.
    node ci/run-all.mjs
    ```
    Saída 1 = reprovou. Corrigir a causa; nunca afrouxar o portão para passar.
+   Rodar também `node ci/run-tests.mjs` (todos os `ci/test-*.mjs` e `ci/engine/test-*.js`).
+   Teste de versão novo confere a versão com "pelo menos", nunca "igual a".
 2. Subir a versão de todo arquivo alterado em `simulador/`: `APP_VERSION.version`,
    `APP_VERSION.date`, `APP_VERSION.notes` e a `<meta name="app-version">`, todos
    iguais.

@@ -17,7 +17,7 @@ import { JSDOM, VirtualConsole, CookieJar } from 'jsdom';
 const CONSENT = fs.readFileSync(process.argv[2] || 'consent.js', 'utf8');
 const TITULO = 'Sua privacidade';
 const CORPO = 'Usamos cookies para entender como você chegou até aqui e melhorar a nossa divulgação. Recusar não muda nada no simulador. Política de privacidade';
-const HREF = 'https://revalidaosce.com.br/politica-privacidade.html#cookies';
+const HREF = 'https://www.revalidaosce.com.br/politica-privacidade.html#cookies';
 const ESTILOS = ['color', 'background-color', 'border', 'border-color', 'font-weight', 'font-size', 'padding', 'min-width', 'border-radius'];
 
 let ok = 0, falhas = 0;
