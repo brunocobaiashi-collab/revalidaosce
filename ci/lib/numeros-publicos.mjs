@@ -9,6 +9,7 @@
 // - Vitrine (index.html, planos.html) usa piso: "mais de N", N = piso do JSON.
 // - Número exato só no FAQ e no Quem somos, sempre com a data (mês e ano).
 // - Preço mensal único em todas as páginas.
+// - Número de quem refaz estação (landing): os quatro números e o mês do JSON (17/12/2026).
 
 export const ANTIGOS = [74, 177, 251, 236, 161];
 // "PEP oficial": o PEP das estações de curadoria não é oficial (Bruno, 17/11/2026).
@@ -118,6 +119,33 @@ function faqDoJsonLd(dado, out = []) {
   return out;
 }
 
+/** Texto (sem tags, normalizado) dos elementos com data-numero="refazer"; null se não houver nenhum. */
+export function trechosRefazer(html) {
+  const re = /<([a-z][a-z0-9]*)\b[^>]*\bdata-numero\s*=\s*["']refazer["'][^>]*>([\s\S]*?)<\/\1>/gi;
+  const partes = [];
+  let m;
+  while ((m = re.exec(html))) partes.push(semTags(m[2]));
+  return partes.length ? norm(partes.join(' ')) : null;
+}
+
+/** Erros do número de refazer: faltou número ou mês do JSON, ou apareceu número que não é dele. */
+export function verificarRefazer(textoNorm, r) {
+  const erros = [];
+  const esperados = { repeticoes: r.repeticoes, candidatos: r.candidatos, primeira: r.primeira, ultima: r.ultima };
+  const nums = (textoNorm.match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.'));
+  for (const [chave, n] of Object.entries(esperados)) {
+    if (!nums.includes(String(n))) erros.push(`número de refazer: falta ${n} (${chave}) no texto marcado com data-numero="refazer"`);
+  }
+  const mes = dataPorExtenso(r.data);
+  if (!textoNorm.includes(mes)) erros.push(`número de refazer: falta a data "${mes}" na fonte`);
+  const ano = r.data.split('-')[0];
+  const permitidos = new Set([...Object.values(esperados).map(String), ano]);
+  for (const x of new Set(nums)) {
+    if (!permitidos.has(x)) erros.push(`número de refazer: ${x} não está no JSON (${[...permitidos].join(', ')})`);
+  }
+  return erros;
+}
+
 /**
  * paginas: [{ arquivo: 'index.html', html: '...' }]. cfg: o numeros-publicos.json.
  * Devolve lista de erros (strings). Vazia = aprovado.
@@ -182,6 +210,15 @@ export function verificar(paginas, cfg) {
         if (!dc || +dc[1] !== cfg.piso_total) err(`data-count do contador = ${dc ? dc[1] : 'ausente'}, esperado ${cfg.piso_total}`);
         if (!suf || suf[1] !== '+') err('contador sem data-suffix="+" (piso tem de aparecer como "N+")');
       }
+    }
+
+    // 3b. Número de quem refaz estação (landing, bloco "Resultado de quem treina", 17/12/2026).
+    // O texto dos elementos com data-numero="refazer" (destaque, frase e fonte) tem de trazer
+    // os quatro números do JSON e o mês por extenso; número que não é do JSON reprova.
+    // Elemento ausente não reprova: a seção pode sair um dia.
+    if (nome === 'index.html' && cfg.refazer) {
+      const txt = trechosRefazer(a.semComentario);
+      if (txt !== null) verificarRefazer(txt, cfg.refazer).forEach(err);
     }
 
     // 4. JSON-LD do FAQ bate com o texto visível
