@@ -5,7 +5,8 @@
 // Casos: o texto da landing de 12/11/2026 (commit dd9c4f1: 74/177/251) reprova;
 // frase proibida (com e sem acento, qualquer caixa); contador fora do piso;
 // piso errado; exato na vitrine; preço diferente; FAQ com exato sem data, com
-// número fora do JSON, com JSON-LD inválido ou divergente. E os casos bons passam.
+// número fora do JSON, com JSON-LD inválido ou divergente; número de quem refaz estação
+// trocado ou sem o mês (17/12/2026). E os casos bons passam.
 
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -89,6 +90,22 @@ export function autoteste(cfg, { silencioso = false } = {}) {
     `<h3>Quantas estações há?</h3><p>São ${FRASE_EXATA}.</p><script type="application/ld+json">` +
     JSON.stringify({ '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Quantas estações há?', acceptedAnswer: { text: 'Banco com 300 questões.' } }] }) +
     '</script>'), true, ['resposta diverge']);
+  // Número de quem refaz estação (bloco "Resultado de quem treina" da landing, 17/12/2026).
+  const REFAZER_OK = '<div class="res-num" data-numero="refazer">De 54% para 81%</div>' +
+    '<p class="res-txt" data-numero="refazer">É a nota média de quem refez a mesma estação: 54% na primeira tentativa e 81% na última. ' +
+    'São 184 casos de candidato que refez a mesma estação, de 34 candidatos.</p>' +
+    '<p class="res-fonte" data-numero="refazer">Dados do próprio simulador, dezembro de 2026. O número vale para a mesma estação refeita. Não é previsão de nota na prova.</p>';
+  caso('refazer com os números do JSON aprova', pg('index.html', INDEX_BOM + REFAZER_OK), false);
+  caso('refazer ausente aprova (a seção pode sair)', pg('index.html', INDEX_BOM), false);
+  caso('refazer com número trocado (81 → 85) reprova', pg('index.html', INDEX_BOM + REFAZER_OK.replace(/81%/g, '85%')), true,
+    ['falta 81', '85 não está no JSON']);
+  caso('refazer com candidatos trocados (34 → 43) reprova', pg('index.html', INDEX_BOM + REFAZER_OK.replace('de 34 candidatos', 'de 43 candidatos')), true,
+    ['falta 34', '43 não está no JSON']);
+  caso('refazer sem o mês reprova', pg('index.html', INDEX_BOM + REFAZER_OK.replace('dezembro de 2026', '2026')), true,
+    ['falta a data "dezembro de 2026"']);
+  caso('refazer com mês errado reprova', pg('index.html', INDEX_BOM + REFAZER_OK.replace('dezembro de 2026', 'novembro de 2026')), true,
+    ['falta a data "dezembro de 2026"']);
+
   // App: paywall do simulador 1.6.172, ao pé da letra.
   const PAYWALL_ANTIGO = "var _lockMsg = 'Esta estação faz parte do banco completo, exclusivo para assinantes. Assine para treinar sem limites — todas as estações Revalida, ator com IA e avaliação pelo PEP.';";
   const PAYWALL_NOVO = "var _lockMsg = 'Esta estação faz parte do plano completo, exclusivo para assinantes. Assine para treinar sem limites — estações das provas oficiais do INEP e de curadoria, ator com IA e avaliação pelo PEP.';";
