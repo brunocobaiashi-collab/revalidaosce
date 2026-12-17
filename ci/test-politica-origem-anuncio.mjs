@@ -2,7 +2,7 @@
 // Rodar a partir da raiz:  node ci/test-politica-origem-anuncio.mjs [arquivo]   (saída 1 = falhou)
 //
 // Prova: os cinco trechos novos (§2.4, §4, §6, §7, §12) e o item da §5 (adendo) estão na página uma vez só cada,
-// a data da atualização é 18/11/2026, a âncora #cookies existe uma vez e o HTML monta
+// a data da atualização é 17/12/2026 (carimbo atualizado pela medição de visitas), a âncora #cookies existe uma vez e o HTML monta
 // num DOM com as tabelas e listas editadas no lugar certo.
 // Requer jsdom:  npm install --no-save jsdom
 import fs from 'node:fs';
@@ -30,7 +30,7 @@ for (const [nome, t] of TRECHOS) {
   const n = conta(t);
   confere(n === 1, nome + ' aparece uma vez', 'encontrado ' + n + 'x');
 }
-confere(conta('Última atualização: <strong>18 de novembro de 2026</strong>') === 1, 'data 18/11/2026');
+confere(conta('Última atualização: <strong>17 de dezembro de 2026</strong>') === 1, 'data 17/12/2026');
 
 const doc = new JSDOM(html).window.document;
 const cookies = doc.querySelectorAll('#cookies');
