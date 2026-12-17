@@ -6,6 +6,7 @@
 <title>Política de Privacidade — RevalidaOSCE</title>
 <!-- Consentimento de cookies: a tag do Google Ads só carrega depois do "Aceitar" (consent.js). -->
 <script src="/consent.js?v=1"></script>
+<script defer src="/medicao.js?v=1"></script>
 <meta name="description" content="Como o RevalidaOSCE coleta, usa, armazena e protege seus dados pessoais. Conformidade com a LGPD.">
 <link rel="canonical" href="https://www.revalidaosce.com.br/politica-privacidade.html">
 <meta property="og:type" content="website">
@@ -333,7 +334,7 @@ footer a{color:var(--accent);text-decoration:none}
     <li><strong>Provedor de banco de dados e backend</strong> — armazena seu cadastro, histórico de simulações e dados de assinatura. Realiza autenticação.</li>
     <li><strong>Plataforma de pagamento</strong> — processa cobranças, recebe seus dados de cartão (que <em>não</em> chegam até nós) e nos envia apenas confirmação da transação. Se você aceitou os cookies de mensuração, o link de assinatura leva para essa plataforma o identificador do clique do anúncio e a campanha, o grupo e a palavra-chave, para sabermos de qual anúncio veio a venda; ela os devolve no registro da transação.</li>
     <li><strong>Provedor de e-mail transacional</strong> — envia mensagens automáticas como boas-vindas, recuperação de senha e confirmação de exclusão de conta.</li>
-    <li><strong>Provedor de hospedagem do site</strong> — disponibiliza as páginas estáticas do RevalidaOSCE na internet.</li>
+    <li><strong>Provedor de hospedagem do site</strong> — disponibiliza as páginas estáticas do RevalidaOSCE na internet e conta as visitas às páginas, sem cookies (veja a seção 12).</li>
     <li><strong>Provedor de inteligência artificial generativa</strong> — recebe transcrições anonimizadas das suas simulações para gerar feedback (sem identificadores pessoais).</li>
     <li><strong>Provedor de transcrição de voz</strong> — converte o áudio capturado durante a simulação em texto, em tempo real.</li>
     <li><strong>Provedor de síntese de voz</strong> — gera as falas dos pacientes virtuais durante a simulação.</li>
@@ -456,7 +457,7 @@ footer a{color:var(--accent);text-decoration:none}
 <!-- 12. COOKIES -->
 <div class="content-block" id="cookies">
   <h2>12. Cookies e tecnologias similares</h2>
-  <p>Usamos dois grupos de cookies e de armazenamento do navegador. Na primeira visita, mostramos um aviso com os botões <strong>Aceitar</strong> e <strong>Recusar</strong>. Nada além do estritamente necessário é ativado antes da sua escolha.</p>
+  <p>Usamos três grupos de tecnologias. Na primeira visita, mostramos um aviso com os botões <strong>Aceitar</strong> e <strong>Recusar</strong>. Cookies de mensuração de anúncios e de publicidade só são ativados depois do seu Aceitar.</p>
 
   <h3>Estritamente necessários (sempre ativos)</h3>
   <ul>
@@ -466,6 +467,9 @@ footer a{color:var(--accent);text-decoration:none}
     <li><strong>Registro da sua escolha</strong>: o cookie <code>rosce_consent</code> guarda se você aceitou ou recusou, por até 12 meses, para não perguntarmos de novo a cada visita.</li>
   </ul>
   <p>Esses itens não dependem de consentimento, porque sem eles o serviço não funciona.</p>
+
+  <h3>Contagem de visitas sem cookies (sempre ativa)</h3>
+  <p>Nas páginas do site (não no simulador) usamos o Web Analytics da Vercel para contar visitas. Ele não grava cookies. Identifica a visita por um código gerado a partir da requisição, que é descartado em 24 horas e não acompanha você em outros sites. Recebemos só números agregados: página visitada, site de origem, país, tipo de aparelho e navegador. O endereço da página é enviado sem os parâmetros depois do "?", de modo que o identificador de clique de anúncio não entra nessa contagem.</p>
 
   <h3>Mensuração e publicidade (só com o seu consentimento)</h3>
   <ul>
