@@ -365,10 +365,10 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
   .pep-split{grid-template-columns:1fr;gap:1.5rem}
 }
 /* 17/12/2026 — landing em 6 blocos: Topo, Como é uma estação, Depois da estação,
-   Resultado de quem treina, Planos, FAQ */
+   Depoimentos (só com 1 ou mais aprovados), Planos, FAQ */
 .ancora{display:block;height:0;scroll-margin-top:72px}
 .hero-demo{margin-top:.35rem;font-size:.88rem;color:var(--text2)}
-#como-funciona,#depois,#preco,#faq{padding:4rem 0}
+#como-funciona,#depois,#depoimentos,#preco,#faq{padding:4rem 0}
 #como-funciona{border-top:1px solid var(--border)}
 #depois{background:var(--bg2);border-top:1px solid var(--border)}
 #como-funciona .section-sub,#depois .section-sub{max-width:640px}
@@ -396,16 +396,8 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
 .dpm-it{font-size:.82rem;color:var(--text);font-weight:500;line-height:1.4}
 .dpm-is{font-size:.7rem;color:var(--text3);margin-top:2px;line-height:1.45}
 .dpm-btn{flex-shrink:0;background:var(--accent);color:#00222e;font-size:.76rem;font-weight:600;border-radius:7px;padding:.35rem .75rem}
-/* Resultado de quem treina */
-#resultados{padding:4rem 0;border-top:1px solid var(--border)}
-.res-box{max-width:680px;margin:0 auto;text-align:center}
-.res-num{font-family:var(--serif);font-size:clamp(2.4rem,6vw,3.6rem);color:var(--accent);line-height:1.1;margin:.2rem 0 1rem}
-.res-txt{font-size:1.02rem;color:var(--text2);line-height:1.7}
-.res-fonte{font-size:.78rem;color:var(--text3);margin-top:1rem;line-height:1.6}
-#depoimentos .tst-h{text-align:center;margin-top:3rem;font-size:1.5rem}
 @media(max-width:768px){
-  section,#como-funciona,#depois,#preco,#faq{padding:2.75rem 0}
-  #resultados{padding:2.75rem 0}
+  section,#como-funciona,#depois,#depoimentos,#preco,#faq{padding:2.75rem 0}
   #hero{padding-bottom:2.5rem}
   .pep-ponto-d{font-size:.9rem;line-height:1.6}
   .pep-pontos{gap:1.1rem}
@@ -866,21 +858,13 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
   </div>
 </section>
 
-<!-- 4 · RESULTADO DE QUEM TREINA (17/12/2026). Os números estão em ci/numeros-publicos.json
-     (chave "refazer") e o portão 7 confere o texto marcado com data-numero="refazer". -->
-<section id="resultados">
+<!-- 4 · DEPOIMENTOS (prova social, preenchido via endpoint público): escondido por padrão,
+     aparece quando o endpoint devolve pelo menos 1 depoimento aprovado -->
+<section id="depoimentos" style="display:none">
   <div class="container">
-    <div class="res-box">
-      <div class="section-tag">Resultado de quem treina</div>
-      <div class="res-num" data-numero="refazer">De 54% para 81%</div>
-      <p class="res-txt" data-numero="refazer">É a nota média de quem refez a mesma estação: 54% na primeira tentativa e 81% na última. São 184 casos de candidato que refez a mesma estação, de 34 candidatos.</p>
-      <p class="res-fonte" data-numero="refazer">Dados do próprio simulador, dezembro de 2026. O número vale para a mesma estação refeita. Não é previsão de nota na prova.</p>
-    </div>
-    <!-- DEPOIMENTOS (prova social, endpoint público): só aparece com 3 ou mais aprovados -->
-    <div id="depoimentos" style="display:none">
-      <h3 class="tst-h">O que dizem os médicos que praticam de verdade</h3>
-      <div class="tst-grid" id="tst-grid"></div>
-    </div>
+    <div class="section-tag" style="text-align:center">Quem usa</div>
+    <h2 style="text-align:center">O que dizem os médicos<br>que praticam de verdade</h2>
+    <div class="tst-grid" id="tst-grid"></div>
   </div>
 </section>
 
@@ -1025,12 +1009,12 @@ document.querySelectorAll('.reveal').forEach(function(el){ observer.observe(el);
 })();
 </script>
 <script>
-/* Depoimentos aprovados (endpoint publico da edge) - bloco fica escondido com menos de 3, vazio ou erro */
+/* Depoimentos aprovados (endpoint publico da edge) - secao some se vazio ou erro */
 (function(){
   var EP='https://cxxykjbjfcgbdgmjdpng.supabase.co/functions/v1/quick-api?testimonials=1';
   function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   fetch(EP).then(function(r){ return r.ok?r.json():[]; }).then(function(list){
-    if(!Array.isArray(list)||list.length<3) return; // 1 ou 2 cartões enfraquecem a página (17/12/2026)
+    if(!Array.isArray(list)||!list.length) return;
     var grid=document.getElementById('tst-grid'), sec=document.getElementById('depoimentos');
     if(!grid||!sec) return;
     grid.innerHTML=list.map(function(t){

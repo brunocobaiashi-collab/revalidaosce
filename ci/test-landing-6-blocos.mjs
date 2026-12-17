@@ -3,14 +3,15 @@
 // O argumento opcional troca o arquivo conferido (ex.: o index.html da main, que tem de reprovar).
 //
 // Prova:
-//  1. existem os ids dos 6 blocos (hero, como-funciona, depois, resultados, preco, faq) e os
-//     antigos (simulado, diferenca, pep, desempenho, resumos, depoimentos), para link antigo não cair no topo;
+//  1. existem os ids dos blocos (hero, como-funciona, depois, depoimentos, preco, faq), nessa ordem, e as
+//     âncoras antigas (simulado, diferenca, pep, desempenho, resumos) dentro do bloco novo, para link
+//     antigo não cair no topo; #resultados não existe mais (o bloco saiu, decisão do Bruno de 17/12/2026);
 //  2. não existem perf, perf-radar, perf-bars, e "radar" não aparece no texto visível;
 //  3. o botão fixo do topo (.nav-cta) leva ao cadastro (?signup=1);
 //  4. há pelo menos 3 links com ?signup=1 e pelo menos 1 para /assinar;
 //  5. o JSON-LD FAQPage tem exatamente as perguntas e respostas visíveis (.faq-q / .faq-a), 5 e 5;
 //  6. em jsdom, com fetch e IntersectionObserver simulados, nenhum <script> da página lança exceção;
-//  7. com 2 depoimentos na resposta simulada, #depoimentos continua escondido; com 3, aparece;
+//  7. com 0 depoimentos na resposta simulada, #depoimentos fica escondido; com 1 ou mais, aparece;
 //  8. o texto visível não tem "dois resumos", "18 perguntas" nem "Novo ·".
 // Requer jsdom:  cd ci && npm install
 import fs from 'node:fs';
@@ -69,15 +70,19 @@ function textoVisivel(d) {
 const { w, d, erros } = await montar(0);
 
 // 1. ids
-for (const id of ['hero', 'como-funciona', 'depois', 'resultados', 'preco', 'faq',
-  'simulado', 'diferenca', 'pep', 'desempenho', 'resumos', 'depoimentos']) {
+const BLOCOS = ['hero', 'como-funciona', 'depois', 'depoimentos', 'preco', 'faq'];
+for (const id of [...BLOCOS, 'simulado', 'diferenca', 'pep', 'desempenho', 'resumos']) {
   confere(!!d.getElementById(id), `id #${id} existe`);
 }
-const ordem = ['hero', 'como-funciona', 'depois', 'resultados', 'preco', 'faq'].map((id) => d.getElementById(id));
+confere(!d.getElementById('resultados'), '#resultados não existe mais');
+const ordem = BLOCOS.map((id) => d.getElementById(id));
 confere(ordem.every(Boolean) && ordem.every((el, i) => i === 0 || (ordem[i - 1].compareDocumentPosition(el) & w.Node.DOCUMENT_POSITION_FOLLOWING)),
-  'os 6 blocos estão na ordem: hero, como-funciona, depois, resultados, preco, faq');
+  'os blocos estão na ordem: ' + BLOCOS.join(', '));
+const dep = d.getElementById('depoimentos');
+confere(!!dep && dep.tagName === 'SECTION' && dep.parentElement === d.body, '#depoimentos é um bloco próprio (section filha do body)');
+confere(!!dep && /O que dizem os médicos\s*que praticam de verdade/.test(limpa(dep.textContent)), '#depoimentos com o título "O que dizem os médicos que praticam de verdade"');
 for (const [antigo, bloco] of [['simulado', 'como-funciona'], ['diferenca', 'como-funciona'], ['pep', 'como-funciona'],
-  ['desempenho', 'depois'], ['resumos', 'depois'], ['depoimentos', 'resultados']]) {
+  ['desempenho', 'depois'], ['resumos', 'depois']]) {
   const a = d.getElementById(antigo), b = d.getElementById(bloco);
   confere(!!a && !!b && b.contains(a), `#${antigo} fica dentro de #${bloco}`);
 }
@@ -126,10 +131,10 @@ confere(!!cont && cont.textContent === '270+', 'contador "Estações no banco" c
 confere(d.querySelector('.faq-item') && (d.querySelector('.faq-q').click(), d.querySelector('.faq-item').classList.contains('open')),
   'FAQ abre ao toque (acordeão rodou)');
 
-// 7. depoimentos: só com 3 ou mais
+// 7. depoimentos: escondido com 0, aparece com 1 ou mais
 confere(d.getElementById('depoimentos').style.display === 'none', 'com 0 depoimentos, #depoimentos escondido');
 w.close();
-for (const [n, aparece] of [[1, false], [2, false], [3, true], [4, true]]) {
+for (const [n, aparece] of [[1, true], [2, true], [3, true]]) {
   const m = await montar(n);
   const el = m.d.getElementById('depoimentos');
   const visto = !!el && el.style.display !== 'none';
