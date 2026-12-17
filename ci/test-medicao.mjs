@@ -3,7 +3,7 @@
 //
 // Prova: as seis páginas do site incluem /medicao.js e as três de fora (pós-compra,
 // conta-restaurada e simulador) não incluem; medicao.js não toca cookie nem armazenamento,
-// não lê origem de anúncio e não chama identify; em jsdom, o beforeSend registrado tira a
+// não lê origem de anúncio e não chama identify nem enableCookie (gravaria cookie); em jsdom, o beforeSend registrado tira a
 // query string e o fragmento da URL; o script injetado é /_vercel/insights/script.js; e
 // carregar medicao.js sem document.head ou com window.va já definido não lança exceção.
 // Requer jsdom:  cd ci && npm install
@@ -37,7 +37,7 @@ for (const p of SEM) {
 }
 
 const SRC = fs.readFileSync('medicao.js', 'utf8');
-for (const proibido of ['document.cookie', 'localStorage', 'sessionStorage', 'gclid', 'rosce_attr', 'identify']) {
+for (const proibido of ['document.cookie', 'localStorage', 'sessionStorage', 'gclid', 'rosce_attr', 'identify', 'enableCookie']) {
   confere(!SRC.includes(proibido), 'medicao.js não contém ' + proibido);
 }
 confere(SRC.includes("s.src = '/_vercel/insights/script.js';"), 'medicao.js injeta /_vercel/insights/script.js');
