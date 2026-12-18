@@ -8,6 +8,8 @@
 // sequencia de telas do login e gravada e nao pode ter s-dashboard. O painel carrega por baixo.
 // Decisao do Bruno: id invalido, inexistente ou inativo tambem vai direto ao acervo com o aviso.
 // O Voltar do paywall locked_station aberto pelo link leva ao painel, nunca a tela de login.
+// v1.6.210: o aviso de indisponivel vira cartao centralizado (.modal-info) sobre o acervo, que nao some
+// sozinho e fecha por Ver o acervo, X, clique fora e Esc; abrir duas vezes nao cria dois cartoes.
 // Rodar a partir da raiz: node ci/test-estacao-link-1.6.208.mjs [arquivo]   (saida 1 = falhou)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -83,6 +85,7 @@ const GANCHO = `
   window.__F.ls = function(){ try{ return localStorage.getItem('${KEY}'); }catch(e){ return 'ERRO'; } };
   window.__F.origem = function(){ return lerOrigemAnuncio(); };
   window.__F.saudacao = function(){ var e = document.getElementById('dash-firstname'); return e ? e.textContent : null; };
+  window.__F.aviso2x = function(){ _avisoEstacaoIndisponivel(); _avisoEstacaoIndisponivel(); };
   window.__F.funcoes = function(){ return [typeof loginWithGoogle, typeof loginWithEmail, typeof checkSubscription, typeof fetchStations, typeof onLoginSuccess].join(','); };
 }catch(e){ window.__GANCHO_ERRO__ = String(e && e.message || e); }
 `;
@@ -189,13 +192,14 @@ async function carregar({ url = BASE, semente = null, quebra = null, catalogoFor
   const w = dom.window;
   if (!w.__F) { console.log('   FALHA gancho não rodou: ' + (w.__GANCHO_ERRO__ || erros.join(' | '))); process.exit(1); }
   const tela = () => w.document.body.getAttribute('data-screen');
-  const aviso = () => { const a = w.document.getElementById('aviso-estacao-link'); return a && a.style.display !== 'none' ? a.textContent : ''; };
+  const cartao = () => w.document.getElementById('aviso-estacao-indisponivel');
+  const aviso = () => { const m = cartao(); if (!m || !m.classList.contains('show')) return ''; const h = m.querySelector('h2'); return h ? h.textContent : ''; };
   const porId = () => w.__FETCHES__.filter((u) => /\/rest\/v1\/stations(_catalog)?\?.*id=eq\./.test(u));
-  return { dom, w, F: w.__F, erros, tela, aviso, porId };
+  return { dom, w, F: w.__F, erros, tela, aviso, cartao, porId };
 }
 const fresco = (id, minAtras = 0) => JSON.stringify({ id, ts: Date.now() - minAtras * 60000 });
 const ultimo = (F) => (F.loads.length ? F.loads[F.loads.length - 1] : null);
-const AVISO = 'Essa estação não está disponível.';
+const AVISO = 'Estação indisponível';
 const semPainel = (F) => !F.telas.includes('s-dashboard');
 const telas = (F) => F.telas.join(' > ') || '(nenhuma)';
 
@@ -216,7 +220,7 @@ console.log('\n── Teste · link direto para estação 1.6.208 (' + ARQ + ') 
   await c.F.login('trial_exhausted');
   confere(c.F.paywalls[c.F.paywalls.length - 1] === 'trial_exhausted' && c.F.loads.length === 0, 'trial_exhausted sem estacao: paywall de hoje');
   confere(c.porId().length === 0, 'sem estacao: nenhuma consulta de estação por id', c.porId().join(' '));
-  confere(!c.dom.window.document.getElementById('aviso-estacao-link'), 'sem estacao: nenhum aviso criado');
+  confere(!c.cartao(), 'sem estacao: nenhum cartão de aviso criado');
 }
 
 // 2. Nao logado: guarda o destino, limpa so o estacao da URL, mantem UTMs; o login depois abre a estacao
@@ -381,6 +385,54 @@ for (const [perfil, id, entra, pw, nome] of [
   c.w.fetch = async (url) => { if (/stations_catalog/.test(String(url))) c.w.__accessMode = 'admin'; return f0(url); };
   await c.F.login('subscriber');
   confere(c.F.loads.length === 0 && c.tela() === 's-dashboard', 'modo mudou no meio: sem loadStation, painel', telas(c.F));
+}
+
+// 13. v1.6.210: cartao centralizado de estacao indisponivel
+{
+  // 13.1 id inexistente: cartao visivel, titulo e texto certos, nenhum loadStation; nao some sozinho
+  const c = await carregar({ semente: fresco(NADA) });
+  await c.F.login('subscriber');
+  const m = c.cartao();
+  confere(!!m && m.classList.contains('modal-info') && c.aviso() === AVISO, 'cartão: id inexistente → cartão visível com o título certo', m ? m.outerHTML.slice(0, 120) : 'sem cartão');
+  confere(c.F.loads.length === 0 && c.F.paywalls.length === 0, 'cartão: loadStation chamado 0 vezes, sem paywall', JSON.stringify(c.F.loads));
+  confere(c.tela() === 's-select', 'cartão: aberto sobre o acervo', c.tela());
+  const p = m && m.querySelector('.modal-info-body p');
+  confere(p && p.textContent === 'Essa estação não está disponível no momento. Ela pode ter sido atualizada ou retirada para revisão. Você pode escolher outra no acervo.', 'cartão: texto certo', p && p.textContent);
+  const ok = m && m.querySelector('.btn.btn-p');
+  confere(ok && ok.textContent === 'Ver o acervo', 'cartão: botão principal Ver o acervo', ok && ok.textContent);
+  confere(!c.w.document.getElementById('aviso-estacao-link'), 'cartão: faixa antiga não existe mais');
+  await new Promise((r) => setTimeout(r, 5300));
+  confere(c.aviso() === AVISO, 'cartão: não some sozinho (5,3 s depois ainda aberto)');
+  // 13.2 Ver o acervo fecha e a tela segue s-select
+  if (ok) ok.click();
+  confere(c.aviso() === '' && c.tela() === 's-select', 'cartão: Ver o acervo fecha e a tela é s-select', c.tela());
+  // 13.3 chamar o aviso duas vezes: um unico cartao no DOM (reabre o mesmo)
+  c.F.aviso2x();
+  confere(c.w.document.querySelectorAll('#aviso-estacao-indisponivel').length === 1 && c.aviso() === AVISO, 'cartão: chamado duas vezes → um único cartão no DOM, aberto', String(c.w.document.querySelectorAll('#aviso-estacao-indisponivel').length));
+  // fechar pelo X, por clique fora e por Esc; clique dentro da caixa nao fecha
+  if (m) m.querySelector('.modal-info-box').dispatchEvent(new c.w.MouseEvent('click', { bubbles: true }));
+  confere(c.aviso() === AVISO, 'cartão: clique dentro da caixa não fecha');
+  if (m) m.querySelector('.modal-info-close').click();
+  confere(c.aviso() === '' && c.tela() === 's-select', 'cartão: o ✕ fecha');
+  c.F.aviso2x();
+  if (m) m.dispatchEvent(new c.w.MouseEvent('click', { bubbles: true }));
+  confere(c.aviso() === '', 'cartão: clique fora fecha');
+  c.F.aviso2x();
+  c.w.document.dispatchEvent(new c.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  confere(c.aviso() === '', 'cartão: Esc fecha');
+  confere(c.w.document.querySelectorAll('#aviso-estacao-indisponivel').length === 1, 'cartão: continua um só depois de abrir e fechar várias vezes');
+  confere(c.erros.length === 0, 'cartão: nenhum erro de script', c.erros.join(' | '));
+}
+// 13.4 assinante entra na estacao e trial com estacao nao demo vai ao paywall, sem cartao
+for (const [perfil, id, entra, nome] of [
+  ['subscriber', FULL, true, 'cartão: assinante + estação válida entra, como antes'],
+  ['trial', FULL, false, 'cartão: trial + não demo vai ao paywall locked_station, como antes'],
+]) {
+  const c = await carregar({ semente: fresco(id) });
+  await c.F.login(perfil);
+  if (entra) confere(JSON.stringify(ultimo(c.F)) === JSON.stringify([id, false, false]) && c.tela() === 's-brief' && c.F.paywalls.length === 0, nome, telas(c.F));
+  else confere(c.F.loads.length === 0 && c.F.paywalls[c.F.paywalls.length - 1] === 'locked_station' && c.tela() === 's-access-required', nome, telas(c.F));
+  confere(!c.cartao(), nome + ' (nenhum cartão criado)');
 }
 
 console.log('\n   ' + ok + ' ok, ' + falhas + ' falha(s)');
