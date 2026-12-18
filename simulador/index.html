@@ -10,7 +10,7 @@
 <script src="/consent.js?v=3"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.209">
+<meta name="app-version" content="1.6.210">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -1985,9 +1985,9 @@ body.light .badge{color:var(--text)}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.209',
-  date: '2026-12-16',
-  notes: '1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  version: '1.6.210',
+  date: '2026-12-18',
+  notes: '1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -2851,22 +2851,76 @@ async function _estacaoDoCatalogo(id){
   return null;
 }
 
-// Aviso curto e discreto, sem botao nem listener; some sozinho.
+// v1.6.210: cartao centralizado no padrao dos modais (.modal-info), sobre o acervo. Criado pelo
+// script (sem HTML fixo), listeners no proprio elemento criado; reaproveita o mesmo id; nao some
+// sozinho. Fecha pelo botao Ver o acervo, pelo X, por clique fora e por Esc. Texto so por textContent.
+// Falha no cartao nunca quebra o acervo. Nao decide nada: quem decide e _decidirEstacaoPendente.
+var _avisoEstacaoEsc = null;
+function _fecharAvisoEstacao(){
+  try{
+    var m = document.getElementById('aviso-estacao-indisponivel');
+    if(m) m.classList.remove('show');
+  }catch(e){}
+  try{
+    if(_avisoEstacaoEsc){ document.removeEventListener('keydown', _avisoEstacaoEsc); _avisoEstacaoEsc = null; }
+  }catch(e){}
+}
 function _avisoEstacaoIndisponivel(){
   try{
     show('s-select');
     if(typeof renderStations === 'function') renderStations();
-    var a = document.getElementById('aviso-estacao-link');
-    if(!a){
-      a = document.createElement('div');
-      a.id = 'aviso-estacao-link';
-      a.setAttribute('role', 'status');
-      a.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:95;max-width:90vw;background:rgba(10,26,46,.96);border:1px solid rgba(0,201,255,.35);color:#e8f0f8;padding:9px 16px;border-radius:10px;font-size:.85rem;line-height:1.35;box-shadow:0 4px 18px rgba(0,0,0,.35);text-align:center';
-      document.body.appendChild(a);
+  }catch(e){}
+  try{
+    var m = document.getElementById('aviso-estacao-indisponivel');
+    if(!m){
+      m = document.createElement('div');
+      m.id = 'aviso-estacao-indisponivel';
+      m.className = 'modal-info';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.setAttribute('aria-labelledby', 'aviso-estacao-indisponivel-titulo');
+      var box = document.createElement('div');
+      box.className = 'modal-info-box';
+      box.style.maxWidth = '440px';
+      var cab = document.createElement('div');
+      cab.className = 'modal-info-h';
+      var tit = document.createElement('h2');
+      tit.id = 'aviso-estacao-indisponivel-titulo';
+      tit.textContent = 'Estação indisponível';
+      var fechar = document.createElement('button');
+      fechar.type = 'button';
+      fechar.className = 'modal-info-close';
+      fechar.setAttribute('aria-label', 'Fechar');
+      fechar.textContent = '✕';
+      cab.appendChild(tit);
+      cab.appendChild(fechar);
+      var corpo = document.createElement('div');
+      corpo.className = 'modal-info-body';
+      var txt = document.createElement('p');
+      txt.style.marginBottom = '1.25rem';
+      txt.textContent = 'Essa estação não está disponível no momento. Ela pode ter sido atualizada ou retirada para revisão. Você pode escolher outra no acervo.';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-p';
+      btn.id = 'aviso-estacao-indisponivel-ok';
+      btn.style.cssText = 'width:100%;padding:.75rem';
+      btn.textContent = 'Ver o acervo';
+      corpo.appendChild(txt);
+      corpo.appendChild(btn);
+      box.appendChild(cab);
+      box.appendChild(corpo);
+      m.appendChild(box);
+      fechar.addEventListener('click', _fecharAvisoEstacao);
+      btn.addEventListener('click', _fecharAvisoEstacao);
+      m.addEventListener('click', function(ev){ if(ev.target === m) _fecharAvisoEstacao(); });
+      document.body.appendChild(m);
     }
-    a.textContent = 'Essa estação não está disponível.';
-    a.style.display = 'block';
-    setTimeout(function(){ try{ a.style.display = 'none'; }catch(_x){} }, 5000);
+    m.classList.add('show');
+    if(!_avisoEstacaoEsc){
+      _avisoEstacaoEsc = function(ev){ if(ev && (ev.key === 'Escape' || ev.key === 'Esc')) _fecharAvisoEstacao(); };
+      document.addEventListener('keydown', _avisoEstacaoEsc);
+    }
+    try{ var ok = document.getElementById('aviso-estacao-indisponivel-ok'); if(ok) ok.focus(); }catch(_f){}
   }catch(e){}
 }
 
