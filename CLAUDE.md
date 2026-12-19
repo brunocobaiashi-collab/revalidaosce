@@ -110,6 +110,18 @@ função de `onclick` inline está em `window` (5).
 - Texto em português com acento pode estar em NFC ou NFD: busca que "não acha" um
   trecho visível pode ser isso.
 
+## Padrão visual de toda comunicação (e-mail, aviso, página)
+
+Toda comunicação com aluno ou lead segue a marca, sem exceção (decisão do Bruno, 17/12/2026):
+
+- Fundo `#080d12`; cartão `#0a1520`; cabeçalho e rodapé `#050a0e`; linha divisória `#0f1f30`.
+- Texto `#e8f0f8` (principal), `#7a9ab5` (secundário), `#445566` (rodapé); texto dentro de caixas `#c5d5e5`.
+- Destaque ciano `#00c9ff`. Botão: fundo `#00c9ff`, texto `#04141a`, negrito, cantos de 10 px.
+- Caixa de destaque: fundo `#0c1c2b`, borda `#12384a`, rótulo em ciano.
+- Marca em texto: `Revalida` + `OSCE` em ciano e itálico, serifada (Georgia/DM Serif). Corpo em DM Sans.
+- Verde, dourado e vermelho só como cor de estado, em borda ou ícone. O botão é sempre ciano.
+- E-mail: layout em tabela, estilo inline, `bgcolor` junto do `background-color`. No PR, anexar a captura em 390 px e 680 px.
+
 ## Invariantes do produto — não regredir
 
 Acesso e assinatura
