@@ -10,7 +10,7 @@
 <script src="/consent.js?v=3"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.210">
+<meta name="app-version" content="1.6.211">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -1985,9 +1985,9 @@ body.light .badge{color:var(--text)}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.210',
-  date: '2026-12-18',
-  notes: '1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  version: '1.6.211',
+  date: '2026-12-19',
+  notes: '1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -6847,8 +6847,9 @@ var CONDUCT_FORTE_RX = new RegExp(_CONDUCT_FORTE, 'i');
 var CONDUCT_RX = new RegExp(_CONDUCT_FRACA + '|' + _CONDUCT_FORTE, 'i');
 // Pergunta de anamnese que só tem gatilho fraco ("teve algum diagnóstico de", "algum quadro de")
 // não é conduta: vai para o ator. Recebe o texto já normalizado por norm.
+// v1.6.211: aceita "outro/outra" no meio ("algum outro diagnostico", "algum outro quadro").
 var _ANAMNESE_RX = new RegExp(
-  '\\balguma?\\s+(quadro|diagnostico)\\b'
+  '\\balguma?\\s+(outr[oa]\\s+)?(quadro|diagnostico)\\b'
   + '|\\besse\\s+(mesmo\\s+)?quadro\\s+de\\b'
   + '|\\b(teve|ter|recebeu)\\s+(o\\s+|um\\s+|algum\\s+)?diagnostico\\s+de\\b'
   + '|\\b(na\\s+familia|alguem)\\b[^.?!]{0,60}\\bquadro\\s+de\\b'
