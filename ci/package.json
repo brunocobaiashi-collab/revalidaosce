@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Portões de validação do RevalidaOSCE. Roda no GitHub Actions e tambem na mao: cd ci && npm install && node run-all.mjs (a partir da raiz do repo).",
   "dependencies": {
+    "@supabase/supabase-js": "2.39.8",
     "jsdom": "30.0.1"
   }
 }
