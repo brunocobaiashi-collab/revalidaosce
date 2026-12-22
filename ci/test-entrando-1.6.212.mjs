@@ -83,6 +83,8 @@ async function abrir(cfg = {}) {
         rpc: async (n) => ({ data: n === 'get_trial_status' ? { remaining: P().rem } : null, error: null }),
         channel: () => ({ on() { return this; }, subscribe() { return this; } }), removeChannel() {},
         auth: {
+          // v1.6.213: sem sessao = recusa do servidor (as novas tentativas por rede estao no teste da 1.6.213)
+          initialize: async () => ({ error: { name: 'AuthApiError', status: 401, message: 'recusado' } }),
           getSession: async () => {
             if (cfg.sessao === 'nunca') await new Promise(() => {});
             await espera(cfg.atraso);
@@ -181,7 +183,7 @@ const casos = [
     await espera(LIM);
     confere(c.tela() === 's-login' && c.erro() === MSG, 'getSession que nunca responde: no limite, login com mensagem', c.tela() + ' ' + c.erro());
     const [m, x] = c.T.sentry[0] || [];
-    confere(c.T.sentry.length === 1 && m === 'entrada_nao_concluida' && Object.keys(x.tags).join() === 'tempo_ms' && /^\d+$/.test(x.tags.tempo_ms), 'Sentry: um evento, só nome e tempo', JSON.stringify(c.T.sentry));
+    confere(c.T.sentry.length === 1 && m === 'entrada_nao_concluida' && Object.keys(x.tags).every((k) => ['erro_nome', 'erro_status', 'erro_mensagem', 'tentativa', 'tempo_ms', 'visivel', 'online'].includes(k)) && /^\d+$/.test(x.tags.tempo_ms), 'Sentry: um evento, só com as tags permitidas', JSON.stringify(c.T.sentry));
     confere(!/segredo|access_token|http|@/.test(JSON.stringify(c.T.sentry)), 'Sentry: sem hash, URL, token ou e-mail'); c.fim(); },
   async () => { const c = await abrir({ guardada: true, sessao: 'nunca' }); await espera(LIM);
     confere(c.tela() === 's-login' && c.erro() === MSG && c.T.sentry.length === 0, 'limite sem token no hash: login com mensagem, sem Sentry'); c.fim(); },

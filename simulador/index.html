@@ -10,7 +10,7 @@
 <script src="/consent.js?v=3"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.212">
+<meta name="app-version" content="1.6.213">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -973,6 +973,9 @@ html.entr-decidindo #s-login{display:none!important}
     venceu: false,        // o limite passou com a entrada ainda em curso
     temSessao: null,      // a IIFE preenche: ja existe usuario?
     avisar: null,         // a IIFE preenche: showLoginError
+    registrar: null,      // a IIFE preenche: _registrarVolta (v1.6.213)
+    tempo: function(){ return inicio ? Date.now() - inicio : 0; },
+    naTela: function(){ return ativa('s-entrando'); },
     // So troca o login por Entrando; em qualquer outra tela nao faz nada. Nao passa pelo show() para o
     // data-screen continuar o de antes (o Voltar do paywall e a medicao leem dele).
     mostrar: function(){
@@ -988,6 +991,15 @@ html.entr-decidindo #s-login{display:none!important}
   function vencer(){
     try{
       if(!ativa('s-entrando')) return;   // alguma tela ja substituiu
+      // v1.6.213: pagina oculta nao gasta o prazo; ele recomeca quando a pessoa volta
+      if(document.visibilityState === 'hidden'){
+        document.addEventListener('visibilitychange', function volta(){
+          if(document.visibilityState === 'hidden') return;
+          document.removeEventListener('visibilitychange', volta);
+          clearTimeout(timer); timer = setTimeout(vencer, LIMITE);
+        });
+        return;
+      }
       var sessao = false; try{ sessao = !!(E.temSessao && E.temSessao()); }catch(e){}
       // Com sessao, a entrada so esta lenta: mais um prazo igual, uma vez, para ninguem ficar preso.
       if(sessao && !prorrogado){ prorrogado = true; timer = setTimeout(vencer, LIMITE); return; }
@@ -995,7 +1007,8 @@ html.entr-decidindo #s-login{display:none!important}
       el('s-entrando').classList.remove('active'); el('s-login').classList.add('active');
       erroNoLogin(MSG);
       // So o nome do evento e o tempo: nunca hash, URL, token ou e-mail.
-      if(E.tokenNoHash && window.Sentry && typeof window.Sentry.captureMessage === 'function'){
+      if(E.tokenNoHash && E.registrar) E.registrar('entrada_nao_concluida');
+      else if(E.tokenNoHash && window.Sentry && typeof window.Sentry.captureMessage === 'function'){
         window.Sentry.captureMessage('entrada_nao_concluida', { level: 'warning', tags: { tempo_ms: String(Date.now() - inicio) } });
       }
       E.tokenNoHash = false;   // um registro por volta
@@ -2074,9 +2087,9 @@ html.entr-decidindo #s-login{display:none!important}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.212',
+  version: '1.6.213',
   date: '2026-12-22',
-  notes: '1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  notes: '1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -2251,6 +2264,14 @@ function _googleBotoes(abrindo){
 }
 window.addEventListener('pageshow', function(e){ if(e && e.persisted) _googleBotoes(false); });
 
+// Uma so chamada para o botao e para a ida automatica (v1.6.213)
+function _irAoGoogle(client){
+  return client.auth.signInWithOAuth({
+    provider:'google',
+    options:{ redirectTo: 'https://simulador.revalidaosce.com.br/' }
+  });
+}
+
 async function loginWithGoogle(){
   if(_googleAbrindo) return;
   _googleBotoes(true);
@@ -2261,10 +2282,7 @@ async function loginWithGoogle(){
   var client = initSupabaseClient();
   if(!client){ _googleBotoes(false); showLoginError('Supabase não configurado. URL: ' + (SUPA_URL||'vazia') + ' KEY: ' + (SUPA_KEY?'presente':'vazia')); return; }
   try{
-    var { data, error } = await client.auth.signInWithOAuth({
-      provider:'google',
-      options:{ redirectTo: 'https://simulador.revalidaosce.com.br/' }
-    });
+    var { data, error } = await _irAoGoogle(client);
     if(error){ _googleBotoes(false); showLoginError('Erro Google: ' + error.message); }
   }catch(e){ _googleBotoes(false); showLoginError('Erro: ' + e.message); }
 }
@@ -2886,6 +2904,7 @@ async function onLoginSuccess(){
   if(!currentUser) return;
   if(_loginHandled) return;
   _loginHandled = true;
+  _voltaConcluida();   // v1.6.213
   if(window.__entrando) window.__entrando.mostrar();   // v1.6.212: se o login ainda esta na tela, vira Entrando ate o destino abrir
   if(window.location.hash && window.location.hash.indexOf('access_token') >= 0){
     history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -3876,8 +3895,132 @@ function _limparErroDaUrl(){
   }catch(e){}
 }
 
+// ── v1.6.213: VOLTA COM TOKEN QUE NAO ABRE SESSAO ─────────────────────────────
+// Na volta com #access_token o SDK (2.39.8) chama GET /auth/v1/user uma vez; se a chamada falha, ate por
+// rede, ele descarta a sessao. Aqui a entrada e refeita com setSession e, em ultimo caso, com uma unica
+// nova ida ao Google. Quando a primeira chamada funciona, nada disto roda.
+// Os tokens ficam so numa variavel local do initAuth: nunca em _volta, storage, window, console ou Sentry.
+var _volta = null;   // { google, reset, causa, tentativa, refazendo, registrado }: sem token
+var _VOLTA_ESPERAS = [500, 1500, 3000];
+var _VOLTA_MARCA = 'rv_google_refeito', _VOLTA_MARCA_MS = 5 * 60 * 1000;
+
+function _lerVolta(){
+  try{
+    var h = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+    var a = h.get('access_token'), rf = h.get('refresh_token');
+    if(!a) return null;
+    _volta = { google: !!h.get('provider_token'), causa: null, tentativa: 0, refazendo: false, registrado: false,
+      reset: h.get('type') === 'recovery' || new URLSearchParams(location.search).get('reset') === '1' };
+    return rf ? { access_token: a, refresh_token: rf } : null;
+  }catch(e){ return null; }
+}
+function _tirarHash(){
+  try{ if(location.hash) history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+}
+function _erroDefinitivo(e){ return !!e && e.status >= 400 && e.status < 500; }
+function _erroDeRede(e){ return !!e && e.name === 'AuthRetryableFetchError' && !e.status; }   // status 0: sem resposta do servidor
+
+// So rotulos fixos. A mensagem e comparada pelo comeco: o Sentry pode acrescentar o host no fim dela.
+function _causaDoErro(e){
+  var conhecidas = ['Load failed', 'Failed to fetch', 'NetworkError', 'The network connection was lost',
+    'The Internet connection appears to be offline', 'The request timed out', 'cancelled', 'Fetch is aborted'];
+  var m = e ? String(e.message || '') : '';
+  var achou = conhecidas.filter(function(c){ return m.indexOf(c) === 0; })[0];
+  return {
+    nome: !e ? 'nenhum' : /^[A-Za-z]{1,40}$/.test(e.name || '') ? e.name : 'outro',
+    status: e && typeof e.status === 'number' ? String(e.status) : 'nenhum',
+    msg: !e ? 'nenhum' : (achou || 'outro'),
+    visivel: document.visibilityState === 'hidden' ? 'nao' : 'sim',
+    online: navigator.onLine === false ? 'nao' : 'sim'
+  };
+}
+// Um evento por volta, so com tags.
+function _registrarVolta(nome, marca){
+  try{
+    if(!_volta || _volta.registrado) return;
+    _volta.registrado = true;
+    if(!window.Sentry || typeof window.Sentry.captureMessage !== 'function') return;
+    var c = (marca && marca.causa) || _volta.causa || _causaDoErro(null);
+    window.Sentry.captureMessage(nome, { level: 'warning', tags: {
+      erro_nome: c.nome, erro_status: c.status, erro_mensagem: c.msg, visivel: c.visivel, online: c.online,
+      tentativa: String(marca ? marca.tentativa : _volta.tentativa),
+      tempo_ms: String(window.__entrando ? window.__entrando.tempo() : 0)
+    } });
+  }catch(e){}
+}
+
+// Marca da ida automatica (hora e motivo, sem token nem e-mail). Lanca se o sessionStorage falhar.
+function _marcaLer(){
+  var raw = sessionStorage.getItem(_VOLTA_MARCA), m = null;
+  if(raw === null) return null;
+  try{ m = JSON.parse(raw); }catch(e){}
+  return (m && typeof m.t === 'number' && Math.abs(Date.now() - m.t) < _VOLTA_MARCA_MS) ? m : null;
+}
+// Grava a marca ANTES de sair da pagina. Sem marca confirmada, nao ha ida automatica: e a trava contra laco.
+function _marcarIdaAoGoogle(){
+  try{
+    if(!_volta || !_volta.google || navigator.onLine === false) return false;
+    if(!window.__entrando || !window.__entrando.naTela()) return false;   // o limite ja devolveu o login: nao tira a pessoa dali
+    if(_marcaLer()) return false;
+    sessionStorage.setItem(_VOLTA_MARCA, JSON.stringify({ t: Date.now(), causa: _volta.causa, tentativa: _volta.tentativa }));
+    return !!_marcaLer();
+  }catch(e){ return false; }
+}
+// Chamada quando a entrada deu certo, por qualquer caminho.
+function _voltaConcluida(){
+  var m = null;
+  try{ m = _marcaLer(); sessionStorage.removeItem(_VOLTA_MARCA); }catch(e){}
+  if(!_volta) return;
+  if(m && !m.fim && _volta.google) _registrarVolta('entrada_refeita_google', m);
+  else if(_volta.tentativa > 0) _registrarVolta('entrada_refeita');
+}
+function _voltaFalhou(){
+  // fim: a ida automatica ja foi e nao resolveu. A marca fica (segura outra ida por 5 min), mas uma entrada
+  // manual depois disso nao conta como resolvida por ela.
+  try{ var m = _marcaLer(); if(m){ m.fim = true; sessionStorage.setItem(_VOLTA_MARCA, JSON.stringify(m)); } }catch(e){}
+  _registrarVolta('entrada_nao_concluida');
+}
+
+function _quandoVisivel(){
+  return new Promise(function(res){
+    if(document.visibilityState !== 'hidden') return res();
+    document.addEventListener('visibilitychange', function volta(){
+      if(document.visibilityState === 'hidden') return;
+      document.removeEventListener('visibilitychange', volta); res();
+    });
+  });
+}
+// Devolve 'ok', 'rede' (todas as tentativas sem resposta do servidor), 'falhou' ou 'outra' (a pessoa ja
+// comecou outra entrada). Apaga os tokens em todos os casos.
+async function _refazerEntrada(client, ret){
+  try{
+    var erro = null, soRede = true;
+    try{ var ini = await client.auth.initialize(); erro = (ini && ini.error) || null; }catch(e){ erro = e; }
+    _volta.causa = _causaDoErro(erro);
+    if(_erroDefinitivo(erro)) return 'falhou';
+    for(var i = 0; i < _VOLTA_ESPERAS.length; i++){
+      await new Promise(function(res){ setTimeout(res, _VOLTA_ESPERAS[i]); });
+      await _quandoVisivel();
+      if(supabaseClient !== client){ _volta.tentativa = 0; return 'outra'; }
+      _volta.tentativa = i + 1;
+      _volta.refazendo = true;   // o setSession dispara SIGNED_IN antes de devolver
+      var r = await client.auth.setSession({ access_token: ret.access_token, refresh_token: ret.refresh_token });
+      _volta.refazendo = false;
+      if(r && r.data && r.data.session){
+        currentUser = r.data.session.user; currentSession = r.data.session;
+        return 'ok';
+      }
+      if(_erroDefinitivo(r && r.error)) return 'falhou';
+      if(!_erroDeRede(r && r.error)) soRede = false;
+    }
+    return soRede ? 'rede' : 'falhou';
+  }catch(e){ return 'falhou'; }
+  finally{ _volta.refazendo = false; ret.access_token = ret.refresh_token = null; }
+}
+
 async function initAuth(){
-  if(window.__entrando){ window.__entrando.temSessao = function(){ return !!currentUser; }; window.__entrando.avisar = showLoginError; }
+  var _ret = _lerVolta();   // v1.6.213: antes do cliente, que le e apaga o hash
+  if(window.__entrando){ window.__entrando.registrar = _registrarVolta; window.__entrando.temSessao = function(){ return !!currentUser; }; window.__entrando.avisar = showLoginError; }
   var _erroRet = _erroDeRetorno();
   if(_erroRet) showLoginError(_erroRet);
   SUPA_URL = localStorage.getItem('rv_supa_url') || SUPA_URL || '';
@@ -3966,6 +4109,8 @@ async function initAuth(){
         console.log('[Auth] SIGNED_IN ignorado (refresh de token, sessão já estabelecida)');
         return;
       }
+      // v1.6.213: redefinicao de senha refeita pelo setSession: quem abre a tela e o initAuth
+      if(_volta && _volta.reset && _volta.refazendo) return;
       // Login real ou troca de usuário: processar normalmente
       _loginHandled = false;
       onLoginSuccess();
@@ -3984,6 +4129,7 @@ async function initAuth(){
   var sess = await client.auth.getSession();
   if(_erroRet) _limparErroDaUrl();
   if(sess.data && sess.data.session){
+    _ret = null;
     currentUser    = sess.data.session.user;
     currentSession = sess.data.session;
     // Check URL params
@@ -3994,9 +4140,25 @@ async function initAuth(){
     }
     onLoginSuccess();
   } else {
+    // v1.6.213: Entrando continua na tela enquanto a entrada e refeita
+    if(_ret){
+      var _fim = await _refazerEntrada(client, _ret);
+      _ret = null;
+      _tirarHash();
+      if(_fim === 'outra') return;
+      if(_fim === 'ok'){
+        if(_volta.reset){ _voltaConcluida(); show('s-reset-password'); return; }
+        onLoginSuccess();   // se o SIGNED_IN do setSession ja chamou, _loginHandled faz esta sair
+        return;
+      }
+      if(_fim === 'rede' && _marcarIdaAoGoogle()){
+        try{ var _ida = await _irAoGoogle(client); if(_ida && !_ida.error) return; }catch(e){}
+      }
+    }
+    if(_volta) _voltaFalhou();
     show('s-login');
     // v1.6.212: voltou com token e o Supabase nao abriu sessao: diz o que houve, em vez do login mudo
-    if(window.__entrando && window.__entrando.tokenNoHash) showLoginError(window.__entrando.MSG);
+    if(window.__entrando && (_volta || window.__entrando.tokenNoHash)) showLoginError(window.__entrando.MSG);
   }
 }
 // ── END AUTH ──────────────────────────────────────────────────────────────────
