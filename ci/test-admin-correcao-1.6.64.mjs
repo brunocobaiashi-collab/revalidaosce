@@ -360,6 +360,7 @@ async function salvarForm(est, statusNovo, rStatus, respC) {
   rpc.admin_get_correcao_auto = () => ({ valor: null });
   await w.showForm(est.id); await espera(60);
   $('f-status').value = statusNovo;
+  $('f-local').value = 'Unidade de teste'; // desde a 1.6.73, sem edição não há PATCH
   zera(); respConfirm = respC !== false;
   rpc.admin_estacao_revisao_status = rStatus;
   w.__lastSaveStationTs = 0;
@@ -373,12 +374,12 @@ confere(confirms[0] === 'Esta estação tem 1 apontamento do revisor em aberto.\
 pt = await salvarForm(EST_P, 'active', () => ({ valor: { abertos: 3, lida_no_conteudo_atual: false } }), false);
 confere(confirms.length === 1 && confirms[0].includes('3 apontamentos') && confirms[0].includes('ainda não passou pelo revisor') && !pt, '(7) form: Cancelar não salva');
 pt = await salvarForm(Object.assign({}, EST_P, { fonte: 'inep' }), 'active', () => ({ valor: { abertos: 0, lida_no_conteudo_atual: true } }));
-confere(pt && pt.corpo.fonte === 'inep' && pt.corpo.status === 'active', '(7) form: INEP ativada mantém a origem');
+confere(pt && !('fonte' in pt.corpo) && pt.corpo.status === 'active', '(7) form: INEP ativada mantém a origem');
 pt = await salvarForm(Object.assign({}, EST_P, { id: 'est-a', status: 'active' }), 'active', () => ({ valor: { abertos: 5, lida_no_conteudo_atual: false } }));
-confere(pt && rpcs('admin_estacao_revisao_status').length === 0 && confirms.length === 0 && pt.corpo.fonte === 'ia_generated',
+confere(pt && rpcs('admin_estacao_revisao_status').length === 0 && confirms.length === 0 && !('fonte' in pt.corpo),
   '(7) form: estação que já estava ativa não é "ativação" (sem aviso, origem igual)');
 pt = await salvarForm(EST_P, 'pending', () => ({ valor: { abertos: 5, lida_no_conteudo_atual: false } }));
-confere(pt && rpcs('admin_estacao_revisao_status').length === 0 && pt.corpo.fonte === 'ia_generated' && pt.corpo.status === 'pending', '(7) form: salvar pendente não avisa nem muda a origem');
+confere(pt && rpcs('admin_estacao_revisao_status').length === 0 && !('fonte' in pt.corpo) && !('status' in pt.corpo), '(7) form: salvar pendente não avisa nem muda a origem');
 
 confere(erros.length === 0, 'nenhuma exceção no jsdom', erros[0]);
 console.log(`\n${ok} ok, ${falhas} falha(s)`);
