@@ -281,7 +281,10 @@ for (const [perfil, id, esperaLoad, esperaPw, nome] of [
 // 6. acc + estacao: a logica do acc segue igual e o destino sobrevive ao magic link
 {
   const c = await carregar({ url: BASE + '?acc=abcdefghijklmnop.assinatura&estacao=' + DEMO + '&trial=1&utm_source=email' });
-  const chamada = c.w.__FETCHES__.find((u) => u.includes('quick-api?accesslink=1'));
+  const achar = () => c.w.__FETCHES__.find((u) => u.includes('quick-api?accesslink=1'));
+  confere(!achar() && c.tela() === 's-link-acesso', 'acc + estacao: nada é chamado antes do toque em Entrar (v1.6.216)', c.tela());
+  c.w.document.getElementById('btn-link-acesso').click(); await new Promise((r) => setTimeout(r, 50));
+  const chamada = achar();
   confere(!!chamada && chamada.includes('acc=abcdefghijklmnop.assinatura') && chamada.includes('&trial=1'), 'acc + estacao: quick-api recebe o acc e o trial como antes', chamada);
   confere(!!chamada && !chamada.includes('estacao'), 'acc + estacao: estacao não vai para a quick-api');
   const raw = c.F.ls();

@@ -10,7 +10,7 @@
 <script src="/consent.js?v=3"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.215">
+<meta name="app-version" content="1.6.216">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -857,6 +857,21 @@ html.entr-decidindo #s-login{display:none!important}
   </div>
 </div>
 
+<!-- v1.6.216: LINK DE ACESSO DO E-MAIL (?acc= e ?al=). A entrada so comeca no toque: um robo que abre o link nao entra -->
+<div id="s-link-acesso" class="screen">
+  <div style="max-width:400px;margin:4rem auto;padding:0 1rem">
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <div style="font-family:var(--mono);font-size:.7rem;color:var(--text3);letter-spacing:.2em;margin-bottom:.75rem;text-transform:uppercase">Revalida &middot; OSCE</div>
+      <div style="font-family:var(--serif);font-size:clamp(2rem,6vw,2.75rem);line-height:1.6;letter-spacing:-.02em">Simulador <em style="color:var(--accent);font-style:italic">OSCE</em></div>
+    </div>
+    <div class="card" style="padding:2.25rem 1.75rem;border-color:var(--border2);text-align:center">
+      <h1 style="font-size:1.5rem;font-weight:400;margin-bottom:.4rem">Seu link de acesso</h1>
+      <p style="font-size:.9rem;color:var(--text2);margin-bottom:1.5rem">Toque em Entrar para abrir o simulador.</p>
+      <button type="button" id="btn-link-acesso" class="btn btn-p" style="width:100%;justify-content:center;padding:13px;font-size:1rem">Entrar</button>
+    </div>
+  </div>
+</div>
+
 <!-- SETUP -->
 <div id="s-login" class="screen active">
   <div style="max-width:400px;margin:4rem auto;padding:0 1rem">
@@ -1019,7 +1034,13 @@ html.entr-decidindo #s-login{display:none!important}
   try{
     var h = String(location.hash || ''), q = String(location.search || '');
     if(/[#?&]error(_code|_description)?=/.test(h + q)) return;   // retorno com erro: login com a mensagem (initAuth)
-    if(/[?&](acc|al)=/.test(q)) return;                          // links de acesso tem aviso proprio na tela de login
+    if(/[?&](acc|al)=/.test(q)){
+      // v1.6.216: link de acesso. Entrando cobre a espera ate o initAuth abrir a tela do link (ou o painel de
+      // quem ja esta logado). Link malformado segue no login, como antes. Mesmos criterios do initAuth.
+      var p = new URLSearchParams(q);
+      if(String(p.get('acc') || '').indexOf('.') > 10 || String(p.get('al') || '').length > 30) E.mostrar();
+      return;
+    }
     E.tokenNoHash = /[#&]access_token=/.test(h);
     var guardada = false;
     if(!E.tokenNoHash){
@@ -2089,9 +2110,9 @@ html.entr-decidindo #s-login{display:none!important}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.215',
+  version: '1.6.216',
   date: '2026-12-23',
-  notes: '1.6.215: Mensagem de entrada nao concluida orienta quem esta em aba privada a abrir o simulador em uma aba normal. | 1.6.214: Erros de cadastro, login, link de nova senha e troca de senha agora em portugues, dizendo o que fazer (antes vinha o texto em ingles do servidor). Aviso de senha comum abaixo do campo de senha, mensagem do cadastro sempre visivel no celular e botao Criar conta travado durante o envio. | 1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  notes: '1.6.216: O link de acesso do e-mail so entra depois de um toque no botao Entrar, na tela Seu link de acesso. Antes a pagina entrava sozinha ao carregar, e um robo que abria o link derrubava a sessao do assinante. Quem ja esta logado na mesma conta abre direto. | 1.6.215: Mensagem de entrada nao concluida orienta quem esta em aba privada a abrir o simulador em uma aba normal. | 1.6.214: Erros de cadastro, login, link de nova senha e troca de senha agora em portugues, dizendo o que fazer (antes vinha o texto em ingles do servidor). Aviso de senha comum abaixo do campo de senha, mensagem do cadastro sempre visivel no celular e botao Criar conta travado durante o envio. | 1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -4107,6 +4128,41 @@ async function _refazerEntrada(client, ret){
   finally{ _volta.refazendo = false; ret.access_token = ret.refresh_token = null; }
 }
 
+// ── v1.6.216: LINK DE ACESSO DO E-MAIL SO ENTRA COM UM TOQUE ──────────────────
+// Um robo de terceiros abria o link do e-mail, executava a pagina e concluia a entrada; a trava de sessao
+// unica derrubava o assinante. Por isso nenhuma chamada que troca o link por sessao acontece sem o clique.
+
+// Mostra a tela do link e devolve uma promessa que so resolve no clique. Sem prazo: a pessoa pode demorar.
+function _esperarToqueNoLink(){
+  return new Promise(function(res){
+    var b = $('btn-link-acesso'); if(!b) return;
+    b.disabled = false; b.textContent = 'Entrar';
+    b.addEventListener('click', function(){
+      b.disabled = true; b.textContent = 'Entrando…';
+      res();
+    }, { once: true });
+    show('s-link-acesso');
+  });
+}
+// Voltar do navegador depois do toque: a pagina volta congelada com o botao travado e sem o link na URL.
+window.addEventListener('pageshow', function(e){
+  var b = $('btn-link-acesso'), t = $('s-link-acesso');
+  if(e && e.persisted && b && b.disabled && t && t.classList.contains('active')) location.reload();
+});
+
+// O link e da conta que ja esta logada aqui? A 1a parte do acc e o e-mail em base64url. So decide a tela:
+// quem valida o link e o servidor. O e-mail nunca vai para tela, console ou Sentry.
+async function _linkDaMesmaConta(client, acc){
+  try{
+    var bin = atob(acc.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'));
+    var doLink = decodeURIComponent(bin.replace(/[^]/g, function(c){ return '%' + ('0' + c.charCodeAt(0).toString(16)).slice(-2); })).trim().toLowerCase();
+    // getSession pode ficar preso na renovacao do token em rede ruim: passados 8 s, vale a tela do link.
+    var s = await Promise.race([client.auth.getSession(), new Promise(function(res){ setTimeout(res, 8000); })]);
+    var u = s && s.data && s.data.session && s.data.session.user;
+    return !!(doLink && u && String(u.email || '').toLowerCase() === doLink);
+  }catch(e){ return false; }
+}
+
 async function initAuth(){
   var _ret = _lerVolta();   // v1.6.213: antes do cliente, que le e apaga o hash
   if(window.__entrando){ window.__entrando.registrar = _registrarVolta; window.__entrando.temSessao = function(){ return !!currentUser; }; window.__entrando.avisar = showLoginError; }
@@ -4130,9 +4186,14 @@ async function initAuth(){
   // ═══ Link de acesso permanente por e-mail (?acc=) — funciona enquanto a assinatura ativa (v1.6.1) ═══
   var _accParams = new URLSearchParams(window.location.search);
   var _accToken = _accParams.get('acc');
-  if(_accToken && _accToken.indexOf('.') > 10){
-    show('s-login');
-    showLoginError('Verificando seu acesso... aguarde.', 'success');
+  var _accValido = !!_accToken && _accToken.indexOf('.') > 10;
+  // v1.6.216: ja logado na mesma conta: tira so o acc e segue igual a abrir sem o parametro
+  if(_accValido && _accParams.get('trial') !== '1' && await _linkDaMesmaConta(client, _accToken)){
+    _accValido = false;
+    try{ var _accU = new URL(location.href); _accU.searchParams.delete('acc'); history.replaceState(null, '', _accU.pathname + _accU.search + _accU.hash); }catch(e){}
+  }
+  if(_accValido){
+    await _esperarToqueNoLink();
     try{
       var _accTrial = (_accParams.get('trial') === '1') ? '&trial=1' : '';
       var _accRes = await fetch(SUPA_URL + '/functions/v1/quick-api?accesslink=1&acc=' + encodeURIComponent(_accToken) + _accTrial);
@@ -4141,7 +4202,9 @@ async function initAuth(){
         history.replaceState(null,'',window.location.pathname);
         window.location.href = _accData.magic_link;
         return;
-      } else if(_accData.error === 'subscription_inactive'){
+      }
+      show('s-login');
+      if(_accData.error === 'subscription_inactive'){
         history.replaceState(null,'',window.location.pathname);
         showLoginError('Sua assinatura não está ativa no momento. Renove para voltar a acessar.');
       } else if(_accData.error === 'link_expired'){
@@ -4152,6 +4215,7 @@ async function initAuth(){
         showLoginError('Link de acesso inválido. Entre com sua conta.'); // v1.6.165: o link tambem chega a quem nao comprou (ativacao do trial)
       }
     }catch(e){
+      show('s-login');
       showLoginError('Erro ao verificar seu acesso. Tente o login manual.');
     }
   }
@@ -4161,8 +4225,7 @@ async function initAuth(){
   var _autoParams = new URLSearchParams(window.location.search);
   var _autoToken = _autoParams.get('al');
   if(_autoToken && _autoToken.length > 30){
-    show('s-login');
-    showLoginError('Verificando acesso... aguarde.', 'success');
+    await _esperarToqueNoLink();   // v1.6.216: o token e de uso unico, um robo o gastaria
     try{
       var _autoRes = await fetch(SUPA_URL + '/functions/v1/quick-api?autologin=1&token=' + encodeURIComponent(_autoToken));
       var _autoData = await _autoRes.json();
@@ -4171,9 +4234,11 @@ async function initAuth(){
         window.location.href = _autoData.magic_link;
         return;
       } else {
+        show('s-login');
         showLoginError('Link de acesso inválido ou expirado. Faça login manualmente.');
       }
     }catch(e){
+      show('s-login');
       showLoginError('Erro ao processar acesso automático. Faça login manualmente.');
     }
   }

@@ -175,7 +175,7 @@ const casos = [
   async () => { const c = await abrir({ url: '?reset=1' + HASH, guardada: true, sessao: 'ok', });
     confere(c.T.telas.includes('s-reset-password'), '?reset=1: vai para a nova senha', c.T.telas.join(' > ')); c.fim(); },
   async () => { const c = await abrir({ url: '?acc=abcdefghijklmnop.assinatura', guardada: true });
-    confere(c.T.primeira === 's-login', '?acc=: começa no login, com o aviso de antes'); c.fim(); },
+    confere(c.T.primeira === 's-entrando' && c.tela() === 's-link-acesso' && !c.T.loginVisto, '?acc=: Entrando e depois a tela do link (v1.6.216), login nunca visível', c.T.primeira + ' > ' + c.tela()); c.fim(); },
 
   // limite
   async () => { const c = await abrir({ url: HASH, sessao: 'nunca' });
