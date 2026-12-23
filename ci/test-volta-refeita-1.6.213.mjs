@@ -18,7 +18,7 @@ function confere(cond, nome, extra) {
 }
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const BASE = 'https://simulador.revalidaosce.com.br/';
-const MSG = 'Não conseguimos concluir a entrada. Tente de novo.';
+const MSG = 'Não conseguimos concluir a entrada. Se você está em uma aba privada, abra o simulador em uma aba normal. Se não, tente de novo.';
 const EST = '11111111-1111-4111-8111-111111111111';
 const LIM = 1500, CURTAS = { 500: 30, 1500: 40, 3000: 50, 15000: LIM };
 const MARCA = 'rv_google_refeito', PEND = 'rv_estacao_pendente';

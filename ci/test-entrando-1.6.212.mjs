@@ -18,7 +18,7 @@ function confere(cond, nome, extra) {
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const BASE = 'https://simulador.revalidaosce.com.br/';
 const HASH = '#access_token=segredo-de-teste&refresh_token=r&token_type=bearer';
-const MSG = 'Não conseguimos concluir a entrada. Tente de novo.';
+const MSG = 'Não conseguimos concluir a entrada. Se você está em uma aba privada, abra o simulador em uma aba normal. Se não, tente de novo.';
 const EST = '11111111-1111-4111-8111-111111111111';
 const LIM = 700, DEZ = 400;   // 15 s e 10 s encurtados
 
