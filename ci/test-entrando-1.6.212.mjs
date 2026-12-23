@@ -203,7 +203,7 @@ const casos = [
     await c.w.__G.logout(); confere(c.tela() === 's-login', 'sair: volta ao login', c.tela());
     await c.entrar(); await espera(600); confere(c.tela() === 's-dashboard', 'entrar de novo depois de sair', c.tela()); c.fim(); },
   async () => { const c = await abrir({ senhaErro: true }); await c.entrar(); await espera(150);
-    confere(c.tela() === 's-login' && !c.T.entrandoVisto && c.erro() === 'Invalid login credentials', 'senha errada: mensagem de hoje, sem Entrando', c.erro()); c.fim(); },
+    confere(c.tela() === 's-login' && !c.T.entrandoVisto && c.erro().startsWith('E-mail ou senha incorretos.'), 'senha errada: mensagem em português (v1.6.214), sem Entrando', c.erro()); c.fim(); },
 
   // botoes do Google
   async () => { const c = await abrir(); const g = c.d.getElementById('btn-login-google'), s = c.d.getElementById('btn-signup-google'), antes = g.innerHTML, antesS = s.innerHTML;
@@ -215,7 +215,7 @@ const casos = [
     g.click(); await espera(30); confere(c.T.oauth === 2 && g.disabled, 'depois do Voltar, o clique funciona'); await espera(DEZ);
     confere(!g.disabled && g.innerHTML === antes, 'depois de 10 s os botões voltam'); c.fim(); },
   async () => { const c = await abrir({ oauthErro: true }); const g = c.d.getElementById('btn-login-google'), antes = g.innerHTML; g.click(); await espera(50);
-    confere(!g.disabled && g.innerHTML === antes && c.erro() === 'Erro Google: falhou', 'erro do Google: botão volta, mensagem de hoje', c.erro()); c.fim(); },
+    confere(!g.disabled && g.innerHTML === antes && c.erro().startsWith('Não conseguimos concluir.'), 'erro do Google: botão volta, mensagem em português (v1.6.214)', c.erro()); c.fim(); },
 
   async () => { const c = await abrir({ storageLanca: true, guardada: true });
     confere(!c.d.documentElement.classList.contains('entr-decidindo') && c.T.primeira === 's-login' && c.tela() === 's-login' && !c.T.entrandoVisto, 'localStorage que lança erro: login normal', c.tela()); c.fim(); },
