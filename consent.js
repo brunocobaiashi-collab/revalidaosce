@@ -1,4 +1,6 @@
-/* consent.js v1.2 (19/11/2026; v1.1 de 18/11; v1 de 17/11) — consentimento de cookies do RevalidaOSCE.
+/* consent.js v1.3 (23/12/2026; v1.2 de 19/11; v1.1 de 18/11; v1 de 17/11) — consentimento de cookies do RevalidaOSCE.
+ * v1.3: a tag recebe o endereço da página só com os parâmetros de campanha e, no simulador, espera
+ *       os parâmetros próprios dele saírem do endereço. V, banner e regras iguais.
  * v1.2: só o texto do banner (título "Sua privacidade", redação nova); V e regras iguais.
  *
  * Uma cópia idêntica vive em simulador/consent.js (são dois projetos da Vercel);
@@ -79,21 +81,60 @@
     // que não usamos a tag para personalizar anúncios nem remarketing, e não há Google Analytics.
     var SIM = { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied', analytics_storage: 'denied' };
     var NAO = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' };
+    // v1.3: endereço para a tag = origem + caminho + parâmetros de campanha. É lista do que entra:
+    // parâmetro novo em qualquer página fica de fora sem precisar mexer aqui.
+    var DE_CAMPANHA = /^(gclid|gbraid|wbraid|utm_.+)$/;
+    function soCampanha(endereco) {
+      var u = new URL(endereco), q = new URLSearchParams();
+      u.searchParams.forEach(function (v, k) { if (DE_CAMPANHA.test(k)) q.append(k, v); });
+      var s = q.toString();
+      return u.origin + u.pathname + (s ? '?' + s : '');
+    }
+    // Página anterior: a mesma limpeza quando é nossa; de outro site, como está.
+    function paginaAnterior() {
+      var r = document.referrer;
+      if (!r) return '';
+      try {
+        var h = new URL(r).hostname;
+        return (h === location.hostname || /(^|\.)revalidaosce\.com\.br$/.test(h)) ? soCampanha(r) : r;
+      } catch (_e) { return ''; }
+    }
+    // Só no simulador (domínio oficial ou prévia da Vercel). O /obrigado e a landing nunca esperam.
+    var NO_SIMULADOR = /^simulador[.-]/.test(location.hostname);
+    var PROPRIOS = ['acc', 'al', 'access_token', 'refresh_token', 'token_hash'];
+    function temParametroProprio() {
+      if (!NO_SIMULADOR) return false;
+      var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
+      return PROPRIOS.some(function (k) { return q.has(k) || h.has(k); });
+    }
+    var scriptInserido = false, relogio = null;
     function carregarTag() {
-      if (tagCarregada) { window.gtag('consent', 'update', SIM); return; }
+      function inserirScript() {
+        clearTimeout(relogio);
+        if (scriptInserido) return;
+        if (temParametroProprio()) { relogio = setTimeout(inserirScript, 500); return; }
+        scriptInserido = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + AW;
+        (document.head || document.documentElement).appendChild(s);
+      }
+      // aceitou de novo depois de recusar: se o script ainda não tinha entrado, volta a esperar
+      if (tagCarregada) { window.gtag('consent', 'update', SIM); inserirScript(); return; }
       tagCarregada = true;
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag('consent', 'default', NAO);
       window.gtag('consent', 'update', SIM);
       window.gtag('js', new Date());
+      var pagina = { page_location: soCampanha(location.href), page_referrer: paginaAnterior() };
+      window.gtag('set', pagina);
       var cfg = { allow_ad_personalization_signals: false };
       if (cfgPagina) for (var k in cfgPagina) if (Object.prototype.hasOwnProperty.call(cfgPagina, k)) cfg[k] = cfgPagina[k];
+      cfg.page_location = pagina.page_location;
+      cfg.page_referrer = pagina.page_referrer;
       window.gtag('config', AW, cfg);
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + AW;
-      (document.head || document.documentElement).appendChild(s);
+      inserirScript();
     }
 
     /* ── atribuição (landing e planos) ──────────────────────────────────── */
@@ -181,6 +222,7 @@
       fila.forEach(rodar);
     }
     function aplicarRecusa(eraAceito) {
+      clearTimeout(relogio);  // recusou durante a espera: o script não entra
       if (eraAceito || tagCarregada) apagarCookiesDePublicidade();
       if (tagCarregada) { try { window.gtag('consent', 'update', NAO); } catch (_e) {} }
       if (modoAtribuicao) quandoPronto(function () { decorar({}); });
