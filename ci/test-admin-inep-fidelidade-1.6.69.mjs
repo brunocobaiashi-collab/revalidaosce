@@ -116,6 +116,8 @@ w.confirmaAtivacaoRevisor = async () => true; // estação já ativa: não passa
 const avisoVisivel = () => { const a = $('form-inep-aviso'); return !!a && a.style.display !== 'none'; };
 
 async function abrir(id) { await w.showForm(id); await espera(80); }
+// Desde a 1.6.73, sem edição não há o que salvar: muda um campo neutro antes de salvar.
+async function abrirEditada(id) { await abrir(id); $('f-local').value = 'Unidade básica de saúde'; }
 async function salvar(resp) {
   grav.length = 0; confirms.length = 0; alertas.length = 0; respostas = resp.slice();
   w.__lastSaveStationTs = 0; w.__lastInsertSig = null;
@@ -136,34 +138,34 @@ await abrir('inep-seta'); await abrir(null);
 confere(!avisoVisivel(), '(1) estação nova depois de uma INEP: sem aviso');
 
 // ── (2) INEP com seta ─────────────────────────────────────────────────────────
-await abrir('inep-seta');
+await abrirEditada('inep-seta');
 await salvar([true, false]);
 confere(confirms.length === 2 && confirms[0] === CONFERE, '(2) primeiro confirm: conferência', confirms);
 confere(confirms[1] && /Manguito adequado: nº 2/.test(confirms[1]) && /Impresso 1 \(Impresso 1 — Medidas\), linha 2/.test(confirms[1])
   && /Estes trechos estão no caderno ou no PEP oficial\? OK salva; Cancelar volta ao editor\./.test(confirms[1]),
   '(2) segundo confirm lista campo e trecho', confirms[1]);
 confere(grav.length === 0, '(2) Cancelar no segundo: não grava');
-await abrir('inep-seta');
+await abrirEditada('inep-seta');
 await salvar([true, true]);
-confere(grav.length === 1 && grav[0].metodo === 'PATCH' && grav[0].corpo.fonte === 'inep', '(2) OK nos dois: grava', grav.map((g) => g.metodo));
+confere(grav.length === 1 && grav[0].metodo === 'PATCH' && !('fonte' in grav[0].corpo), '(2) OK nos dois: grava, sem tocar na origem', grav);
 confere(alertas.includes('Estação salva!'), '(2) alerta de estação salva', alertas);
 
 // ── (3) INEP sem padrão ───────────────────────────────────────────────────────
-await abrir('inep-limpa');
+await abrirEditada('inep-limpa');
 await salvar([false]);
 confere(confirms.length === 1 && confirms[0] === CONFERE && grav.length === 0, '(3) Cancelar na conferência: não grava', confirms);
-await abrir('inep-limpa');
+await abrirEditada('inep-limpa');
 await salvar([true]);
 confere(confirms.length === 1 && grav.length === 1, '(3) sem padrão: só a conferência, e grava', confirms);
 
 // ── (4) ia_curada com o mesmo texto ───────────────────────────────────────────
-await abrir('ia-seta');
+await abrirEditada('ia-seta');
 await salvar([]);
-confere(confirms.length === 0 && grav.length === 1 && grav[0].corpo.fonte === 'ia_curada', '(4) ia_curada: nenhum confirm, grava direto', confirms);
+confere(confirms.length === 0 && grav.length === 1 && !('fonte' in grav[0].corpo), '(4) ia_curada: nenhum confirm, grava direto', confirms);
 
 // ── (5) escape ────────────────────────────────────────────────────────────────
 const scriptsAntes = d.querySelectorAll('script').length;
-await abrir('inep-script');
+await abrirEditada('inep-script');
 await salvar([true, false]);
 confere(confirms[1] && confirms[1].includes('window.__xss=1</script> → teste'), '(5) trecho vai em texto puro no confirm', confirms[1]);
 confere(w.__xss === undefined && d.querySelectorAll('script').length === scriptsAntes, '(5) nenhum script novo no documento');

@@ -151,7 +151,7 @@ w.fetch = async (url, init) => {
 auth.sessao = novaSessao(3600); w._adminSession = auth.sessao;
 const tokRecusado2 = auth.sessao.access_token;
 await w.showForm('est-1'); await espera(80);
-$('f-status').value = 'pending';
+$('f-local').value = 'Pronto-socorro'; // desde a 1.6.73, sem edição não há PATCH
 env = await salvar();
 confere(env.length === 2 && env.every((r) => r.metodo === 'PATCH' && r.url === '/rest/v1/stations?id=eq.est-1')
   && env[0].tok === tokRecusado2 && env[1].tok === auth.sessao.access_token && alertas.includes('Estação salva!'),
