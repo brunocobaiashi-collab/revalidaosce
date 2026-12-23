@@ -10,7 +10,7 @@
 <script src="/consent.js?v=3"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.213">
+<meta name="app-version" content="1.6.214">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -923,6 +923,8 @@ html.entr-decidindo #s-login{display:none!important}
             <svg class="pwd-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
           </button>
         </div>
+
+        <div id="signup-pass-dica" style="font-size:.72rem;color:var(--text2);line-height:1.5;margin:-.15rem 0 .5rem .15rem">Mínimo de 8 caracteres. Evite senhas comuns, como 12345678.</div>
 
         <!-- Confirmar senha com toggle -->
         <div style="position:relative;margin-bottom:.5rem">
@@ -2087,9 +2089,9 @@ html.entr-decidindo #s-login{display:none!important}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.213',
-  date: '2026-12-22',
-  notes: '1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  version: '1.6.214',
+  date: '2026-12-23',
+  notes: '1.6.214: Erros de cadastro, login, link de nova senha e troca de senha agora em portugues, dizendo o que fazer (antes vinha o texto em ingles do servidor). Aviso de senha comum abaixo do campo de senha, mensagem do cadastro sempre visivel no celular e botao Criar conta travado durante o envio. | 1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -2272,6 +2274,89 @@ function _irAoGoogle(client){
   });
 }
 
+// ── v1.6.214: ERROS DE AUTENTICAÇÃO EM PORTUGUÊS ──────────────────────────────
+// O SDK em uso (supabase-js 2.39.8 / gotrue-js 2.62.2) entrega só name, status e message, sem code; senha
+// recusada traz tambem reasons. Os trechos abaixo foram conferidos no codigo do servidor (supabase/auth).
+// Se um dia o code existir, ele tem preferencia. O texto original nunca vai para a tela.
+var _ERRO_AUTH_GERAL = 'Não conseguimos concluir. Tente de novo. Se continuar, escreva para revalida.osce@gmail.com.';
+var _ERROS_AUTH = {
+  senha_conhecida: 'Esta senha é muito conhecida e fácil de adivinhar. Escolha outra, que você não use em outros sites.',
+  weak_password: 'Senha fraca. Use pelo menos 8 caracteres, misturando letras, números e um símbolo.',
+  user_already_exists: 'Este e-mail já tem conta. Toque em "Entrar" ou use "Esqueci minha senha".',
+  invalid_credentials: 'E-mail ou senha incorretos. Se você criou a conta com o Google, use "Entrar com Google".',
+  email_not_confirmed: 'Falta confirmar seu e-mail. Procure nossa mensagem na caixa de entrada e no spam.',
+  captcha_failed: 'A verificação de segurança venceu. Recarregue a página e tente de novo.',
+  over_email_send_rate_limit: 'Já enviamos um e-mail há pouco. Veja a caixa de entrada e o spam antes de pedir outro.',
+  over_request_rate_limit: 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.',
+  same_password: 'A nova senha precisa ser diferente da atual.',
+  email_address_invalid: 'E-mail inválido. Confira se digitou certo.',
+  email_temporario: 'Não aceitamos e-mails temporários. Use seu e-mail pessoal.',
+  email_com_mais: 'Use seu e-mail sem o sinal +.',
+  rede: 'Sem conexão com o servidor. Verifique a internet e tente de novo.'
+};
+_ERROS_AUTH.email_exists = _ERROS_AUTH.user_already_exists;
+
+// contexto: 'google' | 'login' | 'cadastro' | 'cadastro_convite' | 'recuperacao' | 'troca_senha'
+function _erroAuthPt(error, contexto){
+  var e = error || {}, cod = typeof e.code === 'string' ? e.code : '';
+  var msg = String(e.message || ''), m = msg.toLowerCase();
+  var motivos = Array.isArray(e.reasons) ? e.reasons : [];
+  function tem(t){ return m.indexOf(t) >= 0; }
+  // Sem e-mail nem senha: qualquer endereco que o servidor tenha repetido na mensagem sai daqui.
+  console.warn('[auth] ' + contexto + ':', e.name || 'erro', '| code:', cod || '-', '| status:', e.status === undefined ? '-' : e.status,
+    '| motivos:', motivos.join(',') || '-', '|', msg.replace(/[^\s"'<>]+@[^\s"'<>]+/g, '[e-mail]'));
+
+  var caso = Object.prototype.hasOwnProperty.call(_ERROS_AUTH, cod) ? cod : '';
+  if(!caso){
+    if(e.name === 'AuthWeakPasswordError' || tem('known to be weak') || tem('password should be at least') || tem('password should contain')) caso = 'weak_password';
+    else if(e.name === 'AuthRetryableFetchError' || e.status === 0) caso = 'rede';
+    else if(tem('already registered') || tem('already been registered')) caso = 'user_already_exists';
+    else if(tem('invalid login credentials')) caso = 'invalid_credentials';
+    else if(tem('email not confirmed')) caso = 'email_not_confirmed';
+    else if(tem('captcha')) caso = 'captcha_failed';
+    else if(tem('email rate limit exceeded') || tem('you can only request this after')) caso = 'over_email_send_rate_limit';
+    else if(e.status === 429) caso = 'over_request_rate_limit';
+    else if(tem('should be different from the old password')) caso = 'same_password';
+    else if(tem('unable to validate email address') || /email address .* is invalid/.test(m)) caso = 'email_address_invalid';
+    // Recusas do nosso banco: chegam com status 500 e o texto do gatilho
+    else if(tem('e-mail tempor')) caso = 'email_temporario';
+    else if(tem('sem o sinal +')) caso = 'email_com_mais';
+  }
+  if(caso === 'weak_password' && (motivos.indexOf('pwned') >= 0 || tem('known to be weak'))) caso = 'senha_conhecida';
+  // O botao do Google so existe no cadastro sem convite
+  if(caso === 'senha_conhecida' && contexto === 'cadastro') return _ERROS_AUTH.senha_conhecida + ' Se preferir, use "Criar conta com Google", que não precisa de senha.';
+  return _ERROS_AUTH[caso] || _ERRO_AUTH_GERAL;
+}
+
+// Rola ate a mensagem do login/cadastro so se ela estiver fora da parte visivel (no iOS, acima do teclado).
+function _mostrarAvisoLogin(){
+  var el = $('login-error'); if(!el || el.style.display === 'none') return;
+  var r = el.getBoundingClientRect(), alt = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  if((r.top < 0 || r.bottom > alt) && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+}
+
+// Um envio por vez: o botao trava durante a chamada e volta no fim. Os campos nao sao tocados.
+var _cadastrando = false;
+async function _enviarCadastro(){
+  if(_cadastrando) return;
+  _cadastrando = true;
+  var btn = $('btn-signup'), chk = $('signup-has-invite'), comConvite = !!(chk && chk.checked);
+  if(btn){ btn.disabled = true; btn.textContent = 'Criando conta…'; }
+  try{
+    await signupWithInvite(
+      $('signup-name').value.trim(),
+      $('signup-email').value.trim(),
+      $('signup-mobile').value.trim(),
+      $('signup-pass').value,
+      $('signup-pass-confirm').value,
+      comConvite ? $('signup-invite').value.trim() : ''
+    );
+  }catch(e){ showLoginError(_erroAuthPt(e, 'cadastro')); }
+  _cadastrando = false;
+  if(btn){ btn.disabled = false; btn.textContent = 'Criar conta'; }
+  _mostrarAvisoLogin();
+}
+
 async function loginWithGoogle(){
   if(_googleAbrindo) return;
   _googleBotoes(true);
@@ -2283,8 +2368,8 @@ async function loginWithGoogle(){
   if(!client){ _googleBotoes(false); showLoginError('Supabase não configurado. URL: ' + (SUPA_URL||'vazia') + ' KEY: ' + (SUPA_KEY?'presente':'vazia')); return; }
   try{
     var { data, error } = await _irAoGoogle(client);
-    if(error){ _googleBotoes(false); showLoginError('Erro Google: ' + error.message); }
-  }catch(e){ _googleBotoes(false); showLoginError('Erro: ' + e.message); }
+    if(error){ _googleBotoes(false); showLoginError(_erroAuthPt(error, 'google')); }
+  }catch(e){ _googleBotoes(false); showLoginError(_erroAuthPt(e, 'google')); }
 }
 
 // ── v1.6.69: Cloudflare Turnstile (verificação humana) ───────────────────────
@@ -2327,12 +2412,12 @@ async function loginWithEmail(email, password){
   if(!client){ showLoginError('Supabase não configurado.'); return; }
   try{
     var res = await client.auth.signInWithPassword({ email:email, password:password, options:{ captchaToken: __captchaOpt() } });
-    if(res.error){ resetTurnstile(); showLoginError(res.error.message); return; }
+    if(res.error){ resetTurnstile(); showLoginError(_erroAuthPt(res.error, 'login')); return; }
     currentUser = res.data.user; currentSession = res.data.session;
     // v1.6.212: a entrada anterior estourou o limite e a pessoa entrou de novo: esta vale
     if(window.__entrando && window.__entrando.venceu){ window.__entrando.venceu = false; _loginHandled = false; }
     onLoginSuccess();
-  }catch(e){ showLoginError('Erro: ' + e.message); }
+  }catch(e){ showLoginError(_erroAuthPt(e, 'login')); }
 }
 
 async function signupWithInvite(name, email, mobile, password, passwordConfirm, inviteCode){
@@ -2366,7 +2451,12 @@ async function signupWithInvite(name, email, mobile, password, passwordConfirm, 
     password:password,
     options:{ data:{ full_name:name, mobile:mobileDigits }, captchaToken: __captchaOpt() }
   });
-  if(res.error){ resetTurnstile(); showLoginError(res.error.message); return; }
+  if(res.error){
+    resetTurnstile();
+    var chkConv = $('signup-has-invite');
+    showLoginError(_erroAuthPt(res.error, inviteCode || (chkConv && chkConv.checked) ? 'cadastro_convite' : 'cadastro'));
+    return;
+  }
 
   // v1.6.75: Google Ads — conversão "Cadastro" (dispara 1x por cadastro concluído; contagem "Uma" no Ads).
   // v1.6.174: só com consentimento (RoConsent.aceito); sem ele a tag nem existe.
@@ -2388,7 +2478,7 @@ async function signupWithInvite(name, email, mobile, password, passwordConfirm, 
 
     if(activation.error){
       console.error('[signupWithInvite] Erro ao chamar RPC:', activation.error);
-      showLoginError('Conta criada mas houve falha ao ativar convite. Entre em contato com suporte. Erro: ' + activation.error.message);
+      showLoginError('Conta criada mas houve falha ao ativar convite. Entre em contato com suporte.');
       return;
     }
 
@@ -2396,8 +2486,7 @@ async function signupWithInvite(name, email, mobile, password, passwordConfirm, 
     var result = activation.data || {};
     if(!result.success){
       console.error('[signupWithInvite] RPC retornou falha:', result);
-      var errMsg = 'Conta criada mas o convite não pôde ser ativado: ' + (result.error || 'erro desconhecido');
-      showLoginError(errMsg + '. Entre em contato com suporte.');
+      showLoginError('Conta criada mas o convite não pôde ser ativado. Entre em contato com suporte.');
       return;
     }
 
@@ -2498,12 +2587,12 @@ async function saveNewPassword(){
   if(btn){ btn.disabled=true; btn.textContent='Salvando...'; }
   try{
     var { error } = await supabaseClient.auth.updateUser({ password: np });
-    if(error){ showMsg('Erro: '+error.message, 'err'); }
+    if(error){ showMsg(_erroAuthPt(error, 'troca_senha'), 'err'); }
     else{
       showMsg('✓ Senha alterada com sucesso!', 'ok');
       setTimeout(closeChangePass, 2000);
     }
-  }catch(e){ showMsg('Erro: '+e.message, 'err'); }
+  }catch(e){ showMsg(_erroAuthPt(e, 'troca_senha'), 'err'); }
   if(btn){ btn.disabled=false; btn.textContent='Salvar nova senha'; }
 }
 
@@ -2777,7 +2866,7 @@ async function sendPasswordReset(email){
       if(error.message.toLowerCase().includes('not found') || error.status === 404){
         showLoginError('Este e-mail usa login pelo Google. Clique em "Entrar com Google".', 'warn');
       } else {
-        showLoginError('Erro: ' + error.message);
+        showLoginError(_erroAuthPt(error, 'recuperacao'));
       }
     } else {
       showLoginError('✓ Link enviado! Verifique seu e-mail (incluindo a pasta spam).', 'success');
@@ -2788,7 +2877,7 @@ async function sendPasswordReset(email){
       }, 4000);
     }
   }catch(e){ 
-    showLoginError('Erro: ' + e.message); 
+    showLoginError(_erroAuthPt(e, 'recuperacao')); 
   }
   btn.disabled = false;
   btn.textContent = 'Enviar link de redefinição';
@@ -12771,17 +12860,7 @@ window.addEventListener('load', function(){
   if(btnEmail)   btnEmail.addEventListener('click', function(){
     loginWithEmail($('login-email').value.trim(), $('login-pass').value);
   });
-  if(btnSignup)  btnSignup.addEventListener('click', function(){
-    var hasInv = $('signup-has-invite') && $('signup-has-invite').checked;
-    signupWithInvite(
-      $('signup-name').value.trim(),
-      $('signup-email').value.trim(),
-      $('signup-mobile').value.trim(),
-      $('signup-pass').value,
-      $('signup-pass-confirm').value,
-      hasInv ? $('signup-invite').value.trim() : ''
-    );
-  });
+  if(btnSignup)  btnSignup.addEventListener('click', _enviarCadastro);
   // v1.6.71 Frente A: checkbox revela/oculta o campo de convite
   var chkInvite = $('signup-has-invite');
   if(chkInvite) chkInvite.addEventListener('change', function(){
@@ -12949,14 +13028,14 @@ window.addEventListener('load', function(){
     btnUpdatePass.disabled=true; btnUpdatePass.textContent='Salvando...';
     try{
       var { error } = await supabaseClient.auth.updateUser({ password: np });
-      if(error){ if(errEl){ errEl.textContent='Erro: '+error.message; errEl.style.display='block'; } }
+      if(error){ if(errEl){ errEl.textContent=_erroAuthPt(error, 'troca_senha'); errEl.style.display='block'; } }
       else {
         if(sucEl){ sucEl.textContent='Senha atualizada! Redirecionando...'; sucEl.style.display='block'; }
         // Clean URL and redirect to simulator
         history.replaceState(null,'',window.location.pathname);
         setTimeout(function(){ onLoginSuccess(); }, 1500);
       }
-    }catch(e){ if(errEl){ errEl.textContent='Erro: '+e.message; errEl.style.display='block'; } }
+    }catch(e){ if(errEl){ errEl.textContent=_erroAuthPt(e, 'troca_senha'); errEl.style.display='block'; } }
     btnUpdatePass.disabled=false; btnUpdatePass.textContent='Salvar nova senha';
   });
 
