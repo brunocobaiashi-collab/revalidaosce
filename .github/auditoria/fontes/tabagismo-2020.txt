@@ -1,0 +1,659 @@
+TRECHOS DO DOCUMENTO. Ficaram fora: introdução, gestão, termo de esclarecimento, referências e apêndices. O que falta aqui pode existir no documento completo.
+
+(página 6)
+PROBLEMAS RELACIONADOS À SAÚDE (CID-10)
+3.
+•
+F17.1 Transtornos devido ao uso do fumo – uso nocivo para a saúde
+•
+F17.2 Transtornos mentais e comportamentais devidos ao uso de fumo –
+síndrome de dependência
+•
+F17.3 Transtornos mentais e comportamentais devidos ao uso de fumo –
+síndrome (estado) de abstinência
+•
+T65.2 Efeito tóxico do tabaco e da nicotina
+•
+Z72.0 Uso de Tabaco
+DIAGNÓSTICO DA DEPENDÊNCIA À NICOTINA
+A nicotina, substância encontrada no tabaco, é classificada como psicoativa
+e atua estimulando o sistema nervoso central (sistema mesolímbico), que está relacionado
+com a motivação, sexualidade, atenção, prazer e recompensa (20-22).
+O risco de dependência está diretamente relacionado à rapidez com a qual a
+substância produz seu pico de ação. Poucos segundos após a tragada do produto, a nicotina
+atinge o sistema de recompensa estimulando a liberação de neurotransmissores, como a
+dopamina, que é responsávelpela sensação de prazer, melhora da cognição, promoção de
+maior controle de estímulos e emoções negativas e redução de ansiedade e do apetite. Esse
+processo produz um reforço positivo e a necessidade de repetição de seu uso (21,22).
+Outra ação é a de inibição do sistema GABA (ácido gama-aminobutírico),
+pois, estando bloqueado pela ação da nicotina, o tabagista, ao tragar, experimentará uma
+sensação de prazer e bem-estar ainda mais intensa e duradoura. Com o tempo, uma maior
+quantidade será necessária para alcançar e manter essas sensações, caracterizando
+tolerância, e, portanto, o quadro de dependência química. Além disso, a nicotina apresenta
+meia-vida de duas horas e, após esse período, com a redução dos níveis plasmáticos,
+sintomas desagradáveis, como irritação, depressão, ansiedade e aumento do apetite, podem
+surgir e dificultar a abstinência, levando o tabagista a fumar novamente para livrar-se do
+desconforto (21-24).
+Essas características de ação da nicotina levaram a OMS à inclusão do
+tabagismo no grupo de transtornos mentais e de comportamentos decorrentes do uso de
+substâncias psicoativas (25). São considerados como dependentes os indivíduos que tenham
+
+(página 7)
+apresentado, no ano anterior, pelo menos três dos critérios a seguir:
+•
+Desejo forte e compulsivo para consumir a substância (fissura ou craving);
+•
+dificuldade para controlar o uso (início, término e níveis de consumo);
+•
+estado de abstinência fisiológica diante da suspensão ou redução, caracterizado
+por síndrome de abstinência e consumo da mesma substância ou similar, com a
+intenção de aliviar ou evitar sintomas de abstinência (reforço negativo);
+•
+evidência de tolerância, ou seja, necessidade de doses crescentes da substância
+para obter os efeitos produzidos anteriormente com doses menores;
+•
+abandono progressivo de outros prazeres em detrimentos do uso de substâncias
+psicoativas;
+•
+aumento do tempo empregado para conseguir ou consumir a substância ou
+recuperar- se de seus efeitos;
+•
+persistência no uso apesar das evidentes consequências, como câncer pelo uso do
+tabaco, humor deprimido ou perturbações das funções cognitivas relacionada
+com a substância.
+O diagnóstico de dependência da nicotina é cliínco e deve ser feito por meio
+de avaliação procedida pelo profissional da saúde que atende o usuário de tabaco, seguindo
+os critérios diagnósticos descritos acima. Não são utilizados exames físicos, laboratoriais
+ou de imagem para este fim. O profissional da saúde baseia-se no relato do paciente.
+Para avaliar o grau de dependência à nicotina, pode ser usado o Teste de
+Fagerström (Quadro 1). Composto de seis perguntas, com escores que variam de zero a
+dez, ele indica que o tabagista poderá experimentar sintomas desconfortáveis da síndrome
+de abstinência, quando o resultado encontrado for acima de 6 pontos (26).
+
+(página 8)
+Quadro 1 - Teste de Fagerström para a dependência à nicotina
+Perguntas
+Respostas
+Pontuação
+1. Quanto tempo após acordar você fuma seu primeiro
+Nos primeiros 5 minutos
+cigarro?
+De 6 a 30 minutos
+De 31 a 60 minutos
+Mais de 60 minutos
+Sim
+Não
+O 1° da manhã
+Os outros
+Menos de 10
+11-20
+21-30
+Mais de 31
+Sim
+Não
+6. Você fuma mesmo doente, quando precisa ficar
+Sim
+acamado a maior parte do tempo?
+Não
+2. Você acha difícil não fumar em lugares proibidos?
+3. Qual o cigarro do dia que traz mais satisfação?
+4. Quantos cigarros você fuma por dia?
+5. Você fuma mais frequentemente pela manhã?
+Escore Total (da dependência): 0-2 = muito baixa; 3-4 = baixa; 5 = média; 6-7 = elevada; 8-10 = muito elevada
+O teste de Fagerström não engloba todas as situações possíveis da rotina do
+fumante, como, por exemplo: indivíduos que adotaram outras formas de uso em
+decorrência da legislação sobre Ambientes 100% Livres da Fumaça de Tabaco e fumam
+em outros locais e horários, para evitar o desconforto da síndrome de abstinência
+prolongada; indivíduos que fumam mais no período da noite ou interrompem o sono para
+fumar para sair da síndrome de abstinência, sem apresentar insônia em seguida; e
+tabagistas ocasionais ou irregulares, que associam o tabagismo ao consumo de bebidas
+alcóolicas.
+4.
+CRITÉRIOS DE INCLUSÃO
+Ficam incluídos neste Protocolo, para todos os tratamentos, medicamentoso
+e não medicamentoso, os tabagistas atendidos nos diferentes níveis de atenção do Sistema
+Único de Saúde (SUS).
+5.
+CRITÉRIOS DE EXCLUSÃO
+Do tratamento medicamentoso preconizado neste Protocolo, serão excluídos
+
+(página 9)
+os tabagistas com contraindicação ao uso do respectivo medicamento.
+6.
+CASOS ESPECIAIS
+6.1. Casos de recaída
+É indicado que tabagistas previamente tratados e que tenham apresentado
+recaída recebam incentivo para realizar novamente o tratamento do tabagismo, sempre
+valorizando as experiências por eles vividas nas tentativas anteriores de cessação. Acolher
+o paciente na sua totalidade, reforçar os ganhos, destacando a sua importante decisão de
+parar de fumar, esclarecer que o fato de ter recidivado no vício não significa
+impossibilidade de cessá-lo e discutir as estratégias futuras são imprescindíveis para o
+sucesso desta nova etapa. De forma conjunta, paciente e profissional da saúde devem
+decidir qual medida terapêutica será utilizada. Se possível esse paciente deve ser
+encaminhado para acompanhamento psicológico concomitante.
+Existe a liberdade para se manter ou alterar os medicamentos. Há evidências
+de que, independentemente do fármaco anteriormente utilizado, ele continua apresentando
+eficácia superior ao placebo, em um novo tratamento (27-29). É importante que os eventos
+adversos relatados na tentativa prévia sejam considerados na escolha do novo
+medicamento, de forma a aumentar a adesão ao tratamento.
+6.2. Adolescentes (indivíduos menores de 18 anos)
+As evidências sobre a eficácia de intervenções comportamentais para a
+cessação do tabagismo em adolescentes são limitadas por questões como imprecisão,
+heterogeneidade e risco de viés dos estudos. O aconselhamento em grupo parece ser mais
+promissor do que as intervenções individuais, podendo ser uma escolha terapêutica
+apropriada (30). Com relação ao uso de farmacoterapia nesta faixa etária, ainda há poucos
+estudos com resultados imprecisos; portanto, o uso de bupropiona não é preconizado em
+pessoas com menos de 18 anos de idade, até que novas pesquisas possam justificar o seu
+uso nessa faixa etária.
+Sendo assim, o adolescente deve receber tratado com o aconselhamento
+estruturado/abordagem intensiva, ressaltando-se a importância de oferecer atendimento a
+essa população, que costuma ser mais vulnerável, principalmente com a entrada no mercado
+de novos produtos derivados de tabaco.
+
+(página 10)
+6.3. Gestantes e nutrizes
+Para gestantes e nutrizes, é indicado o aconselhamento estruturado para a
+cessação do tabagismo, sendo o efeito benéfico dessa intervenção observado tanto ao final
+da gestação quanto a longo prazo (medido até 17 meses após o parto) (31).
+Inexistem evidências científicas suficientes de eficácia e segurança na
+utilização de farmacoterapia [terapia de reposição de nicotina (TRN) e cloridrato de
+bupropiona] durante a gestação (32).
+Gestantes e nutrizes devem tentar parar de fumar sem utilizar nenhum
+tratamento medicamentoso.
+6.4. Idosos
+Não se preconizam condutas terapêuticas do tabagismo para idosos que
+sejam diferentes das utilizadas para a população adulta, exceto quando esses indivíduos
+apresentarem comorbidades, que contraindiquem o uso de algum medicamento (33).
+Em indivíduos acima de 65 anos, preconiza-se a dose matinal de 150 mg/
+dia de cloridrato de bupropiona (34).
+O
+tratamento
+medicamentoso
+deve
+ser
+utilizado
+objetivando
+a
+complementação da terapia cognitivo-comportamental, tendo também como efeito o alívio
+dos sintomas da abstinência. Independentemente da idade, deixar de fumar pode aumentar
+a expectativa de vida, melhorar a saúde e a qualidade de vida. Aqueles idosos que decidem
+fazer uma tentativa têm elevada taxa de sucesso (35,36).
+6.5. Pacientes com tuberculose
+Segundo dados da OMS, mais de 20% da incidência global de tuberculose
+pode ser atribuída ao tabagismo, que aumenta em duas vezes e meia o risco dessa doença.
+Tabagistas sem história anterior de tuberculose apresentam risco de morte por essa doença
+nove vezes maior quando comparados com os que nunca fumaram. Ao parar de fumar, o
+risco de morte por tuberculose reduz-se cerca de 65% em comparação aos que continuam a
+fumar (37).
+A associação tabagismo e tuberculose requer medidas regulatórias e
+
+(página 11)
+educacionais, além de estratégias terapêuticas, investigação clínica, política, pesquisa e
+componentes programáticos, desenvolvidos de forma articulada e coordenada por ambos os
+programas – de controle do tabagismo e de controle da tuberculose - em todos os níveis de
+atenção à saúde. Neste sentido, as medidas terapêuticas para o controle do tabagismo deve
+ser uma parte integrante do cuidado do paciente com tuberculose (38-40).
+É indicado que portadores de tuberculose, em qualquer fase do tratamento,
+sejam tratados da dependência à nicotina e utilizem as mesmas medidas terapêuticas
+empregadas para a população em geral. O tratamento preconizado é a associação de
+aconselhamento estruturado com farmacoterapia (36).
+6.6. Pacientes com câncer
+A identificação do tabagismo e as intervenções para a sua cessação são
+recomendadas como parte essencial da assistência oncológica. Parar de fumar diminui os
+riscos de doença e de complicações pós-operatórias, aumenta a eficácia da quimioterapia,
+diminui as complicações da radioterapia e aumenta o tempo de sobrevida e a qualidade de
+vida dos doentes (41).
+Pacientes com câncer devem ser encorajados a parar de fumar e, portanto,
+devem receber auxílio para tal. É indicado que o tratamento do tabagismo seja iniciado o
+mais breve possível e que a conduta terapêutica inclua a associação de intervenções não
+medicamentosas e medicamentosas (41-43).
+6.7. Pacientes com transtorno psiquiátrico (incluindo dependência ao álcool e
+outras drogas)
+É indicado que intervenções para a cessação do tabagismo, incluindo a
+farmacoterapia e sua combinação com o aconselhamento estruturado, sejam oferecidas aos
+fumantes em tratamento e reabilitação da dependência de álcool e outras drogas. Inexiste
+evidência da eficácia do aconselhamento isolado para o tratamento de cessação do
+tabagismo nessa população, em ambientes hospitalares, ambulatoriais ou em reabilitação
+(44).
+Pacientes com depressão atual ou pregressa apresentam melhores resultados
+para eficácia, quando o tratamento para a cessação do tabagismo é associado a um
+tratamento psicossocial para controle do humor. Em fumantes com depressão pregressa, a
+
+(página 12)
+bupropiona aumenta a cessação do tabagismo, em comparação a placebo. Contudo, para
+tabagistas com depressão atual, não há evidências de que a bupropiona aumente a cessação.
+Também não há evidências significativas da eficácia de TRN, em comparação a placebo,
+no tratamento para cessação do tabagismo em paciente com depressão atual (45).
+Para pacientes com esquizofrenia, a bupropiona aumenta a cessação do
+tabagismo, quando comparada a placebo. Não há evidências de benefícios na utilização de
+outros tratamentos medicamentosos (TRN) e intervenções psicossociais como recursos
+terapêuticos para a dependência à nicotina nessa população (46).
+É necessário que pacientes tabagistas que relatem história pregressa de
+transtorno psiquiátrico sejam encaminhados (caso ainda não o tenham sido) para avaliação
+de profissional da saúde mental e tratamento adequado. O tratamento para a cessação do
+tabagismo pode se dar após ou em paralelo ao tratamento definido para o transtorno. O
+mesmo deve acontecer quando, independentemente do relato de história pregressa, o
+profissional que faz o atendimento para a cessação do tabagismo avalie ou identifique a
+necessidade de encaminhamento para o atendimento especializado em saúde mental, para
+melhor caracterização, diagnóstico e tratamento de caso suspeito de transtorno psiquiátrico.
+6.8. Pacientes hospitalizados
+Não foram encontradas revisões sistemáticas que avaliassem como desfecho
+a redução de sintomas de abstinência em pacientes hospitalizados.
+Intervenções comportamentais de alta intensidade iniciadas durante a
+internação hospitalar, e que incluam contato para apoio após a alta por pelo menos um mês,
+auxiliam na cessação do tabagismo entre os pacientes hospitalizados, independente do
+diagnóstico de admissão. Inexistem evidências de eficácia para intervenções de menor
+intensidade ou menor duração. A associação de farmacoterapia (no caso, a TRN) ao
+aconselhamento intensivo aumenta significativamente a cessação, em comparação ao
+aconselhamento intensivo isolado. Inexistem evidências de que a associação de bupropiona
+ao aconselhamento intensivo aumente a eficácia do tratamento para a cessação do
+tabagismo, quando comparada ao aconselhamento intensivo isolado nessa população (47).
+
+(página 13)
+6.9. Pacientes internados em instituições de média e longa permanência (hospitais
+psiquiátricos/reabilitação clínica/ presídios)
+Ver achados relacionados a internações em instituições psiquiátricas inseridos
+no sub-item 6.7, acima, referente a pacientes com transtornos psiquiátricos.
+As abordagem terapêutica e farmacoterapia aumentam a chance de cessação
+do tabagismo nos presídios, com resultados semelhantes aos observados na população geral.
+É indicado, portanto, que a população carcerária receba atendimento para tratamento desta
+dependência, que deve ser oferecido respeitando as regras, estruturas e especificidades do
+sistema carcerário (48,49).
+7.
+TRATAMENTO
+7.1. Boas Práticas no Tratamento do Tabagismo
+O artigo 14 da Convenção-Quadro da OMS para Controle do Tabaco
+recomenda que cada país signatário elabore e divulgue diretrizes apropriadas, completas e
+integradas, fundamentadas em provas científicas e nas melhores práticas, tendo em conta as
+circunstâncias e prioridades nacionais, devendo adotar medidas eficazes para promover a
+cessação do consumo do tabaco, bem como o tratamento adequado à sua dependência.
+O tratamento da dependência ao tabaco deve estar amplamente disponível e
+acessível. Deve ser inclusivo, levando em conta fatores como gênero, cultura, religião,
+idade, escolaridade, situação sócio-econômica e necessidades especiais, e eventualmente
+adaptadas às reais necessidades de diferentes tabagistas e dos grupos com maior
+prevalência de uso do tabaco.
+A fim de desenvolver o tratamento do tabagismo de forma mais rápida e com
+menor custo, devem ser usados ao máximo possível os recursos e infraestruturas existentes
+e garantir que os usuários de tabaco recebam pelo menos um aconselhamento breve em todo
+o SUS.
+Todos os profissionais da saúde devem ser treinados para perguntar sobre o
+uso do tabaco, registrar as respostas nos prontuários dos pacientes, dar breves conselhos
+sobre o abandono de fumar e encaminhar os fumantes para o tratamento mais adequado e
+eficaz disponível localmente. A abordagem breve deve ser implementada como um
+componente essencial do protocolo de atuação na área da saúde (9).
+
+(página 14)
+A abordagem breve/mínima (PAAP, sigla para Perguntar e Avaliar,
+Aconselhar e Preparar) consiste em perguntar, avaliar, aconselhar e preparar o fumante
+para que deixe de fumar, sem, no entanto, acompanhá-lo neste processo. Pode ser feita por
+qualquer profissional da saúde durante a consulta de rotina, sobretudo por aqueles que têm
+dificuldade de fazer um acompanhamento deste tipo de paciente (p.ex., profissionais que
+atuam em pronto-socorro, pronto-atendimento, triagem etc.). Esse tipo de abordagem pode
+ser realizado em 3 minutos durante o contato com o paciente. Vale salientar que, embora
+não se constitua na forma ideal de atendimento, pode propiciar resultados positivos como
+instrumento de cessação do tabagismo, pois permite que um grande número de fumantes
+seja beneficiado a um baixo custo (50).
+A abordagem básica (PAAPA – sigla para Perguntar e Avaliar, Aconselhar,
+Preparar e Acompanhar) consiste em perguntar, avaliar, aconselhar, preparar e acompanhar
+um fumante para que deixe de fumar. Também pode ser feita por qualquer profissional da
+saúde durante a consulta de rotina, com duração mínima de 3 minutos e máxima de 5
+minutos em cada contato. É indicada para todos os fumantes e mais recomendada que a
+anterior (PAAP) porque prevê o retorno do paciente para acompanhamento na fase crítica
+da abstinência, constituindo-se em uma importante estratégia em termos de saúde pública
+(50).
+As perguntas sugeridas para essas abordagens são:
+Você fuma? Há quanto tempo? (Permite diferenciar a
+experimentação do uso regular.)
+Quantos cigarros fuma por dia? (Pacientes que fumam 20 cigarros
+ou mais por dia provavelmente terão uma maior chance de desenvolverem fortes sintomas
+de síndrome de abstinência na cessação de fumar.)
+-
+Quanto tempo após acordar acende o 1º cigarro? (Pacientes que
+fumam nos primeiros 30 minutos após acordar, provavelmente terão uma maior chance de
+desenvolverem fortes sintomas de síndrome de abstinência na cessação de fumar.)
+-
+O que você acha de marcar uma data para deixar de fumar? (Permite
+avaliar se o fumante está pronto para iniciar o processo de cessação de fumar.) Em caso
+de resposta afirmativa, perguntar: Quando?
+
+(página 15)
+-
+Já tentou parar? (Se a resposta for afirmativa, fazer a próxima
+-
+O que aconteceu? (Permite identificar o que ajudou e o que
+pergunta.)
+atrapalhou a deixar de fumar, de modo que esses dados sejam trabalhados na próxima
+tentativa.)
+A partir das respostas às perguntas acima, preconiza-se aconselhar o
+fumante a parar de fumar, adaptando as mensagens ao seu perfil e levando em consideração
+a idade e existência de doenças associadas ao tabagismo, entre outros aspectos. A conduta
+deve estar de acordo com o interesse do fumante em deixar de fumar, ou não, no momento
+da consulta.
+Os fumantes que não estiverem dispostos a parar nos próximos 30 dias,
+devem ser estimulados a pensar sobre o assunto e serem abordados no próximo contato. É
+importante que o profissional da saúde se mostre disposto a apoiá-los nesse processo.
+Para aqueles interessados em parar de fumar, a etapa seguinte é prepará-los
+para isso. Nessa etapa da preparação para cessação, o profissional da saúde deve sugerir que
+o fumante marque uma data para o início do seu processo; explicar os sintomas da
+abstinência; e sugerir estratégias para controlar a vontade fumar (repetidamente tomar água
+e escovar os dentes, por exemplo) e para quebrar os estímulos para fumar (como restringir
+o uso de café e de bebidas alcoólicas, desfazer-se de isqueiros, evitar ambientes ou situações
+que estimulem o fumar e aprender a lidar com situações de estresse, entre outros). Esse
+preparo deve levar em consideração as experiências individuais do paciente e do próprio
+profissional que o está atendendo.
+O ideal é que todos os fumantes que estão em processo de cessação de
+fumar sejam acompanhados com consultas de retorno para garantir um apoio na fase inicial
+da abstinência, quando os riscos de recaída são maiores.
+Diversos fatores podem afetar a cessação do tabagismo, aumentando ou
+diminuindo as chances de parar de fumar. Os estudos são heterogêneos, bem como seus
+resultados. Menor nível de dependência parece aumentar a chance de cessação do tabagismo
+(51-55). Por outro lado, a presença de algum distúrbio psiquiátrico pode ser um fator
+complicador para cessação (51,56-58).
+Evidências menos consistentes apontam para outros fatores relacionados
+
+(página 16)
+com a dificuldade em parar de fumar, como baixa motivação, ausência de atividade física,
+ausência de doenças relacionadas ao tabagismo, tempo de uso de tabaco igual ou inferior a
+20 anos, início do tabagismo com 18 anos ou mais, não participações em sessões de
+manutenção, presença de gatilhos, ser solteiro(a) e alta escolaridade (52,53,55,58-60).
+7.2. Tratamento do Tabagismo
+O tratamento para cessação do tabagismo no SUS consiste no
+aconselhamento terapêutico estruturado/abordagem intensiva (ver o sub-item 7.2.1,
+adiante), acompanhado pelo tratamento medicamentoso, salvo em situações especiais
+descritas no sub-item 6.
+Este último inclui os seguintes medicamentos: nicotina (adesivo, goma e
+pastilha), na TRN isolada ou em combinação; e cloridrato de bupropiona.
+O tempo de tratamento total preconizado é de 12 meses e envolve as etapas
+de avaliação, intervenção e manutenção da abstinência.
+A etapa de avaliação é o momento em que será possível conhecer a história
+tabagística (como idade de iniciação e tentativas para deixar de fumar), histórico patológico
+(presença ou não de doenças relacionadas com o tabaco), avaliação do grau de dependência
+da nicotina (Teste de Fagerström) e estágios de motivação para cessação do tabagismo.
+Essa avaliação inicial permitirá ao profissional da saúde definir se, além da abordagem
+cognitivo-comportamental, o paciente necessitará de medicação e de qual tipo.
+As etapas de intervenção e manutenção estão descritas no sub-item 7.2.1., a
+seguir.
+O desfecho esperado é a cessação total do tabagismo, ou seja, a interrupção
+do uso da nicotina em qualquer de suas formas.
+A falha terapêutica deve ser entendida como o não alcance da cessação do
+tabagismo ao final do tratamento.
+7.2.1. Tratamento não medicamentoso
+Todos os indivíduos em tratamento do tabagismo devem receber
+
+(página 17)
+aconselhamento
+terapêutico
+estruturado/abordagem
+intensiva.
+O
+aconselhamento
+terapêutico da dependência à nicotina envolve a intervenção não medicamentosa, que visa
+ao entendimento do problema e a melhora no controle dos sintomas de abstinência.
+Cabe ressaltar que o formato do aconselhamento estruturado/abordagem
+intensiva deve considerar, preferencialmente, a disponibilidade e viabilidade dos
+indivíduos, dos profissionais e dos serviços de saúde.
+Esse tratamento deve ser baseado na terapia cognitivo-comportamental e
+realizado em sessões periódicas, de preferência em grupo de apoio, podendo também ser
+individual. Consiste em fornecer informações sobre os riscos do tabagismo e os benefícios
+de se parar de fumar, e no estímulo ao autocontrole ou autocuidado para que os indivíduos
+possam administrar o ciclo da dependência.
+O aconselhamento estruturado/abordagem intensiva deve ser coordenado
+por profissionais da saúde, de nível superior, capacitados, tendo como sugestão o esquema
+abaixo (já utilizado no SUS desde 2001, com material de apoio específico).
+Aconselhamento estruturado/Abordagem Intensiva:
+Quatro sessões iniciais, preferencialmente semanais, são programadas, nas
+quais são abordados os seguintes conteúdos:
+Sessão 1: Entender por que se fuma e como isso afeta a saúde.
+Nesta sessão serão desenvolvidas orientações sobre os aspectos do tabagismo; ambivalência do fumante em parar ou continuar
+fumante; métodos para deixar de fumar; as principais substâncias contidas na fumaça do produto e seus prejuízos à saúde.
+Também serão abordadas tarefas para que o paciente identifique e mensure sua dependência física e psicológica; pense numa data e o
+método que usará futuramente para deixar de fumar e apresentará na sessão 2, objetivando a organização de seu processo de
+cessação
+Sessão 2: Os primeiros dias sem fumar.
+Nesta sessão serão conduzidas discussões sobre viver os primeiros dias sem fumar, síndrome de abstinência e estratégias para
+superá-la, exercícios de respiração e relaxamento, definição de assertividade e sua relação com o parar de fumar, o que são e
+quais as contribuições do pensamento construtivo diante dos sintomas da abstinência, motivação, tarefas que estimulem o fumante
+a efetivar a cessação na data e método escolhidos para deixar de fumar e trazer o resultado na próxima sessão.
+Sessão 3: Como vencer os obstáculos para permanecer sem fumar.
+Nesta sessão o indivíduo será estimulado a identificar os benefícios físicos obtidos após parar de fumar, descrição das causas e
+estratégias para lidar com o ganho de peso que se segue ao parar de fumar, o papel do álcool e sua relação com o parar de fumar,
+importância do apoio interpessoal para continuar sem fumar.
+Também serão apresentadas tarefas que envolvem leituras e estímulo à prática dos exercícios de relaxamento e dos
+procedimentos práticos para lidar com a fissura (ânsia).
+Sessão 4: Benefícios obtidos após parar de fumar.
+
+(página 18)
+Nesta sessão, após a definição pelo coordenador da abordagem sobre os benefícios indiretos em parar de fumar, o indivíduo é
+estimulado a apresentar alguns exemplos desses benefícios. O coordenador aborda então as principais armadilhas evitáveis para
+permanecer sem fumar, os benefícios a longo prazo obtidos com o parar de fumar, planos de acompanhamento para prevenção da
+recaída.
+Também faz parte dessa sessão a orientação aos que não conseguiram parar de fumar.
+Duas sessões quinzenais, iniciando a fase de manutenção da abstinência.
+O teor das sessões de manutenção não mais será estruturado, pois o objetivo fundamental é conhecer as dificuldades e estratégias
+de cada fumante para permanecer sem fumar e auxiliá-lo com orientações.
+Uma sessão mensal aberta, para prevenção de recaída, até completar 1 ano.
+Assim como nas sessões de manutenções quinzenais, as sessões de manutenção mensal não são estruturadas, e seu teor continua
+a ser conhecer as dificuldades e estratégias de cada fumante para permanecer sem fumar, orientar e fortalecer a decisão de
+permanecer sem fumar.
+O material que detalha o desenvolvimento de cada uma das sessões,
+instruindo o profissional da saúde sobre os procedimentos adequados no cuidado com o
+paciente, é o Manual do Coordenador. Há também os manuais destinados aos tabagistas em
+tratamento, que visam a orientá-lo sobre os passos a serem dados até o alcance da
+abstinência (Manuais do Participante). Esse material integra os insumos oferecidos para o
+tratamento e está disponível nas unidades de saúde do SUS.
+7.2.2. Associação dos tratamentos não medicamentosos e medicamentosos
+A associação entre o aconselhamento estruturado/abordagem intensiva e a
+farmacoterapia é indicada para tratar a dependência à nicotina. A associação das duas
+formas
+de
+tratamento
+é
+mais
+eficaz
+do
+que
+somente
+o
+aconselhamento
+estruturado/abordagem intensiva ou a farmacoterapia isolada.
+No entanto, o aconselhamento estruturado/abordagem intensiva isolada é,
+preferencialmente, preconizado em pacientes que apresentem uma ou mais das
+características abaixo:
+•
+relato de ausência de sintomas de abstinência;
+•
+nº de cigarros consumidos diariamente igual ou inferior a 5;
+•
+consumo do primeiro cigarro do dia igual ou superior a 1 hora após acordar (*);
+•
+pontuação no teste de Fagerström igual ou inferior a 4 (*).
+
+(página 19)
+(*) Os critérios sobre o horário de consumo do primeiro cigarro do dia e a pontuação no
+teste de Fagerström foram debatidos e inseridos nesta Protocolo durante a realização do painel
+de especialistas, com base em suas práticas assistenciais.
+Além disso, independentemente da carga tabágica (número de cigarros/dia
+ou anos de tabagismo) e do grau de dependência à nicotina, a farmacoterapia não deve ser
+utilizada em pacientes que apresentem contraindicações clínicas ou por aqueles que
+optarem pelo não uso de medicamentos, mesmo após receberem esclarecimento adequado
+por parte do profissional da saúde que os acompanham.
+Com relação à farmacoterapia, o tratamento com Terapia de Reposição de
+Nicotina (TRN) pode combinar forma lenta (adesivo) e rápida (goma ou pastilha) de
+liberação de nicotina, sendo o tratamento preferencial por sua maior eficácia.
+Podem ser oferecidas como opções terapêuticas à TRN combinada:
+bupropiona isolada, TRN isolada (adesivo, goma ou pastilha) ou bupropiona associada a
+uma TRN isolada.
+Em casos de pacientes com contraindicação ao uso de TRN, ou paciente
+com transtornos psiquiátricos como depressão e esquizofrenia, a indicação de bupropiona
+deve ser considerada, sendo para isso, necessária a avaliação por profissional médico,
+preferencialmente um especialista em saúde mental.
+A TRN isolada é indicada no caso de contraindicação do uso de uma das
+formas de liberação da nicotina e impossibilidade do uso de bupropiona.
+Em casos de falha terapêutica, o novo tratamento deve ser definido
+considerando os motivos da falha, como, por exemplo, eventos adversos da terapia ou
+dificuldade de adesão ao(s) medicamento(s).
+As possibilidades de tratamento medicamentoso devem sempre ser
+precedidas pela avaliação individual e cuidadosa do paciente, pois somente mediante o
+conhecimento das características de seu quadro clínico e da dependência à nicotina será
+possível ao profissional da saúde a escolha do fármaco que potencializará as chances de
+cessação do tabagismo pelo paciente ou da contraindicação ao uso do fármaco selecionado.
+7.3. Fármacos
+• Cloridrato de bupropiona: comprimido de 150 mg (liberação prolongada);
+• Nicotina (de liberação lenta): adesivo de 7, 14 e 21 mg (uso transdérmico); e
+
+(página 20)
+• Nicotina (de liberação rápida): goma de mascar de 2 mg e pastilha de 2mg.
+7.4. Fluxograma de tratamento
+O tratamento tem o seu fluxograma mostrado na Figura 1.
+7.5. Esquemas de administração
+Na Tabela 1, encontram-se os esquemas de administração dos medicamentos
+preconizados nesre Protocolo para o tratamento da dependência à nicotina.
+7.5.1. Terapia de reposição de nicotina combinada (CTRN)
+Importante destacar que a TRN, seja isolada ou em combinação, só deve ser
+iniciada na data em que o paciente deixar de fumar. A TRN não deve ser usada de forma
+concomitante com o cigarro ou outros derivados de tabaco.
+As combinações de adesivo + goma ou pastilha de nicotina podem ser feitas
+de acordo com o esquema de uso do adesivo descrito a seguir, sendo a goma ou pastilha
+utilizada para o controle da fissura ou em casos de consumo de até 5 cigarros/dia.
+7.5.2. Adesivos de nicotina (transdérmico):
+- A reposição de nicotina deve considerar 1 mg de nicotina para cada cigarro
+fumado.
+- Não se deve ultrapassar a dose de 42 mg/dia.
+- A dose inicial de reposição de nicotina, para efeito de cálculo deve
+considerar:
+a) Até 5 cigarros/dia: Não é indicado o uso de adesivo. Iniciar com goma ou
+pastilha, não ultrapassar 5 gomas/pastilhas de 2 mg ou 3 gomas/pastilhas de 4 mg.
+b) De 6 a 10 cigarros/dia: iniciar com adesivo de 7 mg/dia.
+c) De 11 a 19 cigarros/dia: iniciar com adesivo de 14 mg/dia
+d) Vinte (20) ou mais cigarros/dia: iniciar com adesivo de 21 mg/dia.
+7.5.3. Associação de adesivos
+- Os tabagistas que fumam mais de 20 cigarros/dia, e que apresentam
+dificuldade para reduzir o número de cigarros, mas que estão motivados a parar de fumar,
+são candidatos ao uso associado de adesivos.
+- As combinações podem ser feitas de acordo com a quantidade de cigarros
+fumados e a intensidade dos sintomas de abstinência a nicotina:
+a) Fuma mais de 40 cigarros por dia: 21mg + 21mg/dia.
+
+(página 21)
+b) Fuma acima de 30 a 40 cigarros por dia: 21mg +14mg/dia.
+c) Fuma acima de 20 a 30 cigarros por dia: 21mg + 7mg/dia.
+- A redução das doses associadas de adesivos deve ser paulatina. Preconiza-se a
+retirada de 7 mg a cada semana, avaliada pela intensidade dos sintomas de síndrome de
+abstinência.
+7.5.4. Cloridrato de bupropiona
+- Pacientes idosos podem ser mais sensíveis ao tratamento com cloridrato de
+bupropiona. O médico deve avaliar a necessidade e, nesse caso, prescrever dose única
+diária matinal (após o desjejum) de 150 mg.
+- Para pacientes com quadros de insuficiência renal crônica ou hepatopatia
+crônica é aconselhável reduzir a dose para 150mg/dia, em razão da maior
+biodisponibilidade do medicamento.
+- Para pacientes que pararam de fumar com o uso de bupropiona e que não
+apresentem síndrome de abstinência, a critério médico, pode ser mantida dose única diária
+matinal (após o desjejum) de 150 mg.
+- O trabalhador noturno deve tomar o primeiro comprimido de bupropiona
+no horário em que desperta (após o desjejum).
+- Pessoas que sintam desconforto gástrico ou relatem história recente de
+gastrite devem tomar o comprimido de bupropiona após a alimentação.
+7.6. Principais eventos adversos da terapia medicamentosa
+7.6.1. Adesivo de nicotina (transdérmico):
+- Prurido, exantema, eritema, cefaleia, tontura, náusea, vômitos, dispepsia,
+distúrbios do sono (sonhos incomuns e insônia), tremores e palpitações, sendo os dois
+últimos mais observados quando em dose excessiva de nicotina (61).
+- Pode ocorrer irritação na pele durante o uso do adesivo (decorrente da cola).
+Esta reação pode ser minimizada com o uso de creme de corticoide, na noite anterior e no
+dia seguinte ao da aplicação, no local onde o adesivo será aplicado.
+- No caso de reação cutânea, o paciente deve ser orientado a fazer limpeza
+
+(página 22)
+(com água e sabão) e secar bem o local antes da aplicação, para retirar algum resíduo do
+creme.
+7.6.2. Goma e pastilha de nicotina:
+- Tosse, soluços, irritação na garganta, estomatite, boca seca, diminuição ou
+perda do paladar, parestesia, indigestão, flatulência desconforto digestivo, dor abdominal.
+- Os soluços são mais observados com o uso das pastilha.
+7.6.3. Cloridrato de bupropiona
+- Boca seca, insônia, dor de cabeça, náusea, tontura, depressão, ansiedade,
+pânico, dor torácica, reações alérgicas, desorientação e perda de apetite (35).
+- Risco de convulsão: 1:1.000 pessoas que tomam a dose máxima diária
+recomendada (300 mg).
+7.7. Principais contraindicações da terapia medicamentosa
+7.7.1. Terapia de Reposição de Nicotina (TRN)
+A TRN é bem tolerada nos pacientes cardiopatas crônicos estáveis, não
+aumentando a gravidade da cardiopatia. Nos eventos agudos, como no infarto agudo do
+miocárdio (IAM), deve- se evitar a TRN nas primeiras duas semanas do evento, pelo risco
+aumentado de arritmias causado pelo estímulo adrenérgico da nicotina (61).
+Entretanto,
+na
+prática
+assistencial,
+há
+pacientes
+com
+eventos
+cardiovasculares agudos, que podem se beneficiar do uso antecipado da TRN na forma de
+adesivo de nicotina. Para tanto, esses indivíduos devem ser avaliados pelo médico
+assistente quanto ao quadro clínico cardiovascular estável, principalmente quando existir
+risco real de tabagismo entre esses pacientes. Essa decisão deverá considerar os riscos e
+benefícios do uso da TRN antes dos 15 dias após evento agudo.
+Além disso, deve-se ajustar a dose da TRN, ou mesmo suspender o
+tratamento, caso ocorra algum efeito colateral relevante (26,61).
+
+(página 23)
+Contraindicações específicas
+- Adesivo de nicotina (transdérmico): História recente de IAM (nos últimos
+15 dias), arritmias cardíacas graves (fibrilação atrial), angina pectoris instável, doença
+vascular isquêmica periférica, úlcera péptica, doenças cutâneas, gravidez e lactação (61).
+- Goma de nicotina: Incapacidade de mascar, lesões na mucosa bucal, úlcera
+péptica, sub-luxação na articulação temporomandibular (ATM) e uso de próteses dentárias
+móveis.
+- Pastilha de nicotina: Lesões na mucosa bucal, úlcera péptica, uso de
+próteses dentárias móveis e edema de corda vocal (edema de Reinke).
+7.7.2. Cloridrato de bupropiona
+As ontraindicações absolutas para o uso de bupropiona são: epilepsia,
+convulsão febril na infância, tumor do sistema nervoso central, histórico de traumatismo
+crânio-encefálico, anormalidades no eletroencefalograma e uso concomitante de inibidor
+da enzima monoamino-oxidase (IMAO) como o são os medicamentos selegilina, fenelzina,
+tranicilpromina e isocarboxazida.
+Caso o paciente faça ou tenha feito uso de IMAO, deve ser observado um
+período de 15 dias a partir da suspensão para poder iniciar a bupropiona, em razão do
+aumento do risco de crise convulsiva.
+Além disso, o cloridrato de bupropiona pode apresentar interações
+medicamentosas com os seguintes medicamentos: carbamazepina, barbitúricos, fenitoína,
+antipsicóticos, corticoides e hipoglicemiantes (26).
+7.7.3. Medidas auxiliares
+Algumas medidas podem ser utilizadas para auxiliar o tratamento do
+tabagismo em virtude de terem boa abrangência e baixo custo.
+Canais telefônicos de suporte ao tratamento de dependência à nicotina
+aumentam a cessação do tabagismo. Três ou mais contatos telefônicos melhoram as
+chances de cessação, quando comparadas a intervenção mínima ou aconselhamento breve,
+
+(página 24)
+materiais de autoajuda e farmacoterapia isolada (62). No Brasil, dispõe-se o telefone 136 –
+Disque Saúde –, que orienta sobre a cessação do tabagismo.
+Materiais impressos de autoajuda apresentam um pequeno efeito positivo na
+cessação, quando comparados a nenhuma intervenção. Entretanto, não foram encontradas
+evidências de benefício adicional quando utilizados em associação a outras intervenções,
+como aconselhamento com profissional da saúde ou de farmacoterapia (TRN) (63).
+7.7.4. Práticas integrativas e complementares em saúde
+Práticas Integrativas e Complementares em Saúde (PICS) são tratamentos
+que utilizam recursos terapêuticos baseados em conhecimentos tradicionais. Atualmente, o
+SUS oferece, de forma integral e gratuita, 29 procedimentos de PICS à população, entre
+eles acupuntura, aromaterapia, cromoterapia, dança circular, hipnoterapia, homeopatia e
+meditação, entre outras.
+Para o tratamento do tabagismo, a acupuntura, hipnoterapia e meditação
+mindfulness não apresentaram evidências de eficácia, quando comparadas às terapias
+comportamentais, TRN ou nenhuma intervenção (64-66).
+As PICS são intervenções populares e seguras, quando utilizadas de forma
+adequada por profissionais capacitados. Entretanto, não devem ser utilizadas de forma
+isolada, mas quando disponível e de interesse do paciente, como alternativa complementar
+ao tratamento do tabagismo preconizado neste Protocolo.
+8.
+MONITORIZAÇÃO
+A monitorização do tratamento do tabagismo deve ser feita pelas unidades
+de saúde que ofertam esse tratamento, por meio do registro do número de pacientes
+atendidos, de sua situação em relação ao uso do tabaco a cada consulta e, ainda, o registro
+de abandono de tratamento até que se completem os 12 meses preconizados. O desfecho é
+avaliado por meio do relato pelos pacientes quanto à abstinência de produtos com nicotina.
+Deste modo, torna-se possível a criação de indicadores de cessação do uso e de adesão ou
+abandono do tratamento que auxiliam a sua monitorização e avaliação, nos diferentes
+níveis de atenção do SUS.

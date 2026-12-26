@@ -1,0 +1,469 @@
+TRECHOS DO DOCUMENTO. Ficaram fora: introdução, implementação do rastreamento organizado, referências e apêndices. O que falta aqui pode existir no documento completo.
+
+(página 4)
+colonoscopia para os casos com resultados positivos 12. Ao longo dos anos, outras opções de teste de rastreamento também foram
+avaliadas, como a possibilidade de iniciar o rastreamento diretamente com exames endoscópicos, tais como retossigmoidoscopia
+ou colonoscopia, além de outras tecnologias como colonoscopia virtual e pesquisa de DNA fecal 13.
+Para estabelecer uma política de rastreamento, deve-se observar o impacto na mortalidade, sobrevida e especialmente o
+balanço entre os riscos e benefícios dessa prática, atendendo aos princípios bioéticos de beneficência e não maleficência, ou seja,
+os benefícios devem superar eventuais danos. Além disso, o benefício do rastreamento pode ser negativamente impactado por
+baixas taxas de adesão e qualidade subótima dos métodos endoscópicos14,15.
+Neste contexto, as Diretrizes Brasileiras do Rastreamento do Câncer de Cólon e Reto (CCR) refletem as evidências
+científicas, de modo a atender às necessidades de diversos segmentos da sociedade, e serem aplicadas às unidades de atenção à
+saúde do SUS.
+As diretrizes são voltadas para pacientes, profissionais de saúde, equipes multidisciplinares e gestores de saúde. Os locais
+de implementação do rastreamento incluem, essencialmente, unidades de atenção primária à saúde e seguimento na atenção
+especializada, a partir da viabilidade para a realização dos exames endoscópicos (com foco no diagnóstico precoce) e
+encaminhamento para o tratamento, quando necessário.
+Espera-se que estas diretrizes fomentem a otimização dos recursos disponíveis para a organização da rede de atenção à
+saúde, de modo a diminuir o número de casos avançados e de mortalidade por CCR e melhorar a qualidade de vida dos pacientes.
+A Atenção Primária à Saúde (APS), como porta de entrada preferencial e ordenadora do cuidado na rede de atenção à
+saúde, exerce papel fundamental na promoção da saúde, na prevenção de doenças, na identificação de fatores de risco e na
+detecção precoce, oportunizando, desta forma, a promoção de intervenções oportunas e o encaminhamento adequado para o nível
+especializado de atenção à saúde quando necessário. O vínculo contínuo com os usuários e a atuação direta no território,
+princípios e diretrizes basilares da APS, possibilitam uma abordagem longitudinal e integral, favorecendo, por conseguinte,
+melhores desfechos terapêuticos e o prognóstico dos casos, além de fortalecer a coordenação do cuidado ao longo do tempo.
+2.
+RECOMENDAÇÕES DO RASTREAMENTO
+2.1
+Pressupostos preliminares
+Como o rastreamento é uma atividade relacionada à detecção precoce de casos iniciais de câncer de cólon e reto e suas
+lesões precursoras, todos assintomáticos, as recomendações destas Diretrizes não se aplicam a casos sintomáticos, que podem
+estar relacionados ao câncer avançado. Entre os sintomas comumente relatados e associados ao câncer de cólon e reto encontramse: dor abdominal localizada ou generalizada, alteração do hábito intestinal, perda de peso sem outra causa conhecida,
+hematoquezia, enterorragia, anemia ferropriva e suboclusão intestinal. Entre os sintomas específicos do câncer retal encontramse: dor em região do reto (normalmente neuropática), tenesmo, sangramento retal, hematoquezia e massa em região retal.
+Assim, pessoas sintomáticas devem ser avaliadas para excluir a possibilidade de câncer avançado e, em caso de suspeita,
+devem ser encaminhadas ao serviço especializado no diagnóstico dessa doença, independentemente do intervalo desde o último
+exame de rastreamento, considerando as recomendações do Protocolo Clínico e Diretrizes Terapêuticas do Adenocarcinoma de
+Cólon e Reto16.
+Para a população elegível da presente diretriz, consideram-se indivíduos adultos assintomáticos, de ambos os sexos, com
+risco padrão de câncer de cólon e reto. Esse risco padrão é definido como o grupo de indivíduos sem diagnóstico prévio de câncer
+de cólon e reto, pólipos adenomatosos ou doença inflamatória intestinal; sem diagnóstico pessoal ou histórico familiar de
+distúrbios genéticos conhecidos que os predisponham a um alto risco ao longo da vida de câncer de cólon e reto, como a síndrome
+de Lynch ou polipose adenomatosa familiar17.
+
+(página 5)
+2.2 Recomendações para indivíduos adultos, de ambos os sexos, assintomáticos e com risco padrão
+O rastreamento de adultos, de ambos os sexos, assintomáticos e com risco padrão deve seguir o fluxo descrito na Figura
+1.
+Figura 1 - Fluxograma-resumo de condutas do rastreamento do CCR.
+Legenda: CCR: câncer de cólon e reto, FIT: Teste imunoquímico fecal
+Nota: 1 Se houver suspeita de adenocarcinoma de cólon e reto, seguir o cuidado preconizado no Protocolo Clínico e Diretrizes Terapêuticas do Adenocarcinoma
+de cólon e reto.
+Recomendação 1. Recomenda-se o uso da pesquisa de sangue oculto nas fezes como método de rastreamento do
+câncer de cólon e reto (CCR) em indivíduos adultos, de ambos os sexos, assintomáticos e com risco padrão (Recomendação
+forte, baseada em evidência de certeza moderada, aceitabilidade e viabilidade).
+Embora nenhum ensaio clínico randomizado tenha demonstrado redução da mortalidade geral, em comparação com a
+ausência de rastreamento, há evidência de redução da mortalidade específica por câncer de cólon e reto com o uso de testes
+fecais.
+É importante ressaltar que a mortalidade geral não se trata do desfecho mais adequado para avaliar o rastreamento
+oncológico porque o CCR representa uma proporção pequena do total de causas de mortes. Sendo assim, o desfecho mais
+apropriado para o rastreamento é a mortalidade específica por câncer rastreado, como reconhecido pela US Preventive Services
+Task Force (USPSTF), WHO e Agência para Pesquisa e Qualidade em Saúde (AHRQ)10. Quatro ensaios clínicos randomizados
+(ECRs) forneceram dados para o desfecho de redução da mortalidade específica por câncer de cólon e reto com rastreamento
+com pesquisa de sangue oculto nas fezes18.
+(O fluxograma desta página é uma imagem e não acompanha o texto.)
+
+(página 6)
+Para a redução da mortalidade por CCR através do rastreamento com colonoscopia, não foram identificados ECR.
+Portanto, as evidências para o rastreamento com colonoscopia foram indiretas, a partir dos resultados dos ECRs que utilizaram
+rastreamento com retossigmoidoscopia18 e também em análise per-protocol do estudo NordICC conduzido na Polônia, Noruega
+e Suécia que utilizou colonoscopia, e cujo comparador foi ausência de rastreamento. Como resultado, foi estimada a redução de
+31% na incidência de CCR e de 50% da mortalidade por CCR19.
+Os estudos encontrados que comparam diretamente os testes laboratoriais com os endoscópicos apresentaram os seguintes
+resultados:
+Comparação 1 – FIT anual X colonoscopia (uma vez): Recomenda-se FIT quando comparado com colonoscopia
+para iniciar o rastreamento
+Para esta comparação foram selecionadas duas publicações referentes a um ensaio clínico randomizado. O estudo
+TARGET-C conduzido por Chen e colaboradores20 foi realizado na China com 19.373 participantes com idade entre 50 e 74
+anos que foram aleatoriamente designados para um grupo de colonoscopia, um grupo FIT ou um grupo de rastreamento baseado
+em risco (após esta avaliação de risco, o grupo classificado como de alto risco realizou colonoscopia, já o grupo de baixo risco
+realizou um teste FIT) na proporção de 1:2:2. Neste estudo, na rodada de base, a adesão ao programa de rastreamento foi de 94%
+e de 99,3% em pelo menos uma das três rodadas para aqueles que realizaram FIT e 42,3% para o grupo designado para
+colonoscopia. Neste mesmo estudo, foi observada uma maior eficácia (detecção de CCR) para colonoscopia quando comparada
+com FIT anual (OR 1,30 IC95% 1,01–1,65)20.
+A certeza da evidência foi considerada alta para o desfecho adesão e para eficácia (detecção de CCR) foi considerada
+moderada devido à imprecisão e por não ter considerado o desfecho de mortalidade por câncer de cólon e reto.
+Em relação ao balanço de efeitos desejáveis e indesejáveis, o teste FIT é simples e a opção com menor custo, além de não
+ser invasivo, não exigir preparo e não requerer sedação. Porém, não remove o pólipo para a análise e precisa de exame
+endoscópico para confirmação diagnóstica. Já a colonoscopia permite detecção e remoção do pólipo durante o próprio exame. A
+colonoscopia é considerada padrão-ouro para o diagnóstico do CCR. No entanto, este exame requer preparo intestinal, sedação,
+equipamentos (colonoscópio) e médico para conduzi-lo, além de suporte clínico em caso de complicações, ou seja, necessita de
+maior infraestrutura nos serviços de saúde para sua realização. Quando usada como método de rastreamento, há exigência de
+maior infraestrutura do que quando usada apenas como método de confirmação diagnóstica, além de expor um número maior de
+indivíduos assintomáticos a riscos associados.
+Comparação 2 – FIT bienal X retossigmoidoscopia (uma vez): Recomenda-se FIT quando comparado com
+retossigmoidoscopia para iniciar o rastreamento
+Para esta comparação foram selecionados dois ECR. Botteri e colaboradores21 compararam a adesão entre participantes
+do grupo FIT bienal e do grupo retossigmoidoscopia na Noruega em 116.938 participantes. A adesão foi maior no grupo
+designado ao FIT bienal (58,5%) do que no grupo designado a retossigmoidoscopia (51,5%, sem IC95% disponível) 21.
+Com relação ao desfecho de eficácia (detecção de CCR), foi encontrada diferença estatisticamente significativa entre FIT
+bienal e retossigmoidoscopia, favorecendo a utilização do FIT bienal (OR 1,87; IC 95% 1,54-2,27)22.
+Para eventos adversos, o estudo de Randel e colaboradores22 comparou a retossigmoidoscopia com FIT bienal. Neste
+caso, o grupo que realizou FIT inicialmente e teve resultado positivo foi encaminhado para realizar a colonoscopia para
+confirmação diagnóstica. O grupo que foi alocado para realizar o FIT e a colonoscopia para confirmação (em caso de FIT
+positivo) teve 0,72% de sangramento ou perfuração intestinal e os participantes alocados para realizar retossigmoidoscopia
+tiveram 0,01% de sangramento ou perfuração22.
+A certeza da evidência foi considerada alta para todos os desfechos (adesão, eficácia e eventos adversos).
+Como efeitos desejáveis, o FIT é de menor custo, prático, seguro por não ser um exame invasivo, não requer mudança na
+dieta para sua realização, exige apenas uma amostra fecal e não requer equipamentos como sigmoidoscópio nem médico para a
+
+(página 7)
+realização do exame. Além disso, as evidências apontam para maior adesão e eficácia. Como efeitos indesejáveis, o FIT não
+detecta pólipos (lesões pré-cancerosas) e os testes com resultado positivo necessitam de exame endoscópico para confirmação
+diagnóstica.
+Recomendação 2. Recomenda-se o uso do teste imunoquímico (FIT) como método de pesquisa de sangue oculto
+nas fezes para rastreamento do CCR em indivíduos adultos, de ambos os sexos, assintomáticos e com risco padrão
+(Recomendação forte, baseada em evidência de certeza moderada e aceitabilidade).
+A revisão sistemática da Cochrane23 foi selecionada para responder à pergunta sobre a comparação entre teste
+imunoquímico (FIT) e o teste de sangue oculto nas fezes baseado no guaiaco (gFOBT). Foram calculados valores sumários de
+sensibilidade e especificidade para os desfechos de detecção de câncer de cólon e reto (CCR) e adenoma avançado. De acordo
+com a revisão sistemática (RS), para o desfecho de detecção de câncer de cólon e reto, foram incluídos estudos cujo padrão de
+referência de colonoscopia foi realizado somente quando o paciente apresentou o FIT ou o gFOBT positivo (Tabela 1). Para o
+desfecho do adenoma avançado, foram incluídos estudos cujo padrão de referência foi a realização de colonoscopia por todos os
+participantes, independentemente do resultado do teste de sangue oculto nas fezes (Tabela 2).
+A sensibilidade para diagnosticar CCR com o teste gFOBT foi significativamente menor do que com o FIT (qualitativo
+ou quantitativo juntos) para ambos os desfechos (detecção de CCR e adenoma avançado). Não houve diferença estatística para
+a especificidade.
+Tabela 1: Sensibilidade e especificidade para detecção de CCR dos testes FIT e gFOBT (padrão de referência colonoscopia para os testes positivos).
+FIT (qualitativo ou quantitativo) comparado com gFOBT
+Teste
+N estudos (participantes)
+Sensibilidade (%)
+Especificidade (%)
+FIT**
+10 (1.274.115)
+89 (IC 95%: 85 – 92)
+94 (IC 95%: 92 – 95)
+gFOBT
+12 (1.349.890)
+59 (IC 95%: 55 – 64)
+98 (IC 95%: 98 – 99)
+** Resultados FIT para ponto de corte de 10 µg de hemoglobina/g fezes
+Tabela 2: Sensibilidade e especificidade para detecção de adenoma avançado com os testes FIT e gFOBT (padrão de referência colonoscopia para todos).
+FIT (qualitativo
+ou quantitativo) comparado com gFOBT
+Teste
+N estudos (participantes)
+Sensibilidade (%)
+Especificidade (%)
+FIT**
+16 (49.081)
+33 (IC 95%: 27 – 40)
+93 (IC 95%: 90 – 95)
+gFOBT
+11 (17.622)
+15 (IC 95%: 12 – 20)
+94 (IC 95%: 92 – 96)
+** Resultados FIT para ponto de corte de 10 µg de hemoglobina/g fezes
+Entre os efeitos desejáveis do teste FIT comparado ao gFOBT pode-se destacar a especificidade por globulina humana, o
+que não exige modificações na dieta; a coleta simples, com uma única amostra fecal, proporcionando maior adesão. Além disso,
+o FIT é mais específico para sangramento do trato gastrointestinal inferior, uma vez que a globina é degradada por enzimas
+digestivas no trato gastrointestinal superior23.
+Os resultados da meta-análise de sensibilidade e especificidade indicam que o teste FIT é mais acurado na detecção do
+CCR e de adenomas avançados, entretanto, como qualquer teste diagnóstico, pode haver falsos-negativos e falsos-positivos.
+Estima-se que, a cada 100 indivíduos com CCR, 11
+serão identificados no rastreamento com gFOBT 23.
+não serão identificados no rastreamento com FIT, enquanto 41
+não
+
+(página 8)
+Apesar de dados discordantes na literatura, existem estudos que relatam uma possível interferência de medicamentos
+como anticoagulantes orais de ação direta, aspirina e anti-inflamatórios não esteroidais, devendo, por precaução, ser esses
+medicamentos interrompidos previamente ao teste, caso sua interrupção não represente risco ao paciente 23–27.
+Em coorte de pacientes do programa de rastreamento de câncer de cólon e reto na Itália, observou-se que o rastreamento
+bienal com FIT está associado a uma redução na incidência de CCR de 33% entre homens e 21% entre mulheres, e uma redução
+na mortalidade por CCR de 65% e 54%, respectivamente28.
+O equilíbrio entre os efeitos desejáveis e indesejáveis favorece o exame FIT, por ter maior precisão na identificação de
+pacientes com CCR e adenoma avançado, ocasionando um menor número de falsos-negativos e falsos-positivos, ser mais simples
+com apenas uma coleta, e apresentar uma maior taxa de adesão em relação ao gFOBT 23.
+A qualidade da evidência dos estudos incluídos na RS da Cochrane23 foi baseada na ferramenta de risco de viés de estudos
+diagnósticos - QUADAS-2. A maior parte da avaliação do risco de viés foi baixa ou incerta, sendo classificada como risco de
+viés alto em menos de 20% dos estudos.
+A avaliação de qualidade da evidência pelo sistema GRADE foi classificada como moderada, pelo grupo elaborador,
+devido ao não rebaixamento nas dimensões evidência indireta, inconsistência, imprecisão e viés de publicação. A única dimensão
+rebaixada foi a de risco de viés, devido à presença de poucos estudos com risco de viés alto.
+Não foi realizada avaliação econômica para essa comparação, entretanto em uma revisão de avaliações econômicas
+elaborada para parecer técnico do INCA sobre o tema, observou-se que os estudos que avaliaram o FIT foram dominantes (ou
+seja, o FIT consistia em estratégia de rastreamento menos custosa e mais eficaz) em relação a outras estratégias avaliadas, como
+a ausência de rastreamento (35%), seguido dos estudos que analisaram o gFOBT (11%). Os resultados dos estudos mostraram
+que o FIT anual foi dominante quando comparado ao gFOBT anual. Na França, o FIT bienal aplicado como estratégia de
+rastreamento na população definida, apresentou dominância comparado com o gFOBT bienal 29.
+Sobre a viabilidade, observa-se uma maior quantidade de testes FIT registrados na Agência Nacional de Vigilância
+Sanitária (Anvisa) em comparação ao gFOBT.
+Por sua praticidade no preparo e menor risco de erros de interpretação, com menor proporção de falsos-positivos e falsosnegativos, o FIT apresenta maior viabilidade e aceitabilidade em seu uso como método de rastreamento quando comparado ao
+gFOBT.
+Recomendação 3. Recomenda-se o uso do teste imunoquímico (FIT) quantitativo ou qualitativo para rastreamento
+do CCR em indivíduos adultos, de ambos os sexos, assintomáticos e com risco padrão (Recomendação condicional, baseada
+em viabilidade).
+A maioria (45) dos 58 registros de testes FIT identificados no site da Anvisa em 25 de março de 2025 é qualitativo.
+Os testes FIT detectam sangue humano nas fezes por meio dos anticorpos anti-globina. Assim, não há interferência com
+a dieta pela ausência de reação cruzada com hemoglobina de outros animais. Ademais, são mais específicos para sangramento
+do trato gastrointestinal inferior, uma vez que a globina é degradada por enzimas digestivas no trato gastrointestinal superior.
+Por não serem sensíveis a hemorragias do TGI superior, apresentam maior especificidade para neoplasias no cólon e reto 30.
+Os testes qualitativos necessitam interpretação manual dos resultados como positivos ou negativos. Geralmente, utilizam
+tecnologia imunocromatográfica e permitem uma análise simples de base de dados. Contudo, o desempenho dos testes pode
+diferir entre as marcas, pois fornecem resultados dicotômicos e com pontos de corte para um resultado positivo diferentes entre
+as marcas. Além disso, as variações interobservadores na interpretação dos resultados podem influenciar no seu desempenho 23.
+Os testes FIT quantitativos permitem quantificar o sangue encontrado nas fezes. Além disso, a grande vantagem é que o
+nível de corte (ou seja, a quantidade de hemoglobina acima da qual o teste é considerado positivo) pode ser ajustado de acordo
+com os recursos disponíveis para investigação posterior; em particular, a capacidade de oferta de colonoscopia. Os testes FITs
+
+(página 9)
+quantitativos representam uma estratégia de alto rendimento, pois permitem uma análise automatizada, eliminando a variação
+interobservador na interpretação dos resultados, melhorando, assim, sua reprodutibilidade 30.
+Ademais, demonstrou-se que o FIT quantitativo parece ser mais sensível do que o FIT qualitativo na detecção de neoplasia
+colorretal avançada por rastreamento. Contudo, o tipo de dispositivo usado para a amostragem influencia esses resultados 31.
+Além disso, a escolha do tipo de teste deve ser feita de acordo com a realidade de cada local.
+Recomendação 4. Recomenda-se o uso do teste imunoquímico (FIT) com ponto de corte 50 ng/mL para
+rastreamento do CCR em indivíduos adultos, de ambos os sexos, assintomáticos e com risco padrão (Recomendação
+condicional, baseada em evidência de certeza moderada, aceitabilidade e viabilidade).
+A revisão sistemática de Selby e colaboradores32 foi selecionada para responder à pergunta sobre a comparação entre
+diferentes pontos de corte para o teste FIT. Todos os estudos incluídos na meta-análise tiveram como referência padrão a
+colonoscopia. O estudo apresenta o valor sumário da meta-análise de sensibilidade e especificidade para os desfechos de detecção
+de CCR e adenoma avançado, Tabelas 3 e 4, respectivamente.
+O ponto de corte de 50 ng/mL no teste FIT é equivalente a aproximadamente ≤ 10 µg de hemoglobina por grama de fezes.
+Essa correspondência decorre do modo como o exame é realizado. A amostra de fezes coletada é diluída em solução tampão e a
+leitura é expressa em ng/mL. Ao considerar o volume de fezes efetivamente analisado, essa medida se converte para µg/g,
+unidade mais utilizada em programas de rastreamento populacional. A padronização nessa escala facilita a comparação entre
+diferentes estudos, kits diagnósticos e diretrizes internacionais, além de permitir uma interpretação mais direta da quantidade de
+hemoglobina presente no material fecal33,34.
+Tabela 3: Sensibilidade e especificidade para o desfecho CCR em diferentes pontos de corte de positividade do teste FIT.
+Limite de positividade
+Nº
+de Nº de casos Sensibilidade para detecção de
+Especificidade para detecção de
+(µg/g)
+estudos
+de CCR
+CCR, % (IC 95%)
+CCR, % (IC 95%)
+≤10
+18
+447
+80 (76–83)
+91 (89–93)
+>10 e ≤20
+26
+432
+69 (63–75)
+94 (93–96)
+>20 e ≤30
+12
+188
+73 (62–81)
+96 (95–97)
+>30
+8
+188
+66 (55–75)
+96 (94–97)
+Tabela 4: Sensibilidade e especificidade para o desfecho adenoma avançado em diferentes pontos de corte de positividade do teste FIT.
+Limite
+de
+Nº de estudos
+positividade (µg/g)
+Nº
+de casos de
+Sensibilidade para adenoma
+Especificidade para adenoma
+adenoma avançado
+avançado, % (IC 95%)
+avançado, % (IC 95%)
+≤10
+18
+2972
+31 (27–35)
+93 (91–95)
+>10 e ≤20
+26
+4337
+21 (18–25)
+96 (95–97)
+>20 e ≤30
+12
+2241
+18 (13–23)
+98 (97–98)
+>30
+8
+1770
+19 (14–25)
+97 (96–98)
+Um ponto de corte ≤ 10 µg/g (≤ 50 ng/mL) apresenta maior sensibilidade (80%), ou seja, maior capacidade de detectar
+casos de câncer de cólon e reto. O mesmo ocorre para o desfecho de adenoma avançado, que apesar de apresentar menor
+sensibilidade (31%), indica que o ponto de corte ≤ 10 µg/g (≤ 50 ng/mL) apresentou o melhor resultado em comparação com os
+demais pontos de corte de positividade do FIT. Entre os efeitos desejáveis pode-se destacar:
+- Maior número de casos detectados precocemente.
+- Melhor prognóstico para os pacientes.
+
+(página 10)
+- Possivelmente maior redução de mortalidade por CCR.
+- Potencial para menor custo a longo prazo (tratamento em estágios iniciais é menos caro que em estágios avançados).
+Entretanto, ao aumentar a sensibilidade (com ponto de corte ≤ 10 µg/g), ocorre uma ligeira redução da especificidade
+(91%) em comparação com os demais limites, levando a uma proporção ligeiramente maior de resultados falso-positivos. Embora
+o teste FIT seja seguro e não invasivo, ele pode gerar efeitos indesejáveis indiretos, destacando-se os principais:
+- Falsos-positivos.
+- Ansiedade e estresse para o paciente.
+- Colonoscopias desnecessárias e, consequentemente, maiores riscos associados à colonoscopia (sangramento, perfuração,
+entre outros).
+- Sobrecarga de serviços especializados.
+- Maior custo para o sistema de saúde com procedimentos que não confirmam CCR.
+- Falsos-negativos, apesar de serem menos frequentes, podem ocorrer e resultar em pacientes com CCR que não terão o
+devido seguimento.
+A qualidade de evidência dos estudos incluídos na revisão sistemática de Selby e colaboradores 32 foi baseada na
+ferramenta de risco de viés de estudos diagnósticos - QUADAS-2. A revisão sistemática incluiu 37 artigos referentes a 46 estudos
+que atenderam aos critérios de inclusão. A maior parte da avaliação do risco de viés foi baixa ou incerta; entretanto, seis dos 37
+artigos incluídos foram classificados como alto risco de viés devido à utilização de amostras congeladas; também houve
+preocupações sobre a aplicabilidade para a seleção de pacientes, devido à inclusão de pacientes com histórico familiar de CCR
+em 10 artigos; e a inclusão de pacientes fora do critério de inclusão, menores que 40 anos ou maiores que 80 anos, em seis
+artigos. Além disso, todos os 12 artigos com acompanhamento registrado apresentaram alto risco de viés devido à falta de
+cegamento dos endoscopistas em relação aos resultados do FIT e ao acompanhamento diferencial dependendo dos resultados do
+FIT32.
+A certeza da evidência, avaliada pelo grupo elaborador com o uso do sistema GRADE, foi classificada como moderada
+devido ao rebaixamento da dimensão de risco de viés, conforme as observações citadas anteriormente sobre a avaliação do
+QUADAS-232.
+O equilíbrio entre os efeitos desejáveis e indesejáveis favorece o teste FIT com ponto de corte de 50 ng/mL (para testes
+qualitativos e quantitativos), por ter maior precisão na identificação de pacientes com CCR, produzindo uma menor proporção
+de falsos-negativos.
+Após implementação do programa de rastreamento, o ponto de corte deve ser monitorado com base nos resultados na
+realidade nacional e poderá eventualmente ser reavaliado.
+Recomendação 5. Recomenda-se o início do rastreamento do CCR aos 50 anos em indivíduos, de ambos os sexos,
+assintomáticos e com risco padrão (Recomendação condicional, baseada em evidência de certeza moderada e viabilidade).
+Todos os cinco ensaios clínicos randomizados selecionados na revisão sistemática realizada para elaboração desta diretriz
+avaliaram indivíduos na faixa etária de 50 a 74 anos20–22,35. Sendo assim, os resultados de eficácia e segurança encontrados têm
+uma representatividade maior para essa faixa etária. Contudo, não foram encontrados estudos que comparassem diretamente
+diferentes idades de início do rastreamento. Adicionalmente, os três ensaios clínicos com rastreamento com gFOBT, que
+incluíram também indivíduos com menos de 50 anos, não apresentaram análises estratificadas por esta faixa etária.
+Segundo o Guia da Sociedade de Gastroenterologia Americana 36 há uma recomendação forte, baseada em evidência
+moderada, para rastreamento em indivíduos de risco padrão na faixa etária de 50 a 75 anos. Para a faixa etária de 45 a 49 anos,
+a recomendação é condicional e baseada em evidência de certeza muito baixa.
+
+(página 11)
+Já segundo as diretrizes da NCCN (National Comprehensive Cancer Network)37 e da US Preventive Services Task Force
+(USPSTF) 17, o rastreamento é recomendado para indivíduos com faixa etária de 45 a 75 anos. Contudo, ressalta-se que a
+recomendação da USPSTF é, em parte, baseada em modelagem feita para a população dos EUA.
+Uma revisão sistemática com meta-análise, que avaliou a eficácia do rastreamento do CCR em adultos assintomáticos,
+encontrou que o efeito absoluto do rastreamento aumenta com a idade, tendo um Número Necessário a Rastrear (NNR) com
+pesquisa de sangue oculto de 2.655 em indivíduos de 45 anos a 59 anos e de 492, em indivíduos de 60 anos a 80 anos18.
+Além disso, das 23 diretrizes internacionais identificadas, apenas 3 preconizaram o início do rastreamento antes dos 50
+anos de idade. Não foram identificadas evidências sobre diferença na aceitação pelas diferentes faixas etárias.
+Com relação ao tamanho da população nessa faixa etária, estimativas do IBGE para o ano de 2025 apontam para uma
+população de 15.296.989 habitantes de ambos os sexos, entre 45 e 49 anos. O equilíbrio entre os efeitos desejáveis e indesejáveis
+favorece o início do rastreamento aos 50 anos, em virtude do maior efeito absoluto na redução da mortalidade por CCR, visto
+que os casos de CCR aumentam significativamente com a idade e a maioria das diretrizes preconiza o início do rastreamento
+nesta idade. Além disso, o aumento do custo de se rastrear indivíduos entre 45 anos e 49 anos e o custo de oportunidade precisam
+ser considerados, já que essa população não é o grupo onde o maior benefício foi demonstrado.
+As evidências internacionais atuais mostram uma tendência para aumento na incidência do CCR na faixa etária abaixo de
+50 anos38. Contudo, no Brasil, até 2025, a tendência é de estabilidade, de modo que esses dados precisam ser monitorados.
+Recomendação 6. Recomenda-se o final do rastreamento do CCR em indivíduos adultos, de ambos os sexos,
+assintomáticos e com risco padrão aos 75 anos (Recomendação condicional, baseada em evidência de certeza moderada e
+viabilidade).
+Não foram encontrados ensaios clínicos randomizados que comparassem diretamente a idade do final do rastreamento ou
+que tenham realizado uma análise de faixa etária para avaliar o benefício do rastreamento especificamente neste subgrupo.
+Porém, a maioria dos ensaios clínicos encontrados que avaliaram eficácia e segurança do rastreamento incluiu indivíduos entre
+50 anos e 74 anos.
+Uma revisão sistemática com meta-análise, que avaliou a eficácia do rastreamento do CCR em adultos assintomáticos,
+encontrou que o efeito absoluto do rastreamento aumenta com a idade, tendo uma redução absoluta de risco na mortalidade por
+CCR de 0,0377% em indivíduos entre 45 anos e 59 anos e de 0,2032% em indivíduos entre 60 anos e 80 anos 18.
+Com aumento da expectativa de vida e envelhecimento da população, o aumento da faixa etária de rastreamento possibilita
+a detecção precoce de lesões e tratamento com melhor prognóstico.
+Um estudo prospectivo de base populacional incluiu 1.355.692 pessoas com idades entre 70 anos e 79 anos e calculou o
+risco de incidência de CCR em 8 anos. Neste estudo, dados observacionais foram utilizados para emular um ensaio clínico com
+dois grupos: rastreamento por colonoscopia e sem rastreamento. O risco de CCR no grupo de 70 anos a 74 anos foi de 2,19%
+(IC 95%, 2,00-2,37) naqueles rastreados e de 2,62% (IC 95%, 2,56-2,67), naqueles não rastreados. O risco de CCR no grupo de
+75 anos a 79 anos foi de 2,84% (IC 95% 2,54-3,13) naqueles rastreados e de 2,97% (IC 95% 2,92-3,03), naqueles não rastreados,
+sem diferenças significativas encontradas naqueles com mais de 75 anos. Assim, até os 75 anos, existe uma redução do risco de
+CCR associada ao rastreamento39.
+Além disso, a maioria (18) das 23 diretrizes internacionais identificadas preconiza o rastreamento até 74 ou 75 anos e
+apenas em uma diretriz a recomendação de rastreamento vai até 69 anos.
+Com relação aos efeitos indesejáveis de se finalizar o rastreamento aos 75 anos, com o aumento da faixa etária, há um
+aumento da população rastreada, o que resulta em um custo maior. O Instituto Brasileiro de Geografia e Estatística (IBGE)
+estima, para o ano de 2025, 6.534.625 habitantes de ambos os sexos entre 70 anos e 74 anos, um número bem menor do que a
+população entre 45 e 50 anos (15.296.989 habitantes).
+
+(página 12)
+Outro ponto a ser considerado é o aumento dos eventos adversos que podem ocorrer com o aumento da idade,
+especialmente por conta da maior prevalência de comorbidades, como diabetes e hipertensão, em pessoas mais velhas. Estudos
+encontrados sobre o tema, avaliam esse aumento nos indivíduos acima de 75 anos.
+Foi realizada uma meta-análise de estudos observacionais, comparando o risco de eventos adversos associados ao
+rastreamento com colonoscopia em indivíduos com mais de 75 anos com aqueles com menos de 75 anos. Os resultados
+demonstram um aumento do risco geral associado à colonoscopia em indivíduos com mais de 75 anos, em comparação com
+indivíduos mais jovens: necessidade de consulta no departamento de emergência (OR 2,01 [IC 95% 1,65-2,45, I2 0%, p < 0,05]),
+hospitalização (OR 3,08 IC95% 2,44-3,89, I2 78%, p < 0,05)], perfurações (OR 5,25 [IC 95% 1,77-15,62, I2 89%, p < 0,05)] e
+sangramento (OR 2,07 {IC 95% 1,80-2,38, I2 87%, p < 0,05)]40.
+Um estudo de coorte retrospectiva, incluindo pacientes com 60 anos ou mais submetidos à colonoscopia, verificou as
+relações entre idade, multimorbidade e complicações da colonoscopia em idosos. Dos 207 pacientes com indicação apropriada
+para colonoscopia, de acordo com a Sociedade Americana de Endoscopia Gastrointestinal, 43 (20,77%) pacientes apresentaram
+alguma complicação na colonoscopia: 1 (0,48%) com a sedação (apneia), 4 (1,93%) com o procedimento (dor abdominal e
+bacteremia) e 38 (18,35%) com o preparo intestinal (insuficiência renal aguda, hipotensão). Os indivíduos com 80 anos ou mais
+apresentaram risco estatisticamente significativo maior de complicações (RR = 3,4 IC95%1,2-10,1, P = 0,025)41.
+O equilíbrio entre os efeitos desejáveis e indesejáveis favorece o final do rastreamento aos 75 anos de idade, quando
+comparado com os 70 anos, pois os custos relacionados ao rastreamento nessa faixa etária mais ampla precisam ser considerados,
+mas não são tão elevados, já que a população nesta faixa etária é menor. No entanto, o aumento significativo dos riscos de
+eventos adversos associados à colonoscopia, confirmação diagnóstica e acompanhamento faz com que os pacientes com mais de
+75 anos não sejam incluídos no rastreamento, já que os estudos indicam que esses indivíduos têm um risco consideravelmente
+maior de complicações, como sangramento e perfuração. Por isso, a partir dessa idade, os riscos relacionados a continuar o
+rastreamento superam os potenciais benefícios.
+Entretanto, segundo diretrizes internacionais, a extensão do rastreamento pode ser considerada até os 85 anos em casos
+individualizados, especialmente em idosos com boa condição funcional, ausência de comorbidades significativas, expectativa de
+vida ≥ 10 anos e que não tenham sido rastreados previamente 17,42,43.
+Recomendação 7. Recomenda-se o uso do FIT na periodicidade bienal para rastreamento do CCR em indivíduos
+adultos, de ambos os sexos, assintomáticos e com risco padrão (Recomendação condicional, baseada em evidência de certeza
+baixa, aceitabilidade e viabilidade).
+Não foram identificados ensaios clínicos randomizados ou revisões sistemáticas que comparassem a realização do teste
+FIT anual com a bienal. Entre as diretrizes internacionais de rastreamento do CCR, a periodicidade varia entre anual e bienal
+para gFOBT e FIT.
+Quatro ECR adotaram a periodicidade bienal no rastreamento com gFOBT, resultando em risco relativo (RR) de
+incidência de CCR de 1,01 (IC 95%, 0,91-1,12), 1,02 (IC95%, 0,93-1,12), 0,97 (IC95%, 0,91-1,03) e 1,11 (IC95%, 1,01-1,23).
+Já o RR de mortalidade por CCR foi de 0,84 (IC95%, 0,71-0,99), 0,84 (IC95%, 0,73-0,96), 0,84 (IC95%, 0,71-0,99) e 0,91
+(IC95%, 0,84-0,98)10.
+Um ECR que avaliou o gFOBT adotou uma periodicidade variável (de 1 a 9 anos), resultando em razão de taxas de
+incidência de CCR de 0,96 (IC95%, 0,86-1,06) e razão de taxas de mortalidade por CCR de 0,78 (IC95%, 0,65-0,93)10.
+Outro ECR que avaliou o gFOBT adotou tanto a periodicidade bienal quanto a anual. Neste ECR, a periodicidade bienal
+com rastreamento com gFOBT resultou num RR de 0,85 (IC95%, 0,74-0,960) de redução de incidência de CCR e 0,78 (IC95%,
+0,65-0,93) na redução de mortalidade por CCR, enquanto a periodicidade anual resultou num RR de redução de incidência de
+CCR de 0,81 (IC95%, 0,71-0,93) e RR na redução de mortalidade por CCR de 0,68 (IC95%, 0,56-0,82)10. Portanto, não houve
+resultados estatisticamente conclusivos que favorecessem o rastreamento com periodicidade anual.
+
+(página 13)
+Com relação ao rastreamento com FIT, os resultados de um estudo de coorte mostram RR de mortalidade por CCR de
+0.90 (IC 95% 0.84-0.95) com rastreamento bienal10.
+Como efeitos desejáveis, a literatura mostra que tanto o rastreamento com FIT anual quanto bienal apresentam benefícios,
+incluindo redução na mortalidade por CCR, detecção precoce e alta aceitabilidade. O rastreamento bienal é normalmente
+preferido em programas nacionais (por exemplo, Reino Unido) devido à sua melhor adesão e à relação custo-efetividade.
+Em coorte de pacientes do programa de rastreamento CCR na Itália, observou-se que o rastreamento bienal com FIT está
+associado a uma redução de 33% na incidência de CCR entre homens e 21%, entre mulheres, e a uma redução de 65% e 54%,
+na mortalidade por CCR, respectivamente, entre homens e mulheres 28.
+O nível de evidência para esta recomendação foi considerado baixo, por meio da opinião de especialista e devido aos
+custos de cada periodicidade (anual e bienal). Como a estimativa de custo utilizou um valor de compra já realizado, obtido pelo
+Banco de Preços em Saúde, há incerteza quanto à informação, uma vez que pode o dado não representar a realidade futura, após
+a implantação do programa de rastreamento.
+A periodicidade bienal foi considerada ideal por ser clinicamente eficaz na redução da incidência e mortalidade do CCR,
+ao mesmo tempo que garante a viabilidade econômica e a sustentabilidade do programa de rastreamento. Além disso, as
+principais evidências sobre eficácia do rastreamento com exame de sangue oculto nas fezes são oriundas de ECR que adotaram
+a periodicidade bienal e não existe evidência conclusiva de que a periodicidade anual seja mais eficaz.
+Esse rastreamento bienal com FIT se mantém para os pacientes que não apresentarem resultado positivo em nenhum dos
+testes de FIT. Caso o paciente apresente resultado positivo, deve-se seguir a Recomendação 8.
+Após a implementação do Programa, pode ser reavaliada a necessidade de mudança da periodicidade do FIT, com base
+nos resultados nacionais.
+Recomendação 8. Recomenda-se o uso de colonoscopia para avaliação diagnóstica após FIT de rastreamento com
+resultado positivo em indivíduos adultos, de ambos os sexos, assintomáticos e com risco padrão (Recomendação forte,
+baseada na aceitabilidade e viabilidade).
+Não foram identificados estudos que compararam diretamente colonoscopia e retossigmoidoscopia para confirmação
+diagnóstica após o rastreamento. Um estudo realizado por Juul e colaboradores44 utilizou dados de quatro ECR para realizar uma
+análise agrupada e comparou as duas tecnologias por modelagem matemática. A colonoscopia proporcionou uma redução
+adicional de 6,9% na incidência e 7,6% na mortalidade em comparação com a retossigmoidoscopia 44. Ainda, a colonoscopia é
+mais cara que a retossigmoidoscopia.
+Além disso, todas as diretrizes internacionais que abordam um método de confirmação diagnóstica recomendam o uso de
+colonoscopia. Sendo assim, apesar dos custos maiores, considerando as características de cada teste, a melhor opção para
+confirmação diagnóstica é a colonoscopia, que continua sendo o padrão-ouro para avaliação diagnóstica após o rastreamento do
+CCR, em razão de sua alta sensibilidade e especificidade e da possibilidade de remoção imediata de pólipos.
+Ressalta-se que exames endoscópicos, como a retossigmoidoscopia e a colonoscopia, são utilizados para o diagnóstico
+do CCR e para fins de ressecção de pólipos adenomatosos. Conforme Figura 1, se, durante o rastreamento na colonoscopia,
+houver detecção de pólipos adenomatosos, deve-se seguir a conduta específica de acordo com o tipo de lesão, a qual foge do
+escopo dessas Diretrizes. Caso a lesão identificada na colonoscopia seja suspeita de CCR, o diagnóstico deverá ser confirmado
+por meio do estudo anatomopatológico e o cuidado do paciente, incluindo estadiamento, tratamento e seguimento, deverá seguir
+as orientações do PCDT do Adenocarcinoma de cólon e reto 16. Se a colonoscopia foi completa e de qualidade (visibilidade
+adequada, preparo, retirada de pólipos quando presentes), e não detectou nenhuma alteração, recomenda-se que o indivíduo
+retorne ao fluxo normal de rastreamento, com a realização bienal de exame FIT, desde que o indivíduo permaneça assintomático
+e não apresente novos fatores de risco45.

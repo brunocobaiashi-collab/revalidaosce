@@ -1,0 +1,398 @@
+TRECHOS DO DOCUMENTO. Ficaram fora: radioterapia, métodos ablativos, quimioterapia prévia e da doença avançada, fluxos, monitoramento, referências e apêndices. O que falta aqui pode existir no documento completo.
+
+(página 3)
+Para reduzir a incidência do adenocarcinoma de cólon e reto é fundamental promover a conscientização da população
+sobre a importância da adoção de hábitos saudáveis, por meio de ações de saúde e políticas intersetoriais. Essas medidas visam
+não apenas promover a saúde, mas também reduzir a exposição aos fatores de risco modificáveis associados a essa doença.
+Outra importante estratégia de controle do adenocarcinoma de cólon e reto é o diagnóstico precoce por meio dos sinais e
+sintomas suspeitos, uma vez que o encaminhamento ágil e adequado para o atendimento especializado a partir da Atenção
+Primária, é estratégico para um melhor resultado terapêutico e prognóstico dos casos.
+Este PCDT visa a estabelecer os critérios diagnósticos e terapêuticos do adenocarcinoma de cólon e reto, com o objetivo
+de orientar, com base em evidências científicas de segurança, efetividade e reprodutibilidade, as condutas e os protocolos
+assistenciais mais adequados.
+2.
+CLASSIFICAÇÃO ESTATÍSTICA INTERNACIONAL DE DOENÇAS E PROBLEMAS RELACIONADOS À
+SAÚDE (CD-10)
+C18 Neoplasia maligna do cólon
+C18.0 Neoplasia maligna do ceco - válvula ileocecal
+C18.1 Neoplasia maligna do apêndice (vermiforme)
+C18.2 Neoplasia maligna do cólon ascendente
+C18.3 Neoplasia maligna da flexura (ângulo) hepática(o)
+C18.4 Neoplasia maligna do cólon transverso
+C18.5 Neoplasia maligna da flexura (ângulo) esplênica(o)
+C18.6 Neoplasia maligna do cólon descendente
+C18.7 Neoplasia maligna do cólon sigmoide – exclui junção retossigmoide
+C18.8 Neoplasia maligna do cólon com lesão invasiva
+C18.9 Neoplasia maligna do cólon, não especificado
+C19 Neoplasia maligna da junção retossigmoide
+C20 Neoplasia maligna do reto
+3.
+DIAGNÓSTICO E ESTADIAMENTO
+3.1.
+Detecção precoce, rastreamento e prevenção secundária
+A detecção precoce é dividida em duas grandes estratégias: o diagnóstico precoce e o rastreamento. Diagnóstico precoce
+refere-se às estratégias para facilitar a investigação diagnóstica e posterior tratamento dos casos confirmados para os indivíduos
+com sinais e sintomas suspeitos 9.
+Os sinais e sintomas suspeitos de adenocarcinoma de cólon e reto são relativamente inespecíficos e incluem: mudanças
+de hábito intestinal, perda inexplicável de peso, anemia por deficiência de ferro, fezes escuras ou com sangue visível, massa
+abdominal e dor abdominal persistente 3.
+O rastreamento para o câncer de cólon e reto refere-se à realização de exames de rotina em indivíduos clinicamente
+assintomáticos. A estratégia mais utilizada para rastreamento é a detecção de sangue oculto nas fezes, que pode ser o sinal
+indicativo da presença de um pólipo, permitindo a sua remoção antes da sua transformação ou ainda, representar a detecção de
+um tumor maligno em uma fase muito inicial. O rastreamento de base populacional se refere a programas organizados de
+rastreamento, nos quais a população-alvo é convidada para realização de exames de rastreamento na periodicidade e faixa etária
+indicadas, além de agregar diversos outros aspectos como, por exemplo, controle de qualidade dos exames. A Organização
+3
+
+(página 4)
+Mundial de Saúde recomenda que países que não possuem infraestrutura e recursos humanos suficientes para viabilizar o
+rastreamento populacional devem priorizar o uso desses recursos para facilitar a investigação diagnóstica de casos sintomáticos
+suspeitos 3. A avaliação da incorporação de um programa de rastreamento de câncer deve incluir avaliação rigorosa das
+evidências de efetividade, do balanço entre de riscos e benefícios, eficiência, impacto orçamentário e de diversos aspectos
+programáticos. A avaliação da incorporação de um programa de rastreamento do câncer colorretal está fora do escopo do presente
+PCDT e será tratada em documentos técnicos específicos 3.
+3.2.
+Diagnóstico
+O diagnóstico do adenocarcinoma de cólon e reto é confirmado por meio do estudo anatomopatológico de amostra do
+tumor primário ou de lesão de metástase relacionada. Essas amostras podem ser obtidas através de biópsias pela via endoscópica
+(colonoscopia/retossigmoidoscopia) ou por agulha guiada por método de imagem, ou, ainda, análise direta do tumor após
+ressecção cirúrgica, nos casos sem diagnóstico prévio, submetidos a cirurgia em caráter de urgência.
+Uma vez confirmado o diagnóstico, o próximo passo é o estadiamento clínico, que tem como objetivo mapear a extensão
+da doença local (na topografia do tumor primário) e à distância (presença de metástase). O estadiamento clínico do câncer
+colorretal é realizado através de tomografia computadorizada de tórax, abdome e pelve. Estes exames devem ser feitos, sempre
+que possível, antes da realização de intervenções terapêuticas, seja cirurgia, quimioterapia e/ou radioterapia, pois podem alterar
+a conduta de tratamento. Em pacientes que não podem realizar infusão de contraste iodado ou cuja tomografia com contraste de
+abdome apresente achados duvidosos quanto a presenças de lesões metastáticas, recomenda-se a realização complementar de
+ressonância magnética de abdome superior 10,11. No adenocarcinoma de reto, a ressonância magnética de pelve permite
+avaliação detalhada quanto ao risco de invasão e comprometimento de fáscia mesorretal, bem como de vasos de diferentes
+calibres e linfonodos mesorretais, informações que impactam na definição da estratégia terapêutica subsequente.
+A realização de Tomografia por Emissão de Pósitrons associada à Tomografia Computadorizada (PET-TC) para
+estadiamento ou para seguimento não é recomendada de rotina, visto que não apresenta superioridade em relação aos demais
+métodos quanto a desfechos que podem proporcionar mudanças de conduta clínica 12–14. Porém, o PET-TC pode ser empregado
+em casos selecionados quando há metástase exclusivamente hepática e potencialmente ressecável de câncer colorretal 15.
+Pacientes com diagnóstico confirmado de adenocarcinoma de cólon e reto devem realizar exames laboratoriais:
+hemograma completo, função bioquímica, função renal, enzimas hepáticas e canaliculares, bilirrubinas totais e frações e antígeno
+carcinoembrionário (CEA). O CEA com valor aumentado (maior que 5 mcg/L) no pré-operatório denota pacientes que tem pior
+prognóstico, exceto os que, após a cirurgia, tem normalização dos seus valores. O CEA também pode ser utilizado como
+monitorização de eficácia de quimioterapia nos casos com doença metastática 16,17. Os demais exames têm a função de avaliar
+o status de saúde e funções orgânicas gerais do paciente.
+Recomenda-se a realização de teste imunohistoquímico da amostra de tecido tumoral para avaliação da proficiência de
+enzimas de reparo em todos os pacientes com diagnóstico de adenocarcinoma de cólon e reto 18. Caso o perfil do tumor seja
+instável, recomenda-se avaliação quanto a presença da síndrome de Lynch.
+3.3.
+Estadiamento
+Compreender o estadiamento patológico juntamente aos valores prognósticos é essencial para a tomada de decisão
+terapêutica. O estadiamento mais utilizado é o da União Internacional Contra o Câncer (UICC), a Classificação de Tumores
+Malignos, que utiliza as categorias T (tamanho e extensão do tumor primário) (Quadro 1), N (acometimento linfonodal) (Quadro
+2) e M (metástase a distância) (Quadro 3), chamada simplificadamente de classificação TNM (Quadro 4) 19. Também é utilizado
+o sistema TNM da American Joint Committee for Cancer (AJCC) 20, cuja 8ª edição expandiu a classificação e estadiamento
+para além dos sítios anatômicos e incluiu outros fatores prognósticos, como o grau histológico e o perfil imunohistoquímico.
+4
+
+(página 5)
+Quadro 1 - Profundidade de invasão – Tumor primário T.
+Categoria T
+Definição
+TX
+Não é possível avaliar o tumor primário
+T0
+Sem evidência de tumor primário
+Tis
+Carcinoma in situ, carcinoma intramucoso
+T1
+Tumor invade a submucosa
+T2
+Tumor invade a muscular própria
+T3
+Tumor invade através da muscular própria os tecidos pericólicos
+T4
+Tumor invade e/ou perfura o peritônio visceral ou órgãos/estruturas vizinhas
+T4a
+Tumor perfura peritônio visceral
+T4b
+Tumor invade diretamente órgãos/estruturas vizinhas
+Fonte: Adaptado da União Internacional Contra o Câncer (UICC), 8ª ed.
+Quadro 2 - Linfonodos regionais – N.
+Categoria N
+Definição
+NX
+Não é possível avaliar os linfonodos regionais
+N0
+Não há metástases linfonodais
+N1
+1 a 3 linfonodos acometidos (tumor em linfonodo > 0,2 mm) ou depósito tumoral descontinuo
+com linfonodos negativos
+N1a
+1 linfonodo acometido
+N1b
+2 ou 3 linfonodos acometidos
+N1c
+Linfonodos negativos, mas depósitos tumorais presentes na subserosa, mesentério ou tecido
+pericolico/perirretal/mesorretal não peritonealizados
+N2
+4 ou mais linfonodos acometidos
+N2a
+4-6 linfonodos acometidos
+N2b
+7 ou mais linfonodos acometidos
+Fonte: Adaptado da União Internacional Contra o Câncer (UICC), 8ª ed.
+Quadro 3 - Presença de metástases - M.
+Categoria M
+Definição
+M0
+Sem metástases à distância
+M1
+Metástases em órgãos distantes ou peritônio
+M1a
+Metástases em 1 órgão e sem metástases peritoneais
+M1b
+Metástases em 2 ou mais órgãos e sem metástases peritoneais
+M1c
+Metástase em peritônio, com ou sem outros órgãos acometidos
+Fonte: Adaptado da União Internacional Contra o Câncer (UICC), 8ª ed.
+Quadro 4 - Estadiamento com base no sistema TNM.
+T
+N
+M
+Estadiamento
+Tis
+N0
+M0
+0
+T1, T2
+N0
+M0
+I
+5
+
+(página 6)
+T
+N
+M
+Estadiamento
+T3, T4
+N0
+M0
+II
+T3
+N0
+M0
+IIA
+T4a
+N0
+M0
+IIB
+T4b
+N0
+M0
+IIC
+Qualquer T
+N1, N2
+M0
+III
+T1-T2
+N1/N1c
+M0
+IIIA
+T1
+N2a
+M0
+IIIA
+T3-T4a
+N1/N1c
+M0
+IIIB
+T2-T3
+N2a
+M0
+IIIB
+T1-T2
+N2b
+M0
+IIIB
+T4a
+N2a
+M0
+IIIC
+T3-T4a
+N2b
+M0
+IIIC
+T4b
+N1-N2
+M0
+IIIC
+Qualquer T
+Qualquer N
+M1
+IV
+Qualquer T
+Qualquer N
+M1a
+IVA
+Qualquer T
+Qualquer N
+M1b
+IVB
+Qualquer T
+Qualquer N
+M1c
+IVC
+Fonte: Adaptado da União Internacional Contra o Câncer (UICC), 8ª ed.
+4.
+CRITÉRIOS DE INCLUSÃO
+Serão incluídos pacientes com qualquer idade e suspeita ou diagnóstico de adenocarcinoma de cólon e reto, que
+compreende neoplasia maligna do cólon ascendente, descendente, transverso e sigmoide, além de neoplasia maligna do ceco, do
+apêndice, das flexuras hepática e esplênica, da junção retossigmoide e do reto.
+Nota: Não serão incluídos pacientes com carcinoma epidermoide do reto, GIST, tumor neuroendócrino, linfomas,
+sarcomas e outras histologias raras e o carcinoma de canal anal.
+5.
+CRITÉRIO DE EXCLUSÃO
+Pacientes que apresentem intolerância, hipersensibilidade ou contraindicação a medicamento ou procedimento
+preconizado neste Protocolo deverão ser excluídos do uso do respectivo medicamento ou procedimento preconizado.
+6.
+TRATAMENTO
+6.1.
+Tratamento não medicamentoso
+O tratamento não medicamentoso do câncer de colón e reto inclui as seguintes abordagens: tratamento cirúrgico,
+radioterapia e métodos ablativos térmicos.
+6.1.1. Tratamento cirúrgico
+6
+
+(página 7)
+A cirurgia persiste ocupando o pilar central do tratamento curativo do adenocarcinoma de cólon e reto. Em associação à
+quimioterapia e radioterapia para o tratamento curativo do adenocarcinoma de câncer de cólon e reto, as vias de acesso
+minimamente invasivas têm sido associadas à menor morbidade, internação mais curta e menor taxa de conversão para a cirurgia
+convencional e aberta.
+6.1.1.1. Adenocarcinoma de cólon
+Na cirurgia do adenocarcinoma de cólon é fundamental garantir margens satisfatórias (aproximadamente 5 cm) na
+ressecção colônica, juntamente com uma linfadenectomia adequada. Esta última envolve a ligadura dos vasos nutridores em suas
+origens do segmento colônico correspondente, sendo essencial uma amostragem linfonodal mínima de 12 linfonodos.
+Técnicas minimamente invasivas podem ser empregadas sempre que possível, visto que demonstram possibilitar menor
+tempo de internação, requerem menos uso de analgésicos e menor perda sanguínea quando realizada por via laparoscópica,
+oferecendo resultados de sobrevida global e sobrevida livre de doença semelhantes ao da cirurgia convencional 21–23. Pacientes
+com adenocarcinoma de cólon estádios 0 ou I ressecados pela via endoscópica, cujo anatomopatológico após a ressecção
+apresente todos os critérios favoráveis, tais como: invasão de até 1.000 micra da submucosa; ausência de invasão angiolinfática;
+histologia bem diferenciada; ausência de tumor budding; margens livres, são considerados curados.
+Tumores com invasão de órgãos adjacentes (T4b) requerem ressecção em bloco da estrutura acometida por contiguidade
+a fim de garantir margens livres de ressecção 24. A presença de doença metastática não é uma contraindicação para realização
+de cirurgia radical com intenção curativa. A indicação de cirurgia nesse cenário dependerá da extensão e do sítio da metástase,
+além da ressecabilidade da doença metastática 25. Na presença de doença metastática irressecável, a ressecção do tumor primário
+de forma paliativa pode ser indicada para controle de sintomas (sangramento, obstrução ou perfuração).
+Paciente com doença peritoneal pode se beneficiar com a citorredução cirúrgica em casos com índice de carcinomatose
+baixo (ICP <10) ou possibilidade de ressecções R0.
+O objetivo da citorredução é remover o máximo possível de lesões tumorais, visto que quanto menor o volume tumoral
+residual após a cirurgia, melhores são os resultados. Para acessar a distribuição da doença na superfície peritoneal, a cavidade
+abdominal é dividida em 13 regiões, onde cada região recebe uma pontuação de 0-3 (índice de tamanho tumoral), a depender do
+volume de implantes tumorais encontrados em cada uma delas e, ao final, obtêm-se o Índice de Câncer Peritoneal (ICP). As
+regiões no abdome são divididas em: central, hipocôndrio direito, epigástrio, hipocôndrio esquerdo, flanco esquerdo, fossa ilíaca
+esquerda, pelve, fossa ilíaca direita, flanco direito, jejuno proximal, jejuno distal, íleo proximal, íleo distal. O índice de tamanho
+tumoral é classificado como LS (do inglês lesion size score) 0, quando não há lesão, LS 1, quando existe nódulos até 0,5 cm, LS
+2 quando existe nódulos entre 0,5 e 5,0 cm e LS 3 na presença de nódulos maiores que 5,0 cm ou confluentes. Desta forma o
+índice de carcinomatose pode variar de 0-39 e é utilizado, principalmente, para quantificar o volume de doença peritoneal e
+estimar a possibilidade de citorredução nos pacientes com neoplasias disseminadas no peritônio 26.
+Após a análise dos resultados do estudo PRODIGE 7 27, que avaliou o benefício da HIPEC (Hipertermia Intraperitoneal
+Pós-Citorredutora) associada à citorredução cirúrgica no câncer colorretal com metástases peritoneais, sem evidência de
+benefícios em termos de sobrevida global, recomenda-se que a cirurgia citorredutora isolada seja considerada a principal
+estratégia terapêutica para metástases peritoneais. Dessa forma, a HIPEC não é preconizada por este Protocolo, devido às
+evidências disponíveis e não avaliação pela Comissão Nacional de Incorporação de Tecnologias no Sistema Único de Saúde para
+essa indicação específica.
+6.1.1.2. Adenocarcinoma de reto
+De forma simplificada, o reto é a parte final do intestino grosso localizada acima da linha pectínea e se estende por
+aproximadamente 15 cm até o ponto onde termina a tênia, integrando a musculatura longitudinal dessa região. Na prática clínica,
+7
+
+(página 8)
+o reto é frequentemente dividido em três segmentos para facilitar a análise: o segmento inferior ou distal (até 5 cm da margem
+anal), o segmento médio (de 5 a 10 cm da margem anal) e o segmento superior ou proximal (de 10 a 15 cm da margem anal). Os
+tumores retais também são classificados com base em sua localização em relação à dobra peritoneal, podendo ser intraperitoneais,
+se localizados no reto alto, ou extraperitoneais, se encontrados no reto médio e baixo. A mensuração exata da distância entre a
+extremidade inferior do tumor e a margem anal é crucial, especialmente em tumores do reto inferior, pois impacta diretamente
+na decisão de realizar a amputação retal e a colostomia definitiva 28.
+A técnica cirúrgica preconizada no adenocarcinoma de reto é a excisão total do mesorreto (TME), que tem como
+fundamento a dissecção fina seguindo o plano embriológico avascular entre a fáscia mesorretal e a fáscia endopélvica, ressecando
+todo o estojo mesorretal de forma íntegra e sem violação do compartimento mesorretal. A TME se constitui como base
+fundamental do tratamento cirúrgico do câncer de reto extraperitoneal (localizado abaixo da reflexão peritoneal) 29. Para os
+tumores do reto intraperitoneal, recomenda-se que a excisão mesorretal seja parcial, ou seja, uma ressecção do mesorreto
+englobando 5 cm distais ao tumor, pois não há necessidade de ressecção de todo estojo mesorretal até o nível do diafragma
+pélvico, como é feito na TME.
+A disseminação da TME como técnica padrão-ouro no tratamento de câncer de reto extraperitoneal confirmou a
+importância da ressecção adequada do estojo mesorretal sem violação da fáscia mesorretal. A qualidade da TME produzida pelo
+cirurgião e o comprometimento da margem radial são fatores prognósticos decisivos relacionados à recidiva local. A violação
+do estojo mesorretal durante a cirurgia propicia chance significativamente maior de recidiva local 30. A avaliação da qualidade
+da ressecção do espécime cirúrgico (protocolo de Quirke 31) pelo patologista serve como auditoria da qualidade da técnica
+cirúrgica empregada e que tem correlação direta com recidiva local 32.
+Em relação à linfadenectomia a ser empregada, a TME realizada de forma adequada engloba todos os linfonodos
+mesorretais sob risco de metástase, sendo uma base fundamental do tratamento cirúrgico. A linfadenectomia da artéria
+mesentérica inferior e suas ramificações (artérias retais) é parte importante da técnica cirúrgica no câncer de reto pois engloba
+os linfonodos craniais que seguem os vasos retais e artéria mesentérica inferior, devendo ser realizada de forma rotineira. Quanto
+à linfadenectomia lateral, não há um consenso na literatura sobre utilizá-la ou não como parte da rotina cirúrgica 25.
+A preservação nervosa representa um passo fundamental no tratamento cirúrgico de câncer de reto, pois as sequelas
+produzidas pela lesão do plexo autonômico pélvico são responsáveis por sequelas na esfera urinária e sexual. Desta forma, o
+esforço em preservar a anatomia nervosa pélvica durante a cirurgia do reto é fundamental para reduzir sequelas relacionadas ao
+procedimento 25.
+A excisão local é indicada como tratamento de câncer de reto apenas em situações em que o paciente não tenha condição
+clínica para ser submetido ao tratamento radical (TME), pois foram observadas taxa de recidiva em torno de 18% e 37% para
+tumores T1 e T2 tratados com excisão local isoladamente 25.
+A cirurgia minimamente invasiva no câncer de reto permite uma recuperação pós-operatória mais rápida (menor tempo
+de internação, retorno mais precoce à dieta, menor uso de analgésicos e menos complicações relacionadas à parede abdominal),
+além de resultados oncológicos semelhantes quando comparada à cirurgia convencional 33,34.
+Pacientes com câncer de reto inferior, que demonstraram resposta completa ao tratamento neoadjuvante, podem ser
+selecionados para não realização da cirurgia, com o objetivo de preservação de órgãos e redução de complicações. Este
+procedimento só poderá ser adotado em casos em que o paciente tem garantia de acesso a protocolos de controle rígidos, com a
+realização de exames de acompanhamento frequentes.
+6.1.1.3. Cuidados nutricionais perioperatórios
+A avaliação nutricional adequada é fundamental no tratamento cirúrgico do adenocarcinoma de cólon e reto, visto que
+uma parcela significativa dos pacientes possui risco nutricional.
+8
+
+(página 13)
+6.2.2. Quimioterapia adjuvante
+A decisão de iniciar a quimioterapia adjuvante depende da avaliação do risco de recidiva do paciente após a ressecção do
+tumor. Esse risco é estimado por características clínico-patológicas do tumor e a presença ou não de instabilidade microssatélite.
+Os microssatélites são sequências de 1 a 6 bases do DNA repetidas, próximas ou não às regiões codificantes. A
+instabilidade de microssatélites é a presença de qualquer alteração no tamanho dessa sequência de DNA, causada por inserções
+ou deleções, e indica que a função de reparo do DNA não ocorre normalmente. O diagnóstico de instabilidade microssatélite é
+realizado pela comparação das características dos microssatélites do tecido tumoral e de um tecido normal do indivíduo e, na
+maioria dos casos, pode ser realizado por técnica de imuno-histoquímica.
+No adenocarcinoma de cólon e reto, estudos apontam que a presença de deficiência das enzimas de reparo/instabilidade
+microssatélite confere melhor prognóstico ao paciente, não sendo necessária a realização de quimioterapia adjuvante no estádio
+II de risco habitual, quando presente.
+Em pacientes com adenocarcinoma de cólon e reto, considera-se que a doença possui alto-risco de recidiva (fatores de
+mau prognóstico) nos seguintes pacientes 64:
+- Estád
+io clínico III; ou
+- Estád
+io clínico II, se caracterizada pelo menos uma das seguintes condições:Tumor T4;
+- Obstrução intestinal e/ou perfuração intestinal ao diagnóstico;
+- Margem cirúrgica inadequada ou indeterminada;
+- Peça cirúrgica com menos de
+12 linfonodos ressecados;
+- Histologia pouco diferenciada;
+- Invasão de vasos sanguíneos ou linfáticos;
+- Invasão perineural.
+A quimioterapia adjuvante melhora a sobrevida livre de doença para o câncer do reto localmente avançado, mesmo no
+contexto de resposta patológica completa. No entanto, muitos pacientes não recebem terapia adjuvante devido a complicações
+pós-operatórias.
+A ressecção cirúrgica inicial seguida de quimioterapia adjuvante para os estád
+câncer de cólon é o padrão de cuidado
+io
+II de alto risco e estádio III
+do
+atual.
+Desta forma, considera-se que tumores de cólon e reto com estád
+io clínico I não necessitam de tratamento adjuvante.
+Além disso, apenas os pacientes de alto risco e estáveis com estadiamento II têm indicação para tratamento com
+quimioterapia. Caso contrário, pacientes em estádio II também não necessitam realizar o tratamento quimioterápico adjuvante,
+podendo realizar apenas de acompanhamento vigilante.
+Ainda, são elegíveis para tratamento adjuvante os pacientes com tumores de cólon e reto com boa capacidade funcional
+(ECOG 0 ou 1), expectativa de vida maior que 24 meses e, idealmente, para início até 12 semanas após a realização do
+procedimento cirúrgico.
+A duração do tratamento pode variar de três a seis meses, segundo plano terapêutico inicial e tolerância clínica observada.
+Os esquemas de quimioterapia adjuvante estão descritos no Quadro 6.
+Quadro 6 - Esquemas terapêuticos para quimioterapia adjuvante em pacientes com adenocarcinoma de cólon.
+Possíveis esquemas
+Oxaliplatina, ácido folínico e fluorouracil 65–67;
+Capecitabina e oxaliplatina 68–70;
+Oxaliplatina, ácido folínico e fluorouracil 71,72;
+13

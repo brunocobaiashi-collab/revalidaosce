@@ -1,0 +1,141 @@
+TRECHOS DO DOCUMENTO. Ficaram fora: estadiamento, tratamento, monitoramento, referências e apêndices. O que falta aqui pode existir no documento completo.
+
+(página 3)
+Este Protocolo visa a uniformizar o estabelecimento de protocolos terapêuticos com base em evidências que garantam a
+segurança, a efetividade e a reprodutibilidade, para orientar condutas e protocolos assistenciais. O Protocolo abordará os
+procedimentos e esquemas terapêuticos atualmente disponíveis no Sistema Único de Saúde (SUS). Alguns medicamentos citados
+no texto não possuem recomendação favorável de incorporação e, portanto, não estão indicados como alternativas terapêuticas
+no SUS. Os esquemas terapêuticos já incorporados ao SUS estão destacados nos quadros de acordo com as linhas de tratamento.
+As novas tecnologias em fase de avaliação ou que serão demandadas para análise pela Conitec serão incluídas nas versões
+subsequentes para garantir a sua atualização constante. Instituições que disponham de outras tecnologias para diagnóstico,
+tratamento e monitoramento, fornecidos por meio de recursos próprios, podem ofertá-las de modo complementar, sem que a sua
+realização constitua requisito para a autorização dos medicamentos e procedimentos preconizados pelo Protocolo.
+Adicionalmente, esclarece-se que não serão abordados os aspectos referentes ao câncer de mama "in situ".
+2.
+CLASSIFICAÇÃO ESTATÍSTICA INTERNACIONAL DE DOENÇAS E PROBLEMAS RELACIONADOS À
+SAÚDE (CID-10)
+- C50.0 Neoplasia maligna do mamilo e aréola
+- C50.1 Neoplasia maligna da porção central da mama
+- C50.2 Neoplasia maligna do quadrante superior interno da mama
+- C50.3 Neoplasia maligna do quadrante inferior interno da mama
+- C50.4 Neoplasia maligna do quadrante superior externo da mama
+- C50.5 Neoplasia maligna do quadrante inferior externo da mama
+- C50.6 Neoplasia maligna da porção axilar da mama
+- C50.8 Neoplasia maligna de mama com lesão invasiva
+- C50.9 Neoplasia maligna da mama, não especificado (Câncer de Mama SOE)
+3.
+DIAGNÓSTICO E ESTADIAMENTO
+É fundamental que o profissional possa identificar e reconhecer marcadores de determinantes sociais como identidade de
+gênero, de raça, orientação sexual, etnia, questões laborais e iniquidades sociais e econômicas como os indicadores de saúde que
+podem contribuir ou desenvolver situações de agravos e condições de adoecimento.
+Ainda, a investigação deve ocorrer em tempo oportuno, evitando atrasos diagnósticos decorrentes de repetição
+desnecessária de exames ou encaminhamentos inadequados.
+3.1
+Rastreamento
+O câncer de mama é uma das doenças mais estudadas em oncologia, considerado muito heterogêneo e, portanto, com
+diferentes abordagens em diretrizes e trabalhos científicos. As recomendações das diretrizes, em sua maioria, estão baseadas em
+ensaio clínicos randomizados de fase 3 e em revisões sistemáticas.
+As orientações de rastreamento incluem as mulheres, os homens trans e pessoas não-binárias assignadas no feminino ao
+nascer, que mantêm as suas mamas.
+Em setembro de 2025, o Ministério da Saúde ampliou a faixa etária para o rastreamento do câncer de mama no Brasil. A
+recomendação atual é que o rastreamento mamográfico populacional no SUS deve ser realizado em mulheres na faixa etária
+entre 50 e 74 anos, com periodicidade bienal, como estratégia baseada nas melhores evidências científicas de redução de
+mortalidade por câncer de mama. Este posicionamento se baseia na comprovação de benefício nesta faixa etária. Essa
+
+(página 4)
+recomendação se alinha, inclusive, ao Código Latino-Americano e Caribenho contra o Câncer, lançado pela Agência
+Internacional de Pesquisa em Câncer (IARC), da Organização Mundial da Saúde (OMS), e pela Organização Pan-Americana da
+Saúde (OPAS)11,12 .
+Ainda, no âmbito do SUS, as mulheres entre 40 e 49 anos e acima de 74 anos, sem sinais ou sintomas suspeitos, podem
+realizar a mamografia de rastreamento após decisão compartilhada, 11. Cabe à equipe de saúde informar ativamente sobre essa
+possibilidade, apresentar os riscos e os benefícios, independentemente de manifestação prévia da paciente. Observa-se que essa
+faixa etária de 40 a 49 anos correspondeu a aproximadamente 26% da produção de exames de mamografia em 2024 e 22% dos
+casos confirmados nos últimos anos (de 2021 a 2025) 3,13.
+A estratégia de conscientização destaca a importância do diagnóstico precoce e, na prática, significa orientar a população
+feminina sobre as mudanças habituais das mamas em diferentes momentos do ciclo de vida e a divulgação dos principais sinais
+e sintomas do câncer de mama. Estimula também as mulheres a procurarem esclarecimento médico sempre que houver qualquer
+dúvida em relação a alguma alteração suspeita nas mamas. Com essa estratégia, estimula-se que cada mulher conheça seu corpo,
+observe alterações e, eventualmente, realize a auto palpação das mamas, sempre que se sentir confortável para tal (seja no banho,
+no momento da troca de roupa ou em outra situação do cotidiano), sem qualquer recomendação de técnica específica,
+valorizando-se a descoberta casual de pequenas alterações mamárias. Essa estratégia é distinta da antiga recomendação de
+rastreamento com o método de autoexame da mama, o qual apresenta técnica padronizada e periodicidade fixa. A auto palpação
+das mamas sem alterações não dispensa a mulher de 50 a 74 anos, de submeter-se à mamografia de rastreamento14.
+É importante destacar que situações especiais, como o rastreamento para a população com alto risco de desenvolvimento
+de câncer de mama, não foram abordadas na Diretriz mencionada, devendo ser discutidas e apresentadas em outra oportunidade14.
+Desta forma, atualmente a avaliação de risco da mulher deve ser feita de forma individualizada, levando em conta o
+histórico de risco familiar e pessoal de lesões precursoras de câncer de mama, a densidade mamária e a idade. Essa avaliação
+deve ser realizada antes da idade de início do rastreamento populacional, de modo a possibilitar a identificação de mulheres que
+possam se beneficiar de estratégias específicas de redução de risco e de rastreamento precoce.
+Cabe ressaltar, que, entende-se não haver embasamento científico suficiente que sustente a recomendação para
+realização de exame mamográfico em mulheres que atingiram a puberdade, porém ainda não satisfazem aos demais critérios
+estabelecidos neste documento, mesmo estando assegurada por força de dispositivo legal15.
+A definição da modalidade de imagem deve considerar a finalidade do exame, as características clínicas e mamárias da
+usuária, os achados prévios e a disponibilidade tecnológica da rede. A mamografia, seja convencional ou digital, constitui a
+modalidade de imagem utilizada no rastreamento mamográfico, devendo sua indicação considerar o contexto clínico e os critérios
+estabelecidos neste Protocolo.
+3.2
+Diagnóstico
+3.2.1 Diagnóstico clínico
+A recomendação atual é que os seguintes sinais e sintomas sejam considerados como de referência urgente para serviços
+de diagnóstico mamário:
+-
+Qualquer nódulo mamário em mulheres com mais de 50 anos;
+-
+Nódulo mamário em mulheres com mais de 30 anos, que persistem por mais de um ciclo menstrual;
+-
+Nódulo mamário de consistência endurecida e fixo ou que vem aumentando de tamanho, em mulheres adultas de
+qualquer idade;
+-
+Descarga papilar sanguinolenta unilateral;
+-
+Lesão eczematosa da pele que não responde a tratamentos tópicos;
+-
+Homens com mais de 50 anos com tumoração palpável unilateral;
+
+(página 5)
+-
+Presença de linfadenopatia axilar;
+-
+Aumento progressivo do tamanho da mama com a presença de sinais de edema, como pele com aspecto de casca de
+laranja;
+-
+Retração na pele da mama, e;
+-
+Mudança no formato do mamilo11.
+A extensão do câncer e sua disseminação no momento do diagnóstico determinam seu estádio, que é essencial para
+orientar as opções de tratamento e o prognóstico. Deve-se realizar nova avaliação e exame físico completo da paciente à procura
+de outros potenciais sítios de doença, principalmente nas regiões axilares, cervical e supraclaviculares. Dores
+musculoesqueléticas generalizadas ou localizadas podem indicar metástases ósseas; queixas de dispneia aos esforços podem
+indicar metástases pulmonares; sintomas e queixas do sistema nervoso central, como parestesias, podem indicar metástases
+cerebrais. O exame clínico geral deve ser direcionado às metástases locorregionais linfonodais e aos potenciais sítios metastáticos
+sistêmicos. A ausculta pulmonar, a palpação hepática, do quadril e da coluna também devem fazer parte do exame clínico
+direcionado16–18.
+No diagnóstico, também deve-se seguir os algoritmos de investigação preconizados pelo INCA conforme parâmetros
+técnicos para detecção precoce do câncer de mama, tanto em mulheres com menos de 30 anos quanto em mulheres com 30 anos
+ou mais de idade19.
+Na investigação de sintomas ou sinais clínicos suspeitos a mamografia e a ultrassonografia, seguidas de biópsia quando
+necessário, são essenciais para diagnóstico da alteração. Os exames de imagem definem a extensão locorregional da doença e a
+escolha do tratamento adequado, uma vez que o tamanho tumoral e o comprometimento linfonodal axilar são determinantes na
+definição da conduta. A mamografia diagnóstica e a ultrassonografia são recomendadas em mulheres acima de 40 anos. Entre
+30 e 40 anos, a investigação deve começar pela ultrassonografia, seguida da mamografia. Abaixo dos 30 anos, a ultrassonografia
+deve ser o primeiro método de investigação, sendo a mamografia indicada em casos selecionados.
+3.2.2 Diagnóstico histopatológico e molecular
+A biópsia está indicada para os casos suspeitos de câncer de mama a partir de achados anormais do exame físico, de
+alterações na mamografia, ou em outro exame complementar necessário para complementação diagnóstica, como a
+ultrassonografia mamária. O objetivo inicial da biópsia é a obtenção de material suficiente para o diagnóstico definitivo do
+câncer, sendo primordial para a classificação da neoplasia e avaliação de vários outros parâmetros que são definidores do melhor
+tratamento para cada paciente.
+A seleção do tipo de biópsia é baseada em vários fatores, incluindo o tamanho, características e a localização da lesão,
+atributos da paciente, preferências e recursos disponíveis, bem como a técnica de imagem necessária para sua adequada
+localização e orientação do procedimento. A biópsia deve ser realizada, preferencialmente, por técnica percutânea, por
+mastologista ou radiologista.
+Em caso de confirmação diagnóstica positiva para malignidade, todas as amostras devem ser submetidas a estudo imunohistoquímico (IHQ) para avaliação dos seguintes biomarcadores, que são fatores prognósticos e preditivos do câncer de mama.
+Para todos os tipos de carcinomas invasivos da mama, devem ser avaliados os seguintes biomarcadores:
+-
+Receptor de estrogênio (RE);
+-
+Receptor de progesterona (RP);
+-
+Receptor do fator de crescimento epidérmico humano tipo 2 (HER2)20;
+-
+Índice de proliferação celular (Ki67/MIB1).

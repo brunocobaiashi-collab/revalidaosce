@@ -1,0 +1,53 @@
+{
+ "fontes": [
+  {
+   "organizacao": "Ministério da Saúde. Portaria Conjunta SAES/SECTICS nº 13, de 29/07/2025",
+   "titulo": "Diretrizes Brasileiras para o Rastreamento do Câncer do Colo do Útero, Parte I: testes de DNA-HPV",
+   "ano": "2025",
+   "url": "https://www.cofen.gov.br/wp-content/uploads/2025/08/Rastreamento-Cancer-do-Colo-do-Utero.pdf",
+   "arquivo": "rastreamento-colo-dna-hpv-2025.txt"
+  },
+  {
+   "organizacao": "Ministério da Saúde. Portaria Conjunta SAES/SCTIE nº 105, de 20/10/2026",
+   "titulo": "Diretrizes Brasileiras para o Rastreamento do Câncer do Colo do Útero, Parte II: avaliação e tratamento",
+   "ano": "2026",
+   "url": "https://www.gov.br/saude/pt-br/assuntos/pcdt/c/cancer-de-colo-do-utero-parte-II/view",
+   "arquivo": "colo-parte-2-2026.txt"
+  },
+  {
+   "organizacao": "Instituto Nacional de Câncer (INCA), Ministério da Saúde",
+   "titulo": "Diretrizes Brasileiras para o Rastreamento do Câncer do Colo do Útero, 2ª edição. Revogadas em 2025; continuam como referência onde o teste de DNA-HPV não está disponível (Portaria nº 105/2026)",
+   "ano": "2016",
+   "url": "https://portaldeboaspraticas.iff.fiocruz.br/biblioteca/diretrizes-brasileiras-para-o-rastreamento-do-cancer-do-colo-do-utero-2016/",
+   "arquivo": "colo-citologia-inca-2016.txt"
+  },
+  {
+   "organizacao": "Ministério da Saúde. Portaria Conjunta SAES/SCTIE nº 106, de 20/10/2026",
+   "titulo": "Protocolo Clínico e Diretrizes Terapêuticas do Câncer de Mama: rastreamento e diagnóstico clínico",
+   "ano": "2026",
+   "url": "https://www.gov.br/saude/pt-br/assuntos/pcdt/c/cancer-de-mama/view",
+   "arquivo": "cancer-de-mama-2026.txt"
+  },
+  {
+   "organizacao": "Ministério da Saúde. Portaria Conjunta SAES/SCTIE nº 104, de 20/10/2026",
+   "titulo": "Diretrizes Brasileiras do Rastreamento do Câncer de Cólon e Reto",
+   "ano": "2026",
+   "url": "https://www.gov.br/saude/pt-br/assuntos/pcdt/c/cancer-de-colon-e-reto.pdf/view",
+   "arquivo": "colorretal-rastreamento-2026.txt"
+  },
+  {
+   "organizacao": "Ministério da Saúde. Portaria Conjunta SAES/SCTIE nº 25, de 17/11/2025",
+   "titulo": "Protocolo Clínico e Diretrizes Terapêuticas do Adenocarcinoma de Cólon e Reto: diagnóstico, estadiamento, cirurgia e quimioterapia adjuvante",
+   "ano": "2025",
+   "url": "https://www.gov.br/conitec/pt-br/midias/protocolos/adenocarcinoma-de-colon-e-de-reto-pcdt/@@display-file/file",
+   "arquivo": "colorretal-tratamento-2025.txt"
+  },
+  {
+   "organizacao": "Ministério da Saúde. Portaria Conjunta nº 10, de 16/04/2020",
+   "titulo": "Protocolo Clínico e Diretrizes Terapêuticas do Tabagismo",
+   "ano": "2020",
+   "url": "https://www.gov.br/saude/pt-br/assuntos/pcdt/t/tabagismo/view",
+   "arquivo": "tabagismo-2020.txt"
+  }
+ ]
+}

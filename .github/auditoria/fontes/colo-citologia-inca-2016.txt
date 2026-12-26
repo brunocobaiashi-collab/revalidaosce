@@ -1,0 +1,1072 @@
+TRECHOS DO DOCUMENTO. Ficaram fora: histórico, nomenclatura, células de origem indefinida, seguimento depois do tratamento, carcinoma, adenocarcinoma, tipos de excisão, referências e anexos. O que falta aqui pode existir no documento completo.
+
+(página 31)
+Resumo das recomendações para a Atenção
+Primária à Saúde
+Nesta seção, apresenta-se um resumo das recomendações iniciais frente às alterações citológicas, para
+orientação dos profissionais da Atenção Primária (Quadro 4).
+Também se ressalta que muitas mulheres serão reencaminhadas para as unidades básicas, após
+diagnóstico ou tratamento, para seguimento citológico, conforme as diretrizes aqui explicitadas. Para tanto,
+é recomendado aos profissionais da atenção secundária e terciária fazerem o reencaminhamento formal, com
+um resumo da história clínica, diagnóstico e tratamentos realizados, bem como orientar os profissionais da
+Atenção Primária quanto ao seguimento.
+Quadro 4 – Resumo de recomendações para conduta inicial frente aos resultados alterados de exames citopatológicos
+nas unidades de atenção básica
+Diagnóstico citopatológico
+Células escamosas
+atípicas de significado
+indeterminado (ASCUS)
+Possivelmente não neoplásicas
+(ASC-US)
+Faixa etária
+Conduta inicial
+< 25 anos
+Repetir em 3 anos
+Entre 25 e 29
+anos
+Repetir a citologia em 12 meses
+≥ 30 anos
+Repetir a citologia em 6 meses
+Não se podendo afastar lesão
+de alto grau (ASC-H)
+Encaminhar para colposcopia
+Células glandulares
+atípicas de significado
+indeterminado (AGC)
+Possivelmente não neoplásicas
+ou não se podendo afastar
+lesão de alto grau
+Encaminhar para colposcopia
+Células atípicas de
+origem indefinida (AOI)
+Possivelmente não neoplásicas
+ou não se podendo afastar
+lesão de alto grau
+Encaminhar para colposcopia
+Lesão de Baixo Grau
+(LSIL)
+< 25 anos
+Repetir em 3 anos
+≥ 25 anos
+Repetir a citologia em 6 meses
+Lesão de Alto Grau (HSIL)
+Encaminhar para colposcopia
+Lesão intraepitelial de
+alto grau não podendo
+excluir microinvasão
+Encaminhar para colposcopia
+Carcinoma escamoso
+invasor
+Encaminhar para colposcopia
+Adenocarcinoma in situ
+(AIS) ou invasor
+Encaminhar para colposcopia
+
+(página 32)
+Cobertura, periodicidade e população-alvo
+Decisões de como rastrear, quem rastrear e quando rastrear o câncer do colo do útero e suas lesões
+precursoras em populações assintomáticas são complexas e requerem uma análise balanceada e cuidadosa das
+suas vantagens e desvantagens, como também dos custos decorrentes dessas ações. Nesse balanço, também
+deve ser considerada a ansiedade causada na mulher ou os possíveis reflexos da abordagem terapêutica no
+futuro obstétrico com um teste alterado. Não existem repostas corretas ou precisas para essas questões.
+O padrão predominante do rastreamento no Brasil é oportunístico, ou seja, as mulheres têm realizado
+o exame de Papanicolaou quando procuram os serviços de saúde por outras razões. Consequentemente,
+20% a 25% dos exames têm sido realizados fora do grupo etário recomendado e aproximadamente metade
+deles com intervalo de um ano ou menos, quando o recomendado são três anos. Assim, há um contingente
+de mulheres superrastreadas e outro contingente sem qualquer exame de rastreamento1.
+Cobertura
+A realização periódica do exame citopatológico continua sendo a estratégia mais amplamente adotada
+para o rastreamento do câncer do colo do útero2. Atingir alta cobertura da população definida como alvo é
+o componente mais importante no âmbito da atenção primária, para que se obtenha significativa redução
+da incidência e da mortalidade por câncer do colo do útero. Países com cobertura superior a 50% do exame
+citopatológico realizado a cada três a cinco anos apresentam taxas inferiores a três mortes por 100 mil
+mulheres por ano e, para aqueles com cobertura superior a 70%, essa taxa é igual ou menor a duas mortes
+por 100 mil mulheres por ano3 (evidência moderada).
+No Reino Unido, em 1988, a cobertura do rastreamento do câncer do colo do útero era de 42% e a
+incidência entre 14 a 16 casos novos para cada 100 mil mulheres por ano. A partir da introdução de um
+sistema de convocação das mulheres integrantes da população-alvo por meio de cartas-convites, a cobertura
+aumentou para 85% em 1994 e, nesse curto período e sem alterações das recomendações assistenciais vigentes,
+a incidência do câncer do colo do útero caiu cerca de 50%, chegando a dez casos novos por 100 mil mulheres.
+A rigor, utilizando cartas-convites, houve migração do rastreamento oportunístico, realizado no momento
+de um atendimento eventual, para um rastreamento organizado que progressivamente passou a controlar as
+mulheres em falta com o rastreamento e de acordo com a periodicidade recomendada4 (evidência moderada).
+É consenso que o rastreamento organizado do câncer do colo do útero é o desafio a ser vencido para
+que se obtenha a melhor relação custo-benefício possível com alta cobertura populacional3,5,6.
+Periodicidade
+A história natural do câncer do colo do útero geralmente apresenta um longo período de lesões
+precursoras, assintomáticas, curáveis na quase totalidade dos casos quando tratadas adequadamente,
+conhecidas como NIC II/III, ou lesões de alto grau, e AIS. Já a NIC I representa a expressão citomorfológica
+de uma infecção transitória produzida pelo HPV e têm alta probabilidade de regredir, de tal forma que
+atualmente não é considerada como lesão precursora do câncer do colo do útero7,8.
+A Reunião de Consenso, realizada em 1988 pelo Ministério da Saúde, contou com a participação de
+diversos especialistas internacionais e nacionais, além de representantes de sociedades científicas e de diversas
+instâncias ministeriais. Esse grupo definiu que, no Brasil, o exame citopatológico deveria ser realizado em
+mulheres de 25 a 60 anos de idade, uma vez por ano e, após dois exames anuais consecutivos negativos, a
+cada três anos. A rigor, adotou-se para o Brasil a recomendação da OMS na época9.
+
+(página 33)
+Tal recomendação apoiou-se em estudo realizado pela International Agency for Research on Cancer
+(IARC), publicado em 1986 e que envolveu oito países. Esse estudo, que serviu de base para toda uma
+geração de normas ainda hoje vigentes no mundo, demonstrou que, em mulheres entre 35 e 64 anos, depois
+de um exame citopatológico do colo do útero negativo, o exame subsequente pode ser realizado a cada três
+anos, com eficácia semelhante à realização anual10. Esse estudo permitiu criar modelos que estimaram, após
+um exame citopatológico negativo e cobertura de 100%, uma redução percentual da incidência cumulativa
+do câncer invasor do colo do útero de 93,5% para intervalos de até um ano entre os exames citopatológicos.
+Para intervalos de até três anos entre os exames, a redução estimada é de 90,8% (evidência alta).
+Quando a OMS estabeleceu as recomendações que deram origem às normas brasileiras, em 1988, um
+estudo publicado um ano antes tinha demonstrado que a proteção conferida em até dez anos por um exame
+prévio negativo era de 58% e de 80% se dois exames fossem negativos11 (evidência alta).
+Estudos mais recentes têm confirmado que o exame citológico realizado a cada três anos é seguro
+após dois ou três resultados negativos12-14 (evidência moderada).
+População-alvo
+A definição de quais mulheres devem ser rastreadas tem sido objeto de muitos questionamentos.
+É consenso que mulheres que nunca tiveram relação sexual não correm risco de câncer do colo do útero
+por não terem sido expostas ao fator de risco necessário para essa doença: a infecção persistente por tipos
+oncogênicos do HPV.
+Em relação à faixa etária, há vários fatos indicando que, direta ou indiretamente, o rastreamento em
+mulheres com menos de 25 anos não tem impacto na redução da incidência ou mortalidade por câncer do
+colo do útero. O estudo da IARC, acima mencionado, estimou que, ao iniciar o rastreamento aos 25 anos
+de idade, e não aos 20 anos, perde-se apenas 1% de redução da incidência cumulativa do câncer do colo do
+útero10.
+Tomando dados do Registro Hospitalar de Câncer da FOSP, do período de 2000 a 2009, de um total de
+11.729 casos de carcinoma invasor (todos os estádios), 121 casos foram diagnosticados em mulheres até 24
+anos, o que correspondeu a 1,03% dos casos. Nos Estados Unidos, observou-se que apenas 1,1% dos casos
+de câncer invasor ocorreu em mulheres até 24 anos de idade, em uma amostra de 10.846 casos de câncer
+invasor diagnosticados entre 1998 e 200315.
+Dados do Integrador de Registros Hospitalares de Câncer do Brasil, do período de 2007 a 2011,
+mostram que, de um total de 26.249 casos de carcinoma invasor com informação de estadiamento, 259
+foram diagnosticados em mulheres até 24 anos, o que correspondeu a 0,99% dos casos16,17. Em relação
+à mortalidade, nesse mesmo período, 0,56% dos óbitos por essa neoplasia ocorreram na faixa etária em
+questão18.
+Entre 1.301.210 exames citopatológicos realizados em mulheres com menos de 24 anos de idade, em
+2013, no Brasil, 0,17% dos exames tiveram resultado de HSIL e 0,006% tiveram resultado de câncer ou HSIL
+não podendo excluir microinvasão19.
+Além da baixa incidência de câncer do colo do útero em mulheres jovens, há evidências de que o
+rastreamento em mulheres com menos de 25 anos seja menos eficiente do que em mulheres mais maduras.
+Um estudo caso-controle, no Reino Unido, que incluiu 4.012 mulheres com câncer invasor do colo do
+útero mostrou dois resultados relevantes: o primeiro foi que 75% das mulheres de 20 a 24 anos que tiveram
+um câncer invasor já tinham pelo menos um exame citopatológico prévio. O segundo resultado foi que as
+mulheres que tiveram câncer diagnosticado entre 25 e 29 anos não foram protegidas por controles citológicos
+realizados antes dos 24 anos20 (evidência moderada).
+
+(página 34)
+Outro estudo inglês mostrou que iniciar o rastreamento aos 20 e não aos 25 anos de idade resulta
+em substancial sobretratamento e um modesto benefício, pois para prevenir um caso de carcinoma invasor
+do colo do útero seria necessário realizar de 12 mil e quinhentos a 40 mil exames adicionais em mulheres
+entre 20 e 24 anos e tratar entre 300 e 900 mulheres com NIC21 (evidência moderada). Dados de Ontário,
+Canadá, mostraram que não houve associação entre o rastreamento do câncer do colo do útero e redução
+da mortalidade em mulheres com menos de 30 anos22 (evidência moderada).
+A esses resultados, que mostram ineficiência ou baixa eficiência do rastreamento em mulheres com
+menos de 25 anos, agregam-se dois fatos: o primeiro é que há evidências de que o câncer do colo do útero que
+é diagnosticado em mulheres muito jovens é mais agressivo e inclui tipos histológicos mais raros do que no
+grupo etário 25-29 anos. O segundo fato é que a citologia com diagnóstico de lesão intraepitelial escamosa de
+alto grau (HSIL) em mulheres com menos de 25 anos corresponderia mais frequentemente à NIC II do que a
+NIC III23 (evidência moderada). As NIC II em mulheres muito jovens tendem a ter comportamento evolutivo
+semelhante à lesão de baixo grau, com significativas taxas de regressão espontânea24 (evidência moderada).
+Outro fato relevante mais recentemente demonstrado é de que o tratamento de lesões precursoras
+do câncer de colo em adolescentes e mulheres jovens está associado ao aumento de morbidade obstétrica e
+neonatal, como parto prematuro25 (evidência alta). Portanto, reduzir as intervenções no colo do útero em
+mulheres jovens se justifica, tendo em vista que a grande maioria delas não tem prole definida.
+Cabe ainda ressaltar a importância do impacto psíquico que o diagnóstico de uma doença
+sexualmente transmissível e precursora do câncer terá em adolescentes e adultas jovens sobre a autoimagem
+e a sexualidade. Mulheres jovens sexualmente ativas devem ser orientadas sobre anticoncepção, doenças
+sexualmente transmissíveis e práticas de sexo seguro. Essas medidas podem ser implementadas sem a
+necessidade de sua inclusão no programa de rastreamento do câncer do colo do útero.
+Em resumo, a incidência do câncer invasor do colo do útero em mulheres até 24 anos é muito baixa
+e o rastreamento é menos eficiente para detectá-lo. Por outro lado, o início mais precoce representaria um
+significativo aumento de diagnósticos de lesões de baixo grau, que apresentam grande probabilidade de
+regressão e resultam num aumento significativo de colposcopias e na possibilidade de sobretratamento,
+acarretando maior risco de morbidade obstétrica e neonatal associado a uma futura gestação.
+Há menos evidências objetivas sobre quando as mulheres devem encerrar o rastreamento do
+câncer do colo do útero. Mulheres com rastreamento citológico negativo entre 50 e 64 anos apresentam
+uma diminuição de 84% no risco de desenvolver um carcinoma invasor entre 65 e 83 anos, em relação
+às mulheres que não foram rastreadas. Por outro lado, à medida que aumenta o intervalo desde o último
+exame, há aumento discreto do risco de desenvolvimento de um novo carcinoma26 (evidência moderada).
+Mesmo em países com população de alta longevidade, não há dados objetivos de que o rastreamento seja
+efetivo após 65 anos de idade27.
+Na última edição das Diretrizes Brasileiras para o Rastreamento do Câncer do Colo do Útero, publicada
+em 2011, elevou-se de 59 para 64 anos a idade da mulher sem história prévia de doença pré-invasiva para
+encerrar o rastreamento, o que está em concordância com o conhecimento mais atual e com a grande
+maioria das recomendações vigentes.
+Recomendações
+O método de rastreamento do câncer do colo do útero e de suas lesões precursoras é o exame
+citopatológico. Os dois primeiros exames devem ser realizados com intervalo anual e, se ambos os resultados
+forem negativos, os próximos devem ser realizados a cada 3 anos (A).
+O início da coleta deve ser aos 25 anos de idade para as mulheres que já tiveram ou têm atividade
+sexual (A). O rastreamento antes dos 25 anos deve ser evitado (D).
+
+(página 35)
+Os exames periódicos devem seguir até os 64 anos de idade e, naquelas mulheres sem história prévia
+de doença neoplásica pré-invasiva, interrompidos quando essas mulheres tiverem pelo menos dois exames
+negativos consecutivos nos últimos cinco anos (B).
+Para mulheres com mais 64 anos de idade e que nunca se submeteram ao exame citopatológico, devese realizar dois exames com intervalo de um a três anos. Se ambos os exames forem negativos, essas mulheres
+podem ser dispensadas de exames adicionais (B).
+Adequabilidade da amostra
+Na atual Nomenclatura Citológica Brasileira, a adequabilidade da amostra é definida como satisfatória
+ou insatisfatória. O termo anteriormente utilizado “satisfatório, mas limitado” foi abolido28.
+Amostra insatisfatória para avaliação
+É considerada insatisfatória a amostra cuja leitura esteja prejudicada pelas razões expostas abaixo,
+algumas de natureza técnica e outras de amostragem celular, podendo ser assim classificada29,30:
+1. Material acelular ou hipocelular (<10% do esfregaço).
+2. Leitura prejudicada (>75% do esfregaço) por presença de sangue, piócitos, artefatos de dessecamento,
+contaminantes externos ou intensa superposição celular.
+Recomendações
+O exame deve ser repetido em 6 a 12 semanas com correção, quando possível, do problema que
+motivou o resultado insatisfatório (A).
+Amostra satisfatória para avaliação
+Designa amostra que apresente células em quantidade representativa, bem distribuídas, fixadas e
+coradas, de tal modo que sua observação permita uma conclusão diagnóstica.
+Células presentes na amostra
+Podem estar presentes células representativas dos epitélios do colo do útero:
+−− Células escamosas.
+−− Células glandulares (não inclui o epitélio endometrial).
+−− Células metaplásicas.
+Embora a indicação dos epitélios representados na amostra seja informação obrigatória nos laudos
+citopatológicos, seu significado deixa de pertencer à esfera de responsabilidade dos profissionais que realizam
+a leitura do exame. As células glandulares podem ter origem em outros órgãos que não o colo do útero, o que
+nem sempre é identificável no exame citopatológico.
+A presença de células metaplásicas ou células endocervicais, representativas da junção escamocolunar
+(JEC), tem sido considerada como indicador da qualidade da coleta, pelo fato de essa coleta buscar obter
+elementos celulares representativos do local onde se situa a quase totalidade dos cânceres do colo do útero.
+Uma metanálise de estudos que abordaram a eficácia de diversos dispositivos de coleta mostrou que o uso
+
+(página 36)
+da espátula de Ayre e da escova de canal aumenta em cerca de três vezes a chance de obtenção de células
+endocervicais31 (evidência alta). Estudo realizado no Brasil, entre 1992 e 1996, mostrou que a detecção de
+NIC foi cerca de dez vezes maior no grupo em que as células da JEC estavam representadas29 (evidência
+moderada).
+A presença exclusiva de células escamosas deve ser avaliada pelo médico assistente. É muito importante
+que os profissionais de saúde atentem para a representatividade da JEC nos esfregaços cervicovaginais, sob
+pena de não propiciar à mulher todos os benefícios da prevenção do câncer do colo do útero.
+Recomendações
+Esfregaços normais somente com células escamosas em mulheres com colo do útero presente devem
+ser repetidos com intervalo de um ano e, com dois exames normais anuais consecutivos, o intervalo
+passará a ser de três anos (B). Para garantir boa representação celular do epitélio do colo do útero, o exame
+citopatológico deve conter amostra do canal cervical, preferencialmente, coletada com escova apropriada, e
+da ectocérvice, coletada com espátula tipo ponta longa (espátula de Ayre) (A).
+Situações especiais
+Gestantes
+Gestantes têm o mesmo risco que não gestantes de apresentarem câncer do colo do útero ou suas
+lesões precursoras. O achado dessas alterações durante o ciclo grávido puerperal reflete a oportunidade do
+rastreamento durante o pré-natal. Apesar de a JEC no ciclo gravídico-puerperal encontrar-se exteriorizada
+na ectocérvice na maioria das vezes, o que dispensaria a coleta endocervical, a coleta de espécime endocervical
+não parece aumentar o risco sobre a gestação quando utilizada uma técnica adequada32.
+Recomendações
+O rastreamento em gestantes deve seguir as recomendações de periodicidade e faixa etária como para
+as demais mulheres, devendo sempre ser considerada uma oportunidade a procura ao serviço de saúde para
+realização de pré-natal (A).
+Mulheres na pós-menopausa
+Mulheres na pós-menopausa, sem história de diagnóstico ou tratamento de lesões precursoras do
+câncer de colo uterino, apresentam baixo risco para desenvolvimento de câncer20,27 (evidência moderada).
+O rastreamento citológico em mulheres menopausadas pode levar a resultados falso-positivos
+causados pela atrofia secundária ao hipoestrogenismo, gerando ansiedade na mulher e procedimentos
+diagnósticos e terapêuticos desnecessários.
+É fato que o diagnóstico de casos novos de câncer do colo uterino está associado, em todas as faixas
+etárias, com a ausência ou irregularidade do rastreamento. O seguimento de mulheres na pós-menopausa
+deve levar em conta seu histórico de exames.
+Recomendações
+Mulheres na pós-menopausa devem ser rastreadas de acordo com as orientações para as demais
+mulheres (A). Se necessário, proceder à estrogenização previamente à realização da coleta, conforme
+sugerido adiante (vide Exame citopatológico normal – Resultado indicando atrofia com inflamação) (B).
+
+(página 37)
+Histerectomizadas
+O rastreamento realizado em mulheres sem colo do útero devido à histerectomia por condições
+benignas apresenta menos de um exame citopatológico alterado por mil exames realizados33.
+Recomendações
+Mulheres submetidas à histerectomia total por lesões benignas, sem história prévia de diagnóstico
+ou tratamento de lesões cervicais de alto grau, podem ser excluídas do rastreamento, desde que apresentem
+exames anteriores normais (A).
+Em casos de histerectomia por lesão precursora ou câncer do colo do útero, a mulher deverá ser
+acompanhada de acordo com a lesão tratada (A).
+Mulheres sem história de atividade sexual
+Considerando os conhecimentos atuais em relação ao papel do HPV na carcinogênese do colo uterino
+e que a infecção viral ocorre por transmissão sexual, o risco de uma mulher que não tenha iniciado atividade
+sexual desenvolver essa neoplasia é desprezível.
+Recomendações
+Mulheres sem história de atividade sexual não devem ser submetidas ao rastreamento do câncer do
+colo do útero (D).
+Imunossuprimidas
+Alguns fatores de risco diretamente relacionados à resposta imunológica têm sido associados à
+maior chance de desenvolvimento de NIC. Mulheres infectadas pelo vírus da imunodeficiência humana
+(HIV), mulheres imunossuprimidas por uso de imunossupressores após transplante de órgãos sólidos,
+em tratamentos de câncer e usuárias crônicas de corticosteroides constituem os principais exemplos desse
+grupo. A prevalência da infecção pelo HPV e a persistência viral, assim como a infecção múltipla (por
+mais de um tipo de HPV), são mais frequentes nesse grupo de mulheres. Em mulheres infectadas pelo
+HIV, o desaparecimento do HPV parece ser dependente da contagem de células CD4+, e lesões precursoras
+tendem a progredir mais rapidamente e a recorrer mais frequentemente do que em mulheres não infectadas
+pelo HIV. Entretanto, mulheres imunocompetentes infectadas pelo HIV e tratadas adequadamente com
+terapia antirretroviral de alta atividade (HAART) apresentam história natural semelhante às demais
+mulheres. Existem questionamentos quanto à eficácia do exame citopatológico em mulheres infectadas
+pelo HIV em razão da maior prevalência de citologias com atipias de significado indeterminado e maior
+frequência de infecções associadas. Para minimizar os resultados falso-negativos, alguns autores preconizam
+a complementação colposcópica34.
+É consenso que, pelas características mencionadas, as mulheres infectadas pelo HIV devem ser
+submetidas ao rastreamento citológico de forma mais frequente35,36. Diretrizes americanas recomendam
+a coleta anual da citologia após duas citologias semestrais normais e, em mulheres com linfócitos CD4+
+abaixo de 200 células/mm3, realizar citologia e encaminhar para colposcopia a cada seis meses35. Também,
+considerando a maior frequência de lesões multicêntricas, é recomendado cuidadoso exame da vulva
+(incluindo região perianal) e da vagina. No caso de a citologia mostrar inflamação acentuada ou alterações
+celulares escamosas reativas, realizar nova coleta citológica em três meses, após o tratamento adequado.
+
+(página 38)
+Recomendações
+O exame citopatológico deve ser realizado nesse grupo de mulheres após o início da atividade sexual
+com intervalos semestrais no primeiro ano e, se normais, manter seguimento anual enquanto se mantiver o
+fator de imunossupressão (B).
+Mulheres HIV positivas com contagem de linfócitos CD4+ abaixo de 200 células/mm3 devem ter
+priorizada a correção dos níveis de CD4+ e, enquanto isso, devem ter o rastreamento citológico a cada seis
+meses (B).
+Outras situações especiais
+Existe grande controvérsia e pobreza de evidências sobre eficácia e efetividade de práticas diferentes
+de rastreamento em algumas populações especiais, tais como indígenas e outras que podem estar mais
+expostas a fatores sociais ou ambientais para o câncer do colo do útero.
+Com a preocupação de não se contrapor a recomendações feitas por grupos que trabalham e
+pesquisam sobre condições e práticas de saúde nessas populações, houve consenso de que não deveriam ser
+aqui abordadas recomendações específicas, devendo ser objeto de pesquisa e de recomendações em outros
+documentos.
+
+(página 41)
+Resultado citológico normal, alterações
+benignas e queixas ginecológicas
+Resultado citológico dentro dos limites da normalidade no
+material examinado
+É um diagnóstico completamente normal. A inclusão da expressão “no material examinado” visa a
+estabelecer, de forma clara e inequívoca, aspectos do material submetido ao exame1 (evidência alta).
+Recomendações
+Seguir a rotina de rastreamento citológico (A).
+Alterações celulares benignas (reativas ou reparativas)
+A prevalência de NIC II/III subjacente em mulheres com alterações celulares benignas é baixa (cerca
+de 2%)2 (evidência moderada).
+Inflamação sem identificação de agente
+É caracterizada pela presença de alterações celulares epiteliais, geralmente determinadas pela ação
+de agentes físicos, os quais podem ser radioativos, mecânicos ou térmicos, ou, ainda, químicos como
+medicamentos abrasivos ou cáusticos, quimioterápicos e acidez vaginal sobre o epitélio glandular3,4 (evidência
+alta). Ocasionalmente, podem-se observar alterações decorrentes do uso do dispositivo intrauterino (DIU),
+em células endometriais e mesmo endocervicais5,6 (evidência moderada). Casos especiais do tipo exsudato
+também podem ser observados nessas situações7 (evidência alta). O exame de Papanicolaou apresenta
+evidentes limitações no estudo microbiológico e, assim, tais alterações podem se dever a patógeno não
+identificado. Os achados colposcópicos comuns são ectopias, vaginites e cervicites3,4 (evidência alta).
+Segundo Dasari et al.8, alterações inflamatórias persistentes no exame citopatológico, mesmo após o
+tratamento específico, podem apresentar baixa proporção (6,9%) de NIC II/III e câncer e alta proporção de
+NIC I (35,9%) (evidência moderada).
+Existem recomendações em outras diretrizes para conduta nos casos de corrimento genital e doenças
+sexualmente transmissíveis 9,10.
+Recomendações
+Havendo queixa de corrimento ou conteúdo vaginal anormal, a paciente deverá ser conduzida
+conforme diretriz direcionada para o tratamento de corrimento genital e doenças sexualmente transmissíveis
+(A). Seguir a rotina de rastreamento citológico como para as mulheres com resultado normal (A). Na
+
+(página 42)
+ausência de queixa ou evidência clínica de colpite, não há necessidade de encaminhamento para exame
+ginecológico ou tratamento ou repetição do exame citopatológico (D). O exame citopatológico não deve ser
+utilizado para diagnóstico dos processos inflamatórios ou infecciosos vaginais (D).
+Resultado citológico indicando metaplasia escamosa imatura
+A palavra “imatura”, em metaplasia escamosa, foi incluída na Nomenclatura Brasileira para Laudos
+Citopatológicos buscando caracterizar que essa apresentação é considerada como do tipo reparativa4
+(evidência alta).
+Recomendações
+Seguir a rotina de rastreamento citológico (A).
+Resultado citológico indicando reparação
+Decorre de lesões da mucosa com exposição do estroma e pode ser determinado por quaisquer dos
+agentes que determinam inflamação. É, geralmente, a fase final do processo inflamatório4 (evidência alta).
+Segundo Colgan et al.11, num estudo sobre o desempenho diagnóstico de profissionais e laboratórios
+como parte de um programa de comparação de resultados do College of American Pathologists, a reparação
+pode promover resultados falso-positivos, mas também pode ser uma fonte de resultados falso-negativos,
+variando de 0,47% para carcinoma escamoso a 5,41% para lesão de baixo grau (evidência baixa).
+Recomendações
+Seguir a rotina de rastreamento citológico (A).
+Resultado citológico indicando atrofia com inflamação
+Na ausência de atipias, é um achado fisiológico após a menopausa, o pós-parto e durante a lactação.
+Existem evidências apontando para dificuldade em se fazer o diagnóstico diferencial entre atrofia vaginal e
+lesões intraepiteliais escamosas de baixo e alto grau12-15 (evidência alta). O uso de terapia estrogênica tópica
+diminui as alterações celulares degenerativas e proporciona um esfregaço com um fundo limpo13 (evidência
+moderada). Não foram encontradas evidências para embasar uma conduta com objetivo de melhorar a
+qualidade do esfregaço. Por outro lado, foram encontradas evidências de qualidade para o tratamento da
+vaginite atrófica, que pode ser usado para melhorar a qualidade do esfregaço. A síntese dessas evidências
+favorece o tratamento tópico com estrogênios conjugados16-19 (evidência alta) ou estriol20-22 (evidência
+alta). Apesar das evidências favoráveis às duas possibilidades terapêuticas, não foram encontrados estudos
+comparativos que permitam recomendar uma das duas opções.
+Embora a absorção sistêmica do estrogênio tópico seja mínima, seu uso deve ser cauteloso nas mulheres
+com história de carcinoma de mama ou que fazem uso dos inibidores da aromatase23-26 (evidência alta).
+Recomendações
+Seguir a rotina de rastreamento citológico (A). Na eventualidade do laudo do exame citopatológico
+mencionar dificuldade diagnóstica decorrente da atrofia, a estrogenização deve ser feita por meio da via
+vaginal com creme de estrogênios conjugados em baixa dose (0,5 g de um aplicador, o que contém 0,3 mg
+
+(página 43)
+do princípio ativo) ou estriol vaginal, um grama com aplicador vaginal toda noite, durante 21 dias (B). A
+nova citologia será coletada entre cinco a sete dias após a parada do uso (B).
+Nas pacientes com história de câncer de mama ou outras contraindicações, o uso de estrogênios deve
+ser avaliado para cada paciente individualmente. O esquema recomendado pode ser o mesmo utilizado para
+as mulheres da população geral, como descrito acima pelo período máximo de 21 dias (B).
+Resultado citológico indicando alterações decorrentes de radiação
+ou quimioterapia
+Esse achado pode ocorrer nos casos de mulheres tratadas por radioterapia pélvica27,28 (evidência alta).
+A combinação de alterações celulares e anatômicas pós-radioterapia pode complicar tanto a coleta
+como a avaliação do esfregaço citológico pós-radiação29 (evidência alta). Embora os efeitos da radiação
+sobre as células cervicais diminuam após seis semanas do término da radioterapia30 (evidência moderada),
+eles são definitivos e podem ser observados por muitos anos31 (evidência alta). As mulheres submetidas
+à radioterapia pélvica com ou sem braquiterapia frequentemente apresentam sintomas vaginais crônicos,
+tais como estenose (59%), ressecamento (47%), inflamação (29%) e sangramento (31%), entre outros32
+(evidência alta). O comprometimento vaginal é mais frequente e acentuado quando a radioterapia é associada
+à quimioterapia33 (evidência alta). A Sociedade Americana para Estudos sobre a Menopausa23 indica uso de
+estrogênio tópico em baixa dose para estimular a regeneração epitelial, cicatrização e elasticidade da vagina
+(evidência alta).
+A quimioterapia também pode afetar as células do colo do útero. O esfregaço mostra células
+anormalmente aumentadas, com núcleos que parecem discarióticos, porém os demais elementos celulares
+presentes na amostra aparentam ser perfeitamente normais34. Também pode ser observada multinucleação
+de células não neoplásicas35.
+Recomendações
+Seguir a rotina de rastreamento citológico (A). A radioterapia ou a quimioterapia prévias devem ser
+mencionadas na requisição do exame (A).
+Achados microbiológicos
+−− Lactobacillus sp.
+−− Cocos.
+−− Outros Bacilos.
+São considerados achados normais, pois fazem parte da microbiota normal da vagina. Na ausência
+de sinais e sintomas, a presença desses microorganismos não caracteriza infecção que necessite tratamento5
+(evidência alta).
+Recomendações
+Seguir a rotina de rastreamento citológico (A). A paciente com sintomatologia, como corrimento,
+prurido ou odor genital anormal, na presença de agentes patogênicos (Gardnerella/mobiluncus sp,
+Trichomonas vaginalis, Candida sp) deve ser abordada conforme diretriz específica (A).
+
+(página 44)
+Citologia com células endometriais normais fora do período
+menstrual ou após a menopausa
+A presença de células endometriais espontaneamente esfoliadas, numa amostra citopatológica
+obtida fora do período menstrual ou de mulher na pós-menopausa, sem uso de terapia hormonal, ainda
+que mostrando aparência típica, demanda investigação da cavidade endometrial visto a possibilidade
+de sinalizarem uma anormalidade glandular no endométrio35. A revisão de Bethesda 2014 recomenda o
+relato da presença de células endometriais fora período menstrual após os 45 anos de idade, pois estudos
+comprovam o aumento do valor preditivo desse achado nessa faixa etária36.
+Recomendações
+Seguir a rotina de rastreamento citológico (A). Avaliar indicação de investigação da cavidade
+endometrial (I).
+Situações especiais
+Mulheres na pós-menopausa, gestantes e imunodeprimidas com alterações celulares benignas não
+demandam recomendações especiais.
+
+(página 47)
+Células escamosas atípicas de significado
+indeterminado
+Categoria de diagnóstico citopatológico criada pelo Sistema Bethesda em 1988. O termo células
+escamosas atípicas de significado indeterminado (ASCUS – atypical squamous cells of undetermined
+significance) foi definido como achados citológicos caracterizados pela presença de alterações celulares
+insuficientes para o diagnóstico de lesão intraepitelial, mas alterações mais significativas do que as
+encontradas em processos inflamatórios1. Como a nova categoria apresentava limitações por não definir se
+as alterações citológicas eram regenerativas ou neoplásicas, houve uma revisão dessa classificação em 2001.
+Essa categoria foi então reclassificada em células escamosas atípicas de significado indeterminado (ASC-US)
+e células escamosas atípicas de significado indeterminado não podendo excluir lesão intraepitelial de alto
+grau (ASC-H)2.
+Essa subclassificação foi adotada pela Sociedade Brasileira de Citopatologia a partir de 2002, com as
+seguintes categorias: células escamosas atípicas de significado indeterminado, possivelmente não neoplásicas
+(ASC-US), em correspondência com a classificação ASC-US de Bethesda, e células escamosas atípicas de
+significado indeterminado não podendo excluir lesão intraepitelial de alto grau, como no Sistema Bethesda3.
+Atualmente, as categorias de ASCUS, independente de sua subclassificação, representam a atipia
+citológica mais comumente descrita nos resultados dos laudos citopatológicos do colo do útero. Segundo
+dados registrados no Siscolo, em 20134, no Brasil, esses diagnósticos citológicos representaram 1,6% de
+todos os exames realizados e 57% de todos os exames alterados.
+Células escamosas atípicas de significado indeterminado,
+possivelmente não neoplásicas
+A prevalência desse diagnóstico citológico no Brasil foi de 1,4% entre todos os exames realizados e de
+48,8% considerando-se apenas os resultados alterados, em 20134.
+Entre as mulheres com esse diagnóstico, é observada prevalência de NIC II/III em 6,4% a 11,9% dos
+casos e de câncer, em 0,1% a 0,2%5. Estudo realizado com mulheres atendidas pelo SUS na cidade do Rio
+de Janeiro6 mostrou uma prevalência de 1,85% (IC95%: 0,0-4,64%) de NIC II/III em mulheres com esse
+diagnóstico citopatológico (evidência moderada). Outros estudos mostram uma prevalência de NIC II ou
+mais grave em 0,8% a 1,3% em mulheres com citologia de ASC-US7,8 (evidência moderada).
+Importante limitação que dificulta a estimativa de risco de presença de doença pré-invasiva
+(NIC II/III) ou invasiva (câncer) em mulheres com diagnóstico citopatológico de ASC-US é sua baixa
+reprodutibilidade, ou seja, existe considerável variação entre observadores diferentes e, possivelmente, por
+um mesmo observador em momentos diferentes. Estudos de variação entre observadores demonstram
+concordância entre citopatologistas que varia entre 35% a 45%9 (evidência moderada). Baseando-se nesse
+fato e na correlação com doença de baixa gravidade para a grande maioria das mulheres, uma conduta
+conservadora, pouco invasiva, parece razoável. Fatores como rastreamento citológico prévio sem suspeita de
+doença pré-invasiva ou invasiva e idade da mulher devem ser considerados nessa decisão, pois, nas situações
+
+(página 48)
+de menor risco, uma conduta conservadora também parece adequada. Na avaliação do risco de doença préinvasiva ou invasiva, deve-se considerar que a lesão invasiva do colo do útero é claramente mais prevalente
+na quarta e quinta décadas de vida da mulher (entre 35 e 55 anos)10 (evidência alta), quando se justifica uma
+investigação mais acurada da doença.
+Observa-se similaridade de recomendações de conduta frente a uma mulher com ASC-US, quando se
+consideram as diretrizes adotadas na França11, Reino Unido12, Austrália13 e Nova Zelândia14. Esses documentos
+recomendam a repetição da citologia entre seis e 12 meses. Na Nova Zelândia, utiliza-se o ponto de corte
+de 30 anos para determinar o intervalo de 12 meses para repetição da citologia em função de evidências de
+que o tempo médio para que o HPV não seja mais detectado é de seis a 18 meses. E como a infecção pelo
+HPV oncogênico é mais persistente nas mulheres com 30 anos ou mais, estas têm maior probabilidade
+de apresentarem lesões pré-invasivas14. O encaminhamento para a colposcopia é determinado, caso esse
+resultado seja mantido. Na revisão das diretrizes da Sociedade Americana de Colposcopia e Patologia
+Cervical (ASCCP – American Society for Colposcopy and Cervical Pathology), publicadas em 2013, afirma-se
+que a utilização do Teste de HPV oncogênico para mulheres acima de 25 anos é preferível do que a repetição
+da citologia. Essa mesma diretriz recomenda que o uso do teste de HPV oncogênico é aceitável nas mulheres
+entre 21 e 24 anos com ASC-US, mas repetir a citologia é preferível15. Nas diretrizes publicadas pela Coreia
+do Sul16 e pela Argentina17, ambas em 2013, o teste do HPV oncogênico também é indicado após o resultado
+de citologia mostrando ASC-US. Outros estudos publicados recentemente mostram que o seguimento com
+teste de HPV nas mulheres com citologia de ASC-US diminui o risco de não se fazer o diagnóstico de lesões
+mais graves nesses casos18,19.
+Todavia, essa proposta ainda implica em uso de tecnologia não disponível no SUS e não dispensa a
+citologia.
+Recomendações
+Diante de um resultado de exame citopatológico de ASC-US, a conduta na mulher com 30 anos ou
+mais será a repetição desse exame num intervalo de seis meses (A). A segunda coleta deve ser precedida,
+quando necessário, do tratamento de processos infecciosos e de melhora do trofismo genital, com uso prévio
+de estrogênio (para mulheres após a menopausa, conforme recomendado em Citologia Normal – Resultado
+indicando atrofia com inflamação), na unidade de atenção básica. Para as mulheres com idade inferior a 30
+anos, a repetição do exame citopatológico deverá ser realizada em 12 meses (B).
+Se dois exames citopatológicos subsequentes com intervalo de seis (no caso de mulheres com 30
+anos ou mais) ou 12 meses (no caso de mulheres com menos de 30 anos) forem negativos, a mulher deverá
+retornar à rotina de rastreamento citológico trienal (B); porém, se o resultado de alguma citologia de
+repetição for igual ou sugestiva de lesão intraepitelial ou câncer, a mulher deverá ser encaminhada à unidade
+de referência para colposcopia (A).
+No caso de a colposcopia mostrar achados anormais maiores (sugestivos de NIC II/III) ou suspeitos
+de invasão, deve-se realizar a biópsia (A). Se o resultado for de NIC II/III ou câncer, a conduta será específica
+para esse resultado (vide Lesão intraepitelial escamosa de alto grau e Carcinoma epidermoide invasor) (A).
+Em caso de colposcopia com JEC visível e com achados anormais menores (sugestivos de NIC I), a
+biópsia poderá ser dispensada se a mulher tiver menos de 30 anos, história de rastreamento prévio negativo
+para lesão intraepitelial ou câncer e possibilidade de seguimento (B). Esse seguimento deverá ser feito na
+unidade de atenção básica com exames citopatológicos semestrais até dois exames consecutivos negativos,
+quando deverá retornar ao rastreamento trienal, ou até que surja um diagnóstico citológico diferente
+que direcione para outra conduta (A). No caso de mulheres com JEC não visível ou parcialmente visível,
+deverá ser feita a avaliação do canal endocervical (conforme Tópicos Complementares – Avaliação do canal
+endocervical) (B) e a conduta deverá seguir o resultado desses exames (A).
+
+(página 49)
+Mulheres com mais de 30 anos e achados colposcópicos anormais, com história de NIC II/III ou
+câncer ou com rastreamento prévio desconhecido, deverão ser submetidas à biópsia (A).
+No caso de colposcopia em que a JEC não for completamente visível e sem achados anormais,
+recomenda-se a avaliação do canal endocervical (conforme Tópicos Complementares – Avaliação do canal
+endocervical) (B), e, caso negativa ou o escovado endocervical mantenha ASC-US, a mulher deverá ser
+seguida na unidade de atenção básica com novos exames citopatológicos a cada seis meses (nas mulheres
+com 30 anos ou mais) ou anual (na mulheres com menos de 30 anos) (B) até dois exames consecutivos
+negativos, quando deverá retornar ao rastreamento trienal, ou até que surja um diagnóstico citológico
+diferente que direcione para outra conduta (A). Caso o escovado ou outro espécime endocervical tenha
+resultado de maior relevância, a conduta será a recomendada para esse novo resultado (A).
+Considerando-se a baixa prevalência de doença pré-invasiva e câncer nas mulheres com citologia de
+ASC-US, o tratamento é baseado tão somente no aspecto colposcópico (“Ver e Tratar”) é inaceitável (D).
+As condutas recomendadas para as pacientes com laudo citopatológico de ASC-US são apresentadas
+na Figura 1.
+
+(página 50)
+Figura 1 – Fluxograma de recomendações de conduta para mulheres com diagnóstico citopatológico de ASC-US
+(O fluxograma desta página é uma imagem e não acompanha o texto.)
+
+(página 51)
+Situações especiais
+Mulheres até 24 anos
+Mulheres com idade inferior a 25 anos representam um grupo com maior incidência e prevalência de
+infecção por HPV, porém a maioria dessas infecções tem resolução espontânea. Saeed-Vafa et al. observaram
+que adolescentes com citologia de ASC-US poderiam ser acompanhadas porque só apresentaram alterações
+citopatológicas mais relevantes (numa frequência de 0,02%) quando atingiram idade entre 21 e 25 anos20
+(evidência moderada).
+Apesar de essa faixa etária não ser alvo do rastreamento do câncer do colo do útero, as recomendações
+que seguem visam a orientar os profissionais como proceder na situação em que recebam essas mulheres
+com esse diagnóstico citológico.
+Recomendações
+Se a mulher até 24 anos tiver sido submetida ao exame citopatológico e apresentar ASC-US, a citologia
+deverá ser repetida em três anos (I). Caso se mantenha essa atipia, deverá manter seguimento citológico trienal
+(I). No caso de novo exame normal, reiniciar o rastreamento aos 25 anos (B). No caso de a citologia se manter
+ASC-US ou de maior gravidade, a partir dos 25 anos deverá ser encaminhada para colposcopia (B).
+Gestantes
+A incidência do câncer do colo do útero na gestação é rara, ocorrendo de um a 15 casos para 10 mil
+gestações e não superior aos demais períodos da vida da mulher21 (evidência moderada).
+Recomendações
+A conduta em caso de citologia de ASC-US não deve ser diferente na gestante (B). Na colposcopia,
+realizar biópsia apenas se houver suspeita de lesão invasiva (A).
+Mulheres na pós-menopausa
+Alterações nucleares em citologia de mulheres na pós-menopausa classificadas como ASC-US podem
+representar apenas atrofia. Abati et al.22 observaram que a maior parte das alterações citológicas classificadas
+como ASCUS poderia na verdade ser apenas alterações reativas no epitélio atrófico (evidência moderada).
+Fakhreldin & Elmasry23 demonstraram, em estudo retrospectivo, que o uso do teste de detecção do
+DNA para HPV por captura híbrida (DNA-HPV) pode predizer dois terços dos casos de ASC-US que podem
+evoluir para HSIL, porém em mulheres na pós-menopausa mostrou maior sensibilidade, especificidade e
+valor preditivo negativo, selecionando assim as mulheres de maior risco para encaminhar para colposcopia
+(evidência moderada).
+Recomendações
+Em mulheres na pós-menopausa ou com atrofia diagnosticada clinicamente, é recomendável o
+preparo com estrogênio antes da colposcopia, prescrito pelo médico na unidade básica de saúde (vide
+Exame citopatológico normal – Resultado indicando atrofia com inflamação) (B), antes de ser submetida à
+nova citologia ou colposcopia. O mesmo se aplica quando indicado o seguimento citológico (B).
+Imunossuprimidas
+Existem evidências de que a infecção por HPV em pacientes infectadas pelo HIV é mais persistente, o
+que está relacionado à carga viral de HIV mais alta (>400 HIV-1 cópias RNA/mL) ou níveis de CD4+ abaixo
+
+(página 52)
+de 350 células/µL, favorecendo uma maior incidência de lesões cervicais mais graves24 (evidência moderada).
+Duerr et al. mostraram, em estudo comparativo, que mulheres infectadas pelo HIV (principalmente aquelas
+com contagem de células CD4+ <200 células/mm3) e com diagnóstico citopatológico de ASCUS tinham
+maior percentual de diagnóstico de lesão intraepitelial, em menor período de tempo (12 meses), quando
+comparadas às não infectadas25 (evidência alta). Existe consenso de que mulheres imunossuprimidas têm,
+em geral, maior probabilidade de apresentarem lesões pré-invasivas, motivando recomendações específicas
+de rastreamento12,26.
+Recomendações
+Mulheres imunossuprimidas com esse resultado citológico devem ser encaminhadas para colposcopia já
+no primeiro exame alterado (B), seguindo as recomendações para as demais mulheres nessa situação (A). O
+seguimento citológico, quando não evidenciada lesão intraepitelial, deve ser semestral, até dois exames negativos
+(B). Após esse período, deve seguir a recomendação de rastreamento específico para essas mulheres (B).
+Células escamosas atípicas de significado indeterminado, quando
+não se pode excluir lesão intraepitelial de alto grau
+A prevalência desse diagnóstico citológico no Brasil foi de 0,2%, entre todos os exames realizados, e
+de 8,8%, considerando-se apenas os resultados alterados em 20134.
+Estudos revelam frequência de lesão de alto grau entre 12,2% e 68% e de câncer em torno de 1,3% a 3%
+nas mulheres com citologia de ASC-H27-31 (evidência moderada). No único artigo original publicado no Brasil, a
+frequência de lesão intraepitelial escamosa de alto grau (NIC II/III) entre usuárias do SUS com esse diagnóstico
+citolopatológico foi de 19,29%, e nenhum caso de câncer cervical foi identificado6 (evidência moderada).
+Assim como em ASC-US, também se observa similaridade de conduta frente a uma mulher com
+ASC-H quando se analisam as recomendações publicadas pela França11, Reino Unido12, Austrália13, Nova
+Zelândia14, Argentina17, Estados Unidos15 e Coreia do Sul16. As diretrizes desses países recomendam o
+encaminhamento para a colposcopia, considerando o maior risco de presença de lesões intraepiteliais ou
+mesmo invasora em mulheres com diagnóstico citopatológico ASC-H.
+Foi identificado um estudo retrospectivo sobre o método “Ver e Tratar” em um grupo de mulheres
+com diagnóstico de ASC-H. Os autores não encontraram diferença significativa nas complicações e no
+supertratamento de mulheres submetidas a esse método em relação ao tratamento convencional, e a adoção
+do método reduziu o tempo de espera para o diagnóstico e tratamento definitivo, em especial nos casos de
+suspeita colposcópica de HSIL ou mais grave32 (evidência moderada).
+O uso do teste de DNA-HPV poderia contribuir na avaliação das mulheres com colposcopia sem
+achados anormais ou com achados anormais menores33 (evidência moderada).
+Recomendações
+Todas as mulheres com laudo citopatológico de ASC-H devem ser encaminhadas para uma unidade
+de referência para colposcopia (A). Realizada a colposcopia, deve-se considerar se a JEC é visível. No caso
+de colposcopia com visão total da JEC (ou seja, nas ZT tipos 1 ou 2) e achados anormais maiores, deve ser
+realizada a biópsia (A), mas a excisão tipo 1 ou 2 são aceitáveis (I). Na presença de achados colposcópicos
+anormais, sem visão da JEC (ZT tipo 3), deve-se proceder à biópsia e avaliação do canal (conforme Tópicos
+Complementares – Avaliação do canal endocervical) e a conduta dependerá desse resultado (B). Caso seja
+confirmada a presença de NIC II ou mais relevante na biópsia ou material endocervical, seguir recomendação
+específica (A). Caso mostre NIC I ou o resultado dessa investigação for negativo, iniciar o seguimento,
+repetindo a citologia e a colposcopia em seis meses (B).
+
+(página 53)
+Nos casos em que a JEC não é visível ou parcialmente visível (ZT tipo 3) e a colposcopia não revela
+achados anormais, também deverá ser investigado o canal (conforme Tópicos Complementares – Avaliação
+do canal endocervical) (B). Se o exame desse material mantiver o mesmo resultado ou mais grave, excluída
+lesão vaginal, é recomendável a excisão tipo 3 para diagnóstico (A). Caso o exame desse material seja
+negativo, indicam-se novas citologia e colposcopia em seis meses (B). Se os novos exames, realizados em
+seis meses após a colposcopia forem negativos, retornar à unidade de atenção básica e repetir a citologia em
+seis meses (B). Caso a citologia em seis meses mantenha o mesmo diagnóstico ou mais grave, na ausência
+de achados colposcópicos anormais, mantida a impossibilidade de visão da JEC e excluída lesão vaginal, é
+recomendada a excisão tipo 3 (A). Nesses casos, se a JEC for visível, é recomendável a revisão das lâminas
+iniciais (B). Caso esse diagnóstico seja mantido ou mais grave, é recomendável a excisão tipo 3 (B). Caso
+a revisão não mantenha esse diagnóstico, seguir conduta específica (A). Caso não seja possível a revisão,
+uma nova citologia deve ser realizada em seis meses (C). Caso a nova citologia mostre um novo resultado
+alterado, seguir conduta específica (A).
+As condutas recomendadas para as pacientes com laudo citopatológico de ASC-H são apresentadas
+na Figura 2.
+Figura 2 – Fluxograma de recomendações de conduta para mulheres com diagnóstico citopatológico de ASC-H
+(O fluxograma desta página é uma imagem e não acompanha o texto.)
+
+(página 54)
+Situações especiais
+Mulheres até 24 anos
+Existem evidências de maior probabilidade de regressão das lesões pré-invasivas nessa faixa etária34,35
+(evidência moderada), o que indica a possibilidade de uma conduta mais conservadora. Como mencionado
+anteriormente, apesar de essa faixa etária não ser prioridade no rastreamento do câncer do colo do útero, as
+recomendações que seguem visam a orientar os profissionais sobre como proceder nessa situação.
+Recomendações
+A conduta inicial, de encaminhamento para colposcopia, não deve ser diferente para essa faixa etária,
+mas achados normais ou anormais menores na colposcopia podem indicar seguimento citológico com
+intervalo de 12 meses (A). Nos casos de achados colposcópicos maiores, a mulher até 24 anos deve ser
+submetida à biópsia e, se esta for compatível com NIC II/III, deve-se seguir a recomendação específica (A).
+Nessas mulheres, a adoção do método “Ver e Tratar” é inaceitável (D).
+Gestantes
+Onuma et al.36 mostraram frequência de 13% de NIC II/III em gestantes com diagnóstico citopatológico
+de ASC-H e, segundo esses autores, o fato de se ter maior número de células metaplásicas, pela extensa zona
+de transformação (ZT) formada na gravidez, poderia mimetizar esse diagnóstico (evidência moderada).
+Outras evidências demonstram que o tratamento da lesão pré-invasiva durante a gestação pode ser adiado
+com segurança até o puerpério37 (evidência moderada), apontando para a possibilidade de aguardar esse
+período para uma conduta invasiva.
+Recomendações
+A conduta com a gestante com ASC-H deve ser o encaminhamento para a colposcopia e realizar
+biópsia apenas se houver suspeita de lesão invasiva (A). A paciente deverá ser reavaliada em 90 dias após o
+parto na unidade secundária, para confirmação diagnóstica e decisão terapêutica (A).
+Imunossuprimidas
+A prevalência de lesões pré-invasivas em mulheres imunossuprimidas é mais alta que a observada
+em mulheres imunocompetentes, principalmente em mulheres infectadas pelo HIV com níveis de CD4
+abaixo de 200 células/mm3 38-40 (evidência moderada). Foi encontrado apenas um artigo publicado que
+avalia a frequência de lesões intraepiteliais em mulheres infectadas pelo HIV com citologia de ASC-H, que
+pode estar sujeito a viés de seleção. Esse estudo mostra 1,9% de laudo citológico de ASC-H num grupo de
+mulheres acompanhadas na África do Sul, sendo que, destas, 38,5% tinham NIC II e 30,8% apresentaram
+NIC III. Não houve casos de lesão invasiva41 (evidência moderada).
+Recomendações
+A conduta com a mulher infectada pelo HIV ou com outra forma de imunossupressão não deve ser
+diferente das demais (B).
+
+(página 55)
+Mulheres na pós-menopausa
+Selvaggi31 demonstrou maior frequência de NIC II/III em mulheres na pré-menopausa que em
+mulheres na pós-menopausa (mais de 55 anos: 56% versus 35%) com citologia de ASC-H, concluindo que,
+provavelmente, a atrofia da mucosa possa mimetizar essa alteração citológica.
+Selvaggi sugere a utilização desse teste nessa faixa etária31, porém não existem estudos de custoefetividade que demonstrem a vantagem do uso do teste do DNA-HPV frente ao seguimento com o exame
+citopatológico.
+Recomendações
+Em pacientes no climatério ou com atrofia diagnosticada clinicamente, é recomendável o preparo
+com estrogênio antes da colposcopia, prescrito pelo médico na unidade básica de saúde (vide Exame
+citopatológico normal – Resultado indicando atrofia com inflamação) (B). O mesmo se aplica quando
+indicado o seguimento citológico (B).
+
+(página 59)
+Células glandulares atípicas
+Células glandulares atípicas de significado indeterminado,
+possivelmente não neoplásicas ou células glandulares atípicas
+de significado indeterminado quando não se pode excluir lesão
+intraepitelial de alto grau
+A prevalência desses diagnósticos citológicos no Brasil, em 2013, foi de 0,13%, entre todos os exames
+realizados, e de 4,7%, considerando-se apenas os resultados alterados1. Buscando-se a prevalência desses
+diagnósticos em outros países, verificou-se que, na Bélgica, células glandulares atípicas de significado
+indeterminado (AGC) são diagnosticadas em 0,1% das citologias2. Em outras publicações, esses valores
+oscilam entre 0,08% e 0,81%3.
+Apesar da baixa prevalência de AGC e da variabilidade dos estudos, esse diagnóstico se torna relevante
+pela possibilidade de tratar-se de neoplasia intraepitelial escamosa, AIS, adenocarcinoma invasor do colo
+uterino, adenocarcinoma do endométrio e, mais raramente, neoplasia extrauterina, além de outras derivações
+mullerianas4 (evidência moderada). Achados de benignidades, como hiperplasia microglandular, adenose
+vaginal, pólipos endometriais, endocervicais, quadros inflamatórios, endometriose, efeitos radiógenos,
+gestação, uso prolongado de progestágenos, artefatos da própria escovação, metaplasia tubária, uso do DIU
+e alterações reativas (após conização, cauterizações ou biópsias) também podem ser responsáveis por essas
+atipias celulares5,6 (evidência moderada).
+A Nomenclatura Brasileira para Laudos Cervicais estabeleceu as categorias diagnósticas de células
+glandulares atípicas de significado indeterminado possivelmente não neoplásicas e células glandulares atípicas
+de significado indeterminado em que não se pode excluir lesão intraepitelial de alto grau. Também definiu
+que, sempre que possível, deve-se mencionar a provável origem da atipia, seja endocervical, endometrial ou
+sem outras especificações (SOE), quando houver dificuldade em especificar o sítio de origem das células
+atípicas7.
+Tendo em vista a denominação atipias em células glandulares de significado indeterminado levar à frequente
+conotação de benignidade, principalmente ao ser comparada às atipias escamosas de significado indeterminado, na
+revisão do Sistema Bethesda, em 2001, foi retirada a especificação “de significado indeterminado” e estabelecido o
+termo atipias em células glandulares, objetivando assim evitar condutas aquém das requeridas para essa categoria
+e aumentar a sensibilidade para as neoplasias glandulares8,9. A classificação em possivelmente não neoplásicas
+ou em que não se pode excluir lesão intraepitelial de alto grau foi estabelecida na elaboração da nomenclatura
+brasileira para laudos cervicais, em 2006, e deve ser utilizada por extenso7.
+Considera-se a categoria atipias em células glandulares de alto risco, pois a ela encontra-se uma
+associação com NIC II/III ou câncer em 15% a 56% dos casos, sendo as NIC mais comuns em pacientes com
+menos de 40 anos e as neoplasias invasivas mais frequentes em pacientes acima dessa idade10-12 (evidência
+moderada). Essa grande variabilidade pode ser devida, em parte, à baixa reprodutibilidade desse diagnóstico
+citológico com níveis de concordância pobres intraobservadores 11,13,14 (evidência alta).
+Prejudica o diagnóstico das lesões glandulares, durante a colposcopia, a dificuldade de acesso ao canal
+endocervical e a possibilidade de ausência de achados colposcópicos anormais em epitélio glandular, bem
+como a possibilidade de existirem lesões multifocais15 (evidência moderada). Os achados anormais também
+podem estar presentes na ZT à semelhança do observado na doença escamosa16,17 (evidência moderada).
+
+(página 60)
+Um aspecto clinicamente relevante é que as patologias endometriais, possivelmente encontradas em
+pacientes com esse diagnóstico citológico, são mais frequentes em mulheres com mais de 35 anos e, naquelas
+mais jovens, com sangramento uterino anormal, anovulação crônica e obesidade, o que aponta para a
+necessidade de investigação endometrial nessas situações18 (evidência moderada). Células endometriais
+atípicas devem ser sempre consideradas anormais, independente da idade ou status menstrual5. Schnatz et
+al. recomendam que, na presença de células endometriais atípicas, o exame do endométrio deve ser feito em
+primeiro lugar19 (evidência moderada).
+Doença invasiva ou pré-invasiva, escamosa ou glandular, mostraram associação com a presença de
+DNA-HPV oncogênico20 (evidência alta); porém, a probabilidade de presença de lesão intraepitelial pode
+chegar a apenas 40% dos casos quando presentes tipos oncogênicos de HPV e a 4% quando um desses tipos
+de HPV está ausente21 (evidência alta).
+Recomendações de condutas diferentes para AGC, possivelmente não neoplásicas e para aquelas
+em que não se pode excluir lesão intraepitelial de alto grau, parecem não se justificar até o momento,
+considerando que não há evidência de efetividade em alguma conduta inicial específica.
+Recomendações
+Pacientes com diagnóstico citológico de AGC devem ser encaminhadas para colposcopia (A). À
+colposcopia, deve ser realizada nova coleta de material para citologia com especial atenção para o canal
+cervical (A). Concomitantemente, é recomendável a avaliação endometrial com ultrassonografia transvaginal
+(USTV) em pacientes acima de 35 anos e, caso anormal, estudo anatomopatológico do endométrio (A).
+Abaixo dessa idade, a investigação endometrial deverá ser realizada se presente sangramento uterino anormal
+ou se a citologia sugerir origem endometrial (A). A investigação da cavidade endometrial será prioritária
+em relação à investigação da ectocérvice e canal endocervical sempre que mencionada a possível origem
+endometrial dessas células atípicas (A).
+A investigação de doença extrauterina também estará indicada nos casos em que persistir o diagnóstico
+de AGC e se, ao final da investigação, não tiver sido possível concluir o diagnóstico de doença uterina (canal
+endocervical e cavidade endometrial), independentemente da idade da mulher (I).
+Durante a colposcopia, se encontradas alterações, quaisquer que sejam, deve ser realizada a biópsia
+(A). Caso o exame histopatológico do material dessa biópsia seja compatível com AIS ou câncer, seguir
+recomendações específicas (vide adiante) (A). No caso de diagnóstico de NIC II/III, deve-se buscar excluir
+doença glandular simultânea, considerando o diagnóstico da citologia do material obtido no momento da
+colposcopia e outros exames solicitados para avaliação do endométrio ou de outros órgãos pélvicos (A).
+Na persistência de AGC na citologia, após o fim das investigações no colo e corpo uterinos, além de
+órgãos adjacentes, sem evidência de doença, as mulheres devem ser mantidas em seguimento citológico e
+colposcópico semestral até a exclusão de doença pré-invasiva ou invasiva (I).
+Se a nova citologia sugerir doença escamosa ou for negativa, seguir recomendação específica (A). Nos
+casos biopsiados, considerar o diagnóstico obtido e confrontar com o da nova citologia, definindo a conduta
+a seguir em função do resultado mais relevante (A).
+Se a citologia do material obtido no mesmo momento da colposcopia for negativa, a mulher deverá
+ser seguida com citologia semestral na unidade secundária. Após dois anos com exames semestrais normais,
+a paciente deve retornar ao rastreamento trienal (B).
+Quando indicada a excisão tipo 3, deve-se preferir uma técnica que produza um espécime íntegro e
+adequado para avaliação histopatológica (A).
+As condutas recomendadas para as pacientes com laudo citopatológico de AGC são apresentadas na
+Figura 3.
+
+(página 61)
+Figura 3 – Fluxograma de recomendações de conduta para mulheres com diagnóstico citopatológico de AGC
+(O fluxograma desta página é uma imagem e não acompanha o texto.)
+
+(página 62)
+Situações especiais
+Mulheres até 24 anos, na pós-menopausa e imunossuprimidas
+Mulheres até 24 anos, na pós-menopausa e imunossuprimidas devem ser investigadas da mesma
+forma que as demais mulheres (I).
+Gestantes
+Devem ser investigadas da mesma maneira, exceto pelo estudo endometrial, que não é factível (D). A
+biópsia do colo do útero deverá ser realizada apenas na suspeita de doença invasiva (A).
+
+(página 69)
+Lesão intraepitelial escamosa de baixo grau
+A prevalência de LSILd foi de 0,8% de todos os exames citopatológicos realizados no Brasil, em 2013.
+Considerando-se apenas os exames anormais, a prevalência de LSIL foi de 27,6%, representando o segundo
+diagnóstico citopatológico mais frequente e demandando investigação ou acompanhamento adicionais,
+precedida apenas pela categoria ASC-US1.
+A LSIL representa a manifestação citológica da infecção causada pelo HPV, altamente prevalente e
+com potencial de regressão frequente, especialmente em mulheres com menos de 30 anos2. Os estudos que
+buscam estabelecer o risco de progressão e a probabilidade de regressão de atipias citológicas sofrem de
+várias limitações, relacionadas ao tamanho amostral e ao teste diagnóstico; pois, se baseado na citologia,
+têm limitações de acurácia e, se baseado em biópsia, esta pode mudar a história natural da doença. Uma
+metanálise de estudos publicados após 1970 estimou que 47,4% das LSIL regridem após 24 meses; mas, mais
+importante, apenas 0,2% das mulheres com esse diagnóstico citológico evoluem para o carcinoma invasor3
+(evidência alta).
+A reprodutibilidade interobservadores do diagnóstico citopatológico de LSIL é considerada moderada
+(kappa 0,46, IC 95%: 0,44-0,48)4 (evidência alta), o que pode justificar a existência de lesões mais graves entre
+mulheres com diagnóstico de LSIL. A prevalência de lesões pré-invasivas (NIC II/III) ou câncer relatada na
+literatura após exame citopatológico compatível com LSIL é de 21,3% (IC 95%: 17,7%-24,9%)5 (evidência
+alta), o que aponta para a possibilidade de subdiagnóstico do exame citopatológico. De fato, novos exames
+citopatológicos realizados durante o recrutamento do ASCUS-LSIL Triage Study (ALTS) em mulheres com
+diagnóstico de ASCUS e LSIL que apresentaram NIC III no seguimento demonstraram que a maioria dessas
+lesões já existia previamente e não correspondiam à evolução de lesões menos graves6 (evidência alta).
+Estudos transversais realizados no Brasil mostraram prevalência de NIC II ou lesões mais graves após exame
+citopatológico compatível com LSIL, entre 7,2% e 21,6%7-9 (evidência baixa a moderada).
+As recomendações preconizadas internacionalmente para a conduta inicial de pacientes com
+diagnóstico citopatológico de LSIL variam entre o encaminhamento imediato para a colposcopia, a
+repetição da citologia em intervalos variáveis, com encaminhamento para colposcopia, caso o resultado
+subsequente mantenha LSIL ou apresente outras atipias, e a realização do teste de detecção de DNA-HPV,
+com encaminhamento para colposcopia caso o resultado seja positivo10-22.
+O encaminhamento imediato para colposcopia como conduta inicial de pacientes com diagnóstico
+citológico de LSIL é apoiado no argumento de que há, nesses casos, a possibilidade da presença de lesões
+mais graves. Contudo, essa conduta desconsidera a história natural da infecção pelo HPV, que embasa o
+adiamento da investigação, evitando o sobrediagnóstico ou sobretratamento induzido pela abordagem de
+lesões que tendem à regressão espontânea.
+O comportamento benigno desse grau de alteração associado ao risco de ocorrência de efeitos
+adversos psíquicos22-24 (evidência moderada) e físicos, como hemorragia, infecção e desfechos obstétricos
+significativos25,26 (evidência alta), relacionados a procedimentos diagnósticos e terapêuticos, tem levado a
+recomendações mais conservadoras.
+d
+Do inglês Low-grade Squamous Intraepithelial Lesion. Também é utilizada a sigla LIEBG.
+
+(página 70)
+Contudo, evidências obtidas em um grande ensaio clínico, conduzido nos Estados Unidos, sobre
+a melhor conduta em mulheres com diagnóstico citopatológico de LSIL ou ASCUS sugerem que tanto o
+encaminhamento imediato para colposcopia como o seguimento citológico são condutas aceitáveis nessa
+situação27 (evidência alta).
+Em mulheres com LSIL e teste de DNA-HPV positivo para tipos oncogênicos, o risco em cinco anos
+para detecção de NIC II ou lesões mais graves e NIC III ou lesões mais graves é significativamente maior
+do que em mulheres com LSIL e DNA-HPV negativo28 (evidência alta). Porém, a aplicação de testes de
+detecção de DNA-HPV para a triagem de mulheres com LSIL para a colposcopia apresenta sensibilidade
+significativamente maior, mas especificidade significativamente menor, em comparação à citologia de
+repetição29 (evidência alta). A baixa especificidade dos testes de DNA-HPV é decorrente de sua alta
+positividade em mulheres com LSIL (76,9%)5 (evidência alta), o que determinaria o encaminhamento da
+maioria das mulheres para colposcopia, comprometendo a efetividade dessa estratégia.
+Entretanto, a positividade dos testes de DNA-HPV é dependente da prevalência da infecção pelo HPV,
+que por sua vez é dependente da idade. Estudos mais recentes demonstraram que vários testes de detecção de
+HPV apresentam especificidade crescente com o aumento da idade, além de alta sensibilidade, para detecção
+de NIC II ou lesões mais graves em mulheres com LSIL30,31 (evidência alta). Assim, as evidências científicas
+atuais sugerem que os testes de detecção de DNA-HPV podem ser úteis para a triagem de mulheres com
+LSIL com mais idade, contudo, em decorrência da falta de dados estratificados por idade, não é possível
+atualmente definir com segurança um ponto de corte em função dessa característica32.
+Dados de ensaio clínico randomizado realizado no Reino Unido demonstraram que, em mulheres
+com diagnóstico citopatológico de LSIL ou ASCUS submetidas à colposcopia, a realização de biópsias
+dirigidas oferece o melhor equilíbrio entre benefícios e danos, com encaminhamento para tratamento as
+mulheres com diagnóstico de NIC II/III e para controle citológico aquelas com diagnóstico de NIC I. O
+tratamento imediato por meio de exérese da zona de transformação (EZT) resultou em sobretratamento
+(60% de diagnóstico de NIC I ou ausência de NIC) e mais efeitos adversos, não devendo ser recomendado33
+(evidência alta).
+O diagnóstico histopatológico de NIC I representa a manifestação histológica da infecção causada
+pelo HPV. No entanto, as implicações clínicas desse diagnóstico não são bem compreendidas, pois há poucos
+estudos prospectivos investigando o risco subsequente de lesões pré-invasivas (NIC II/III) ou câncer. Dados
+do estudo ALTS apontaram, após diagnóstico histopatológico de NIC I, incidência cumulativa em dois anos
+de NIC III de 10,3% (IC 95%: 7,9%-13,0%)34 (evidência alta). Outro estudo encontrou 12% de NIC II ou
+lesões mais graves em mulheres com NIC I seguidas por três anos35 (evidência alta).
+Um ensaio clínico envolvendo mulheres brasileiras e canadenses demonstrou que o seguimento
+citopatológico e colposcópico de mulheres com NIC I comprovada por biópsia por 18 meses não era
+clinicamente inferior ao tratamento excisional na detecção de NIC II/III ou mais grave36 (evidência alta).
+Quando indicado, o tratamento da NIC I pode ser ablativo ou excisional, pois foi demonstrado que ambos
+os métodos são eficazes para o tratamento de NIC37 (evidência alta). Não foram encontradas na literatura
+evidências da melhor forma de seguimento após tratamento de NIC I.
+Recomendações
+Mulheres com diagnóstico citopatológico de LSIL devem repetir o exame citopatológico em seis
+meses na unidade de atenção básica (A). Processos infecciosos ou atrofia genital identificados devem ser
+tratados antes da nova coleta (A). Se a citologia de repetição for negativa em dois exames consecutivos, a
+paciente deve retornar à rotina de rastreamento citológico trienal na unidade de atenção básica (A). Se uma
+das citologias subsequentes no período de um ano for positiva, encaminhar à unidade de referência para
+colposcopia (A).
+
+(página 71)
+À colposcopia, se presentes achados anormais no colo do útero, deve-se realizar a biópsia (A). Presente
+NIC II/III ou câncer, deve-se seguir conduta específica (A). Caso presente NIC I, a paciente deverá ser mantida
+em seguimento citológico (A). Quando presentes achados anormais menores, a biópsia poderá ser dispensada,
+considerando-se outros fatores como idade menor do que 30 anos, rastreamento prévio negativo e ausência
+de história de doença cervical pré-invasiva (NIC II/III) (B). As pacientes não submetidas à biópsia devem ser
+seguidas com citologia em 12 meses até dois exames seguidos negativos (B), seguindo-se conduta específica
+a partir dos resultados subsequentes (A). Considerando-se a alta possibilidade de sobretratamento e efeitos
+adversos, o método “Ver e Tratar” é inaceitável nas mulheres com citologia de LSIL (D).
+Na ausência de achados colposcópicos anormais no colo e na vagina, é recomendado repetir a
+citologia (A). A nova citologia deverá ser realizada a cada seis meses em mulheres com mais de 30 anos
+ou anualmente, nas mulheres até 30 anos (A). Caso o exame citopatológico seja negativo em dois exames
+seguidos, a mulher deve retornar à rotina de rastreamento citológico trienal (A). Mantido o diagnóstico
+citopatológico de LSIL, a mulher deverá ser mantida em seguimento citológico até que os exames retornem
+à normalidade (A). Caso, nesse seguimento, seja obtido um diagnóstico mais relevante (ASC-H, HSIL, AGC
+ou câncer), a conduta deverá ser definida em função do novo resultado (A). Na persistência de LSIL por 24
+meses, a mulher deve ser reencaminhada para colposcopia (B).
+Na persistência de NIC I por 24 meses, a manutenção do seguimento ou o tratamento são aceitáveis,
+sendo recomendada a individualização considerando a idade, paridade e preferências da paciente (C). Se a
+opção for pelo tratamento, nos casos de JEC visível e a menos de um centímetro no canal (ZT tipo 1 ou 2),
+pode-se optar por métodos destrutivos (eletrocauterização, criocauterização ou laserterapia) ou excisão tipo
+1 ou 2 (A). Quando a decisão for tratar e a ZT for tipo 2 (com JEC além do primeiro centímetro do canal)
+ou 3, a indicação de um procedimento excisional (excisão tipos 2 ou 3) deve ser criteriosamente avaliada
+frente ao risco obstétrico (B).
+As condutas recomendadas para as pacientes com laudo citopatológico de LSIL são apresentadas na
+Figura 5.
+
+(página 72)
+Figura 5 – Fluxograma de recomendações de conduta para mulheres com 25 anos ou mais e diagnóstico citopatológico
+de LSIL
+(O fluxograma desta página é uma imagem e não acompanha o texto.)
+
+(página 73)
+Situações especiais
+Mulheres até 24 anos
+Nessa faixa etária, existem evidências de maior incidência, maior probabilidade de regressão de LSIL
+e raridade de lesões invasivas, o que vem norteando recomendações de conduta mais conservadora20,22,38.
+Nesse grupo de pacientes, foi observada regressão de LSIL em 60% dos casos num período de 12 meses e
+de até 92% em três anos38 (evidência alta). Tal fato, aliado a possíveis danos decorrentes da investigação e
+tratamento de lesões intraepiteliais, demonstra que a conduta deve ser expectante e menos invasiva.
+A alta prevalência de infecção pelo HPV em adolescentes exclui a utilização de testes de detecção de
+DNA-HPV na prática assistencial. Cerca de 90% das infecções por HPV na adolescência são transitórias, e
+o HPV não é mais detectado em até dois anos38,39 (evidência alta). Recomendações internacionais têm sido
+modificadas no sentido de evitar tratamentos desnecessários20,22.
+Apesar de as mulheres até essa idade não fazerem parte da faixa etária para o rastreamento do câncer
+do colo do útero, as recomendações a seguir pretendem orientar os profissionais a como lidar com essa
+situação.
+Recomendações
+Mulheres até 24 anos, caso tenham sido submetidas ao exame citopatológico e apresentem alterações
+citológicas compatíveis com LSIL, devem repetir a citologia em três anos (I). Caso se mantenha essa atipia,
+deverão manter seguimento citológico trienal (I). No caso de novo exame normal, reiniciar rastreamento
+aos 25 anos (B). A qualquer momento, caso apresentem citologia com alterações mais graves, deverão ser
+encaminhadas para colposcopia (A).
+Frente ao diagnóstico histológico de NIC I, o tratamento deve ser evitado e mantido o seguimento
+citológico trienal até que completem os 25 anos (A). A partir dessa idade, devem ser conduzidas como as
+demais mulheres (A). Métodos excisionais não estão indicados antes dos 25 anos (D).
+As condutas recomendadas para as pacientes até 24 anos com laudo citopatológico de LSIL são
+apresentadas na Figura 6.
+
+(página 74)
+Figura 6 – Fluxograma de recomendações de conduta para mulheres até 24 anos com diagnóstico citopatológico de LSIL
+Gestantes
+As alterações fisiológicas que ocorrem durante a gestação podem dificultar a interpretação dos achados,
+requerendo maior experiência por parte dos colposcopistas. Os achados colposcópicos anormais durante a
+gestação tendem a ser classificados como maiores e a presença de deciduose pode levar a sobrediagnóstico
+e sobretratamento15,40,41 (evidência alta). Considerando suas limitações durante a gestação, especialistas na
+área recomendam que colposcopia não deva ser realizada durante a gestação de mulher com LSIL21,39,42.
+Recomendações
+Qualquer abordagem diagnóstica deve ser feita após três meses do parto (A).
+(O fluxograma desta página é uma imagem e não acompanha o texto.)
+
+(página 75)
+Mulheres na pós-menopausa
+Essas mulheres, em razão da deficiência de estrogênio, apresentam alterações celulares no colo uterino
+e vagina, podendo acarretar resultados falso-positivos da citologia. A terapia por meio de estrogênio tópico
+melhora a qualidade desse exame39 (evidência alta).
+Recomendações
+Mulheres na pós-menopausa com diagnóstico citopatológico de LSIL devem ser conduzidas como
+as demais mulheres, mas a segunda coleta deve ser precedida de tratamento da colpite atrófica, quando
+presente (B) (vide Exame citopatológico normal – Resultado indicando atrofia com inflamação).
+Imunossuprimidas
+As evidências de maior prevalência de lesões precursoras e câncer nessas mulheres têm levado a
+recomendações de que, diante de qualquer anormalidade citológica, mulheres imunossuprimidas devem
+ser encaminhadas imediatamente para colposcopia12-14,16-18,22,43.
+Recomendações
+Mulheres imunossuprimidas, como as infectadas pelo HIV, em situação de imunocomprometimento
+ou em uso de imunossupressores, devem ser encaminhadas para colposcopia após o primeiro exame
+citopatológico mostrando LSIL (A).
+Quando indicado o tratamento, deve ser excisional (A). O seguimento pós-tratamento deve ser
+citológico anual (A) e poderá incluir e colposcopia a critério do serviço (I).
+
+(página 79)
+Lesão intraepitelial escamosa de alto grau
+A prevalência desse diagnóstico citopatológico no Brasil foi de 0,26% de todos os exames realizados e
+de 9,1% de todos os exames alterados em 20131. Cerca de 70% a 75% das mulheres com laudo citopatológico
+de HSIL apresentam confirmação histopatológica desse grau de doença e em 1% a 2%, de carcinoma
+invasor2-4 (evidência moderada). Dados da literatura evidenciam a necessidade de tratamento das lesões
+pré-invasivas para impedir sua progressão para o câncer5 (evidência alta). Os métodos de escolha para a
+abordagem dessas lesões têm sido os excisionais; pois, além de permitirem diagnosticar os casos de invasão
+não detectados pela citologia ou pela colposcopia, servem de tratamento quando a lesão é intraepitelial6-8.
+No Brasil, o tratamento excisional ambulatorial é chamado de exérese da zona de transformação
+– EZT, (em inglês LLETZ – Large loop excision of the transformation zone ou LEEP – Loop electrosurgical
+excision procedure), realizado sob visão colposcópica e anestesia local. Está indicado para doença ectocervical
+ou quando a JEC não ultrapassa o primeiro centímetro do canal endocervical9.
+A partir da nova Nomenclatura Colposcópica da International Federation of Colposcopy and Cervical
+Pathology (IFCPC) – Rio de Janeiro 201110, os procedimentos excisionais passaram a ser denominados
+excisões dos tipos 1, 2 ou 3, na dependência da profundidade de tecido que é determinada pelo tipo de ZT,
+tipos 1, 2 ou 3, conforme descrito em Tópicos Complementares – Tipos de excisão.
+A prática considerada mais efetiva é conhecida como “Ver e Tratar”. Nesse caso, o tratamento é
+ambulatorial e pode ser feito na primeira consulta. Isso reduz o tempo entre a captação e o tratamento
+dessas mulheres, podendo garantir menos perdas no seguimento11,12 (evidência moderada). Esse método
+foi considerado viável e com boa aceitabilidade, quando comparado à conduta com biópsia prévia6,13,14
+(evidências moderadas).
+Uma preocupação com a adoção desse método é o sobretratamento. Quando realizada em mulheres
+com diagnóstico citológico de HSIL, colposcopia adequada evidenciando achados anormais maiores, JEC
+visível e no máximo até o primeiro centímetro do canal endocervical (ZT tipo 1 ou 2), lesão restrita ao
+colo e ausência de suspeita de invasão ou doença glandular6 têm reduzido o risco de histologia negativa7.
+Respeitando esses critérios, Monteiro et al., em um estudo brasileiro, obtiveram percentual de diagnósticos
+negativos muito baixos (2%) e de NIC I em menos de 10%12 (evidência moderada). Da mesma forma,
+Bosgraaf et al., em grande estudo na Holanda, encontraram 4,5% de NIC I ou histologia negativa em 1.677
+mulheres entre 1980 e 201014 (evidência alta).
+Usando esses mesmos critérios de seleção de mulheres para o “Ver e Tratar”, Sadan et al. obtiveram
+diagnósticos histopatológicos negativos de 8% e de NIC I em 20% dos casos11 (evidência moderada). Outro
+estudo brasileiro menciona percentuais de histologia negativa ou com NIC I em torno de 20%, mas esse
+percentual desconsidera os achados colposcópicos15 (evidência moderada).
+Essa discrepância de proporção de histologias negativas quando se utiliza o “Ver e Tratar” está coerente
+com a variabilidade de desempenho da citologia e da colposcopia, exames reconhecidamente dependentes
+do examinador. Assim, onde a citologia tem bom desempenho e a colposcopia é realizada por profissional
+experiente, tem-se baixa probabilidade de histologia negativa. Onde isso não está garantido, pode-se ter um
+percentual inaceitável de histologias negativas.
+Outra questão refere-se ao risco de lesão intraepitelial cervical de alto grau entre mulheres com
+colposcopia sem achados anormais e JEC não visível ou parcialmente visível (ZT tipo 3). Nessa situação,
+
+(página 80)
+a lesão pode estar no canal endocervical ou na vagina, mas também pode representar um resultado falsopositivo. Massad et al.16 realizaram estudo com 169 mulheres submetidas à conização eletrocirúrgica e
+encontraram 5 (3%) com diagnóstico histopatológico de câncer, 72 (43%) de NIC II/III e 73 (43,5%) de
+NIC I. Em 19 (11,5%) mulheres, não foi evidenciada doença (evidência moderada).
+Em um estudo no Rio de Janeiro, com mulheres nessa mesma situação, os autores encontraram 33,8%
+NIC II/III e 4,6% de câncer. Os demais casos apresentaram NIC I (26,1%), displasia glandular (1,5%) e
+ausência de doença (33,8%), denotando sobretratamento17 (evidência moderada).
+Recomendações
+As mulheres que apresentarem laudo citopatológico de HSIL deverão ser encaminhadas à unidade
+de referência para realização de colposcopia (A). A repetição da citologia é inaceitável como conduta inicial
+(D). Quando a colposcopia mostrar-se inadequada devido a processos inflamatórios ou qualquer outra
+situação que inviabilize a sua realização, esta deverá ser realizada assim que possível (A).
+Na presença de achados anormais maiores, JEC visível (ZT tipos 1 ou 2), lesão restrita ao colo e
+ausente suspeita de invasão ou doença glandular, deverá ser realizado o “Ver e Tratar”, ou seja, a excisão tipo
+1 ou 2, de acordo com o tipo da ZT (conforme Tópicos Complementares – Tipos de excisão) (A). Em locais
+em que não esteja garantida a qualidade da citologia ou quando o colposcopista não se sentir seguro quanto
+à relevância dos achados, a biópsia é aceitável (B).
+Quando a abordagem “Ver e Tratar” não for possível devido a processo inflamatório ou outras
+contraindicações temporárias, esta deverá ser realizada logo após a sua correção (A). Nos casos em que esse
+método estiver indicado, a biópsia de colo não é recomendada (D).
+Na colposcopia com JEC não visível ou parcialmente visível (ZT tipo 3) e achados anormais maiores,
+deverá ser realizada excisão tipo 3 (A). Em mulheres jovens, todos os esforços para tentar expor a JEC devem
+ser empreendidos (A) (vide Tópicos Complementares – Tornando a JEC visível).
+Na colposcopia com JEC visível e achados anormais menores, realizar biópsia (A). Quando o resultado
+da biópsia for compatível com NIC II/III, realizar excisão tipo 1 ou 2 conforme o tipo de ZT (A). Se a
+biópsia for negativa ou apresentar diagnóstico de NIC I, deve-se repetir a citologia e a colposcopia em seis
+meses a contar do dia da realização da biópsia (B) e adotar conduta específica de acordo com o novo laudo
+citopatológico (A).
+Na colposcopia com JEC não visível ou parcialmente visível e achados anormais menores, a biópsia
+será opcional (I) e o canal deverá ser investigado (A) (conforme Tópicos Complementares – Avaliação
+do canal endocervical). A ausência de lesão vaginal deve ser assegurada (A). Caso a avaliação do canal
+endocervical mantenha a suspeita de lesão pré-invasiva ou invasiva realizar excisão tipo 3 (A). Caso negativo
+ou LSIL/NIC I, repetir a citologia e colposcopia em seis meses (B).
+Na colposcopia com achados sugestivos de invasão, realizar biópsia (A). Caso o diagnóstico
+histopatológico seja de doença invasiva ou microinvasiva, a paciente deverá ser conduzida conforme
+recomendação específica (vide capítulo Carcinoma epidermoide invasor) (A). Caso a biópsia apresente
+resultado diferente, realizar excisão conforme o tipo de ZT (A).
+À colposcopia sem achados colposcópicos anormais, independente da visão da JEC, a ausência de
+lesão vaginal deve ser assegurada (A). Se possível, solicitar revisão de lâmina, de preferência por outro
+profissional (B).
+Nos casos em que a revisão de lâmina for possível, o seu resultado deverá substituir o resultado
+anterior (A).
+Mantido o diagnóstico de HSIL, sem achados anormais, se a JEC não for visível ou parcialmente
+visível (ZT tipo 3), deve-se investigar o canal (conforme Tópicos Complementares – Avaliação do canal

@@ -1,0 +1,191 @@
+TRECHOS DO DOCUMENTO. Ficaram fora: capítulos sobre conduta depois da colposcopia, tratamento e vigilância de lesões, câncer inicial, gestantes, imunossupressão, prática da colposcopia, metodologia e referências; do capítulo 3, foi incluído só o início, com citologia glandular e investigação do endométrio. O que falta aqui pode existir no documento completo.
+
+(página 12)
+Figura 2 – Fluxo geral do rastreamento com teste de DNA-HPV oncogênico e do cuidado após resultado positivo, segundo o nível de atenção.
+a. São considerados oncogênicos os tipos usualmente referidos como de “alto risco”: 16, 18, 31, 33, 35, 39, 45, 51, 52, 56, 58 e 59; além desses, os tipos
+66 e 68 também podem ser incluídos como oncogênicos em alguns testes disponíveis; b. significa que nenhum tipo oncogênico de DNA-HPV foi detectado; c.
+independente do tipo, desde que classificado como oncogênico e diferente de 16 ou 18; d. citologia realizada na mesma amostra obtida para o teste de DNAHPV oncogênico; e. células atípicas de significado indeterminado, escamosas, glandulares ou de origem indefinida, Lesão Intraepitelial Escamosa de Baixo
+Grau (LSIL), Lesão Intraepitelial Escamosa de Alto Grau (HSIL), adenocarcinoma in situ, carcinoma invasor; f. após 24 meses de persistência da presença de
+DNA-HPV não 16-18 encaminhar para colposcopia independentemente do resultado da citologia reflexa. As caixas na cor laranja apresentam atividades da
+Atenção Primária à Saúde. As caixas na cor azul apresentam atividades realizadas na Média ou Alta Complexidade .
+Aplicabilidade das diretrizes anteriores na ausência de teste de DNA-HPV oncogênico
+As recomendações constantes nas Diretrizes Brasileiras para o Rastreamento do Câncer do Colo do Útero, publicadas em
+2016,23 permanecem válidas para orientar a prática assistencial nos locais e períodos em que o teste de DNA-HPV oncogênico
+ainda não estiver implementado.
+(O fluxograma desta página é uma imagem e não acompanha o texto.)
+
+(página 13)
+Ressalta-se que essas diretrizes foram formalmente revogadas após a aprovação pelo Ministério da Saúde das novas
+diretrizes baseadas em rastreamento organizado com testes moleculares para detecção de DNA-HPV oncogênico.13
+Todavia, na indisponibilidade do teste de DNA-HPV oncogênico, as diretrizes anteriormente vigentes devem ser adotadas
+como referência para o cuidado de mulheres com suspeita ou diagnóstico de lesões precursoras ou câncer inicial. Situação
+semelhante pode ocorrer quando a mulher é inicialmente identificada por meio do teste de DNA-HPV oncogênico, mas, após o
+diagnóstico ou tratamento, retorna a um local onde essa tecnologia não está disponível.
+Nessas circunstâncias, o cuidado não deve ser comprometido pela indisponibilidade de testes moleculares, sendo as
+diretrizes anteriormente vigentes uma base adequada para a tomada de decisão clínica.
+2.2 Recomendações para avaliar, tratar e seguir mulheres identificadas no rastreamento do câncer de colo do útero
+Capítulo 1 – Recomendações para mulheres com colposcopia sem anormalidades ou com achados anormais
+menores
+Neste capítulo estão contempladas as recomendações a partir da colposcopia normal ou com achados anormais menores
+de mulheres identificadas no rastreamento. Com a finalidade de organização textual e pela proximidade de objeto, aqui também
+estão descritas as recomendações após o diagnóstico histopatológico de LSIL(NIC1). As recomendações do cuidado de mulheres
+com colposcopia com achados anormais maiores ou sugestivos de câncer após diagnóstico histopatológico de HSIL(NIC2-3),
+AIS e câncer estão contempladas nos capítulos seguintes.
+1.1
+Recomendações de boas práticas para mulheres com achados colposcópicos normais ou anormais
+menores
+Estão contempladas recomendações de caráter geral para essas mulheres, independente de recomendações específicas
+existentes nas próximas seções.
+1.1.1 Recomenda-se biópsia de qualquer achado colposcópico menor ou inespecífico (incluindo achados sugestivos
+de metaplasia ou aspecto incerto mesmo que discreto) entre as mulheres encaminhadas para colposcopia com teste DNAHPV oncogênico positivo (recomendação forte – nível de certeza alto). Adaptada.15
+Os achados colposcópicos menores devem habitualmente ser biopsiados, porém alguns estudos têm demonstrado o papel
+das biópsias na detecção de NIC2+ (neoplasia intraepitelial grau 2 ou pior), especialmente quando dirigidas a áreas de achados
+incertos e discretos que inicialmente não foram classificados como anormalidade colposcópica.
+Uma meta-análise reafirmou a limitação diagnóstica das biópsias guiadas por colposcopia quando comparadas às peças
+cirúrgicas, sobretudo influenciada pela idade avançada das mulheres, estar na menopausa e apresentar ZT tipo 3. Além disso, as
+lesões intraepiteliais de alto grau apresentaram melhores taxas de concordância do que as lesões de baixo grau (nível de certeza
+moderado).24
+Considerando a prática da colposcopia baseada em extratos de risco de NIC2+ de acordo com os exames de rastreamento,
+foi recomendado que, para mulheres em todos os grupos de risco, a realização de pelo menos duas biópsias direcionadas a áreas
+de acetobranqueamento mínimo é importante para melhorar a detecção de lesões precursoras. 25
+1.1.2 Recomenda-se avaliação criteriosa considerando inventário do canal vaginal, revisão do laudo citológico
+(quando possível) e investigação do canal endocervical (conforme indicações discutidas adiante) entre mulheres com
+citologia reflexa ASC-H+2 e colposcopia normal ou com achados anormais menores (recomendação condicional – nível de
+certeza moderado). Adaptada.15
+2 Inclui ASC-H, HSIL, HSIL não podendo excluir microinvasão, AGC-FN, AIS, adenocarcinoma invasor e carcinoma escamoso invasor.
+
+(página 40)
+Capítulo 3 - Recomendações para mulheres com doença glandular
+3.1 Para mulheres com diagnóstico citológico de células glandulares atípicas (incluindo sem outras especificações
+- AGC-SOE[AGC]), recomenda-se colposcopia com biópsia de todo achado anormal e investigação do canal por escovado
+endocervical, mesmo quando o laudo mencionar atipia glandular em outro sítio (recomendação forte – nível de certeza
+baixo a moderado). Adaptada.15
+3.2 Na ausência de achados colposcópicos anormais e com amostragem endocervical negativa, recomenda-se
+seguimento com teste de DNA-HPV oncogênico associado à citologia (coteste) em seis e 18 meses. Se ambos os controles
+forem negativos, recomenda-se a realização de um novo teste de DNA-HPV oncogênico 12 meses após o último controle
+(30 meses a partir da avaliação inicial). Persistindo a negatividade, a mulher pode retornar ao rastreamento com teste de
+DNA-HPV oncogênico a cada cinco anos. Qualquer resultado alterado deve motivar uma nova colposcopia (recomendação
+condicional – nível de certeza baixo). Adaptada.4,15
+Em 2024, no Brasil, foram registradas 18.984 citologias com alteração em células glandulares - AGC (0,25% do total e
+7,3% das alteradas).40 No cenário internacional, a prevalência de AGC varia entre 0,08% e 2,1% (nível de certeza muito
+baixo).41,42
+Apesar de rara, a citologia AGC tem alta relevância clínica, pois pode representar lesões cervicais precursoras ou
+invasoras, alterações endometriais (benignas ou neoplásicas) ou, raramente, tumores extrauterinos, exigindo abordagem
+diagnóstica rigorosa (nível de certeza baixo a muito baixo). 43–47
+Por esse motivo, as Diretrizes Brasileiras para Rastreamento do Câncer do Colo do Útero - Parte I recomendam o
+encaminhamento para colposcopia de qualquer mulher com citologia com atipia glandular, o que inclui AGC e AIS. Essa
+citologia, quando realizada, terá sido reflexa (no mesmo material do teste de DNA-HPV oncogênico e detectados tipos diferentes
+de 16/18).13
+Outras situações em que poderemos obter um desses diagnósticos citológicos são na investigação de outras situações
+clínicas em que seja recomendado a coleta de uma citologia cervical ou escovado endocervical (vide capítulos anteriores) ou no
+seguimento pós-tratamento (vide Capítulo 5 – Tratamento e Vigilância pós-tratamento de lesões precursoras).
+Na investigação de mulheres com diagnóstico citológico de AGC encontra-se HSIL em aproximadamente 36% dos casos,
+AIS em 20%, câncer cervical em 9% e alterações endometriais em 29% (incluindo 10% de carcinoma endometrial). 15 Uma
+revisão sistemática identificou carcinoma escamoso em 1,4% a 4,4%, adenocarcinoma cervical em 1,4% a 18% e
+adenocarcinoma endometrial em 0,2% a 29% (nível de certeza moderado). 48 Dessa forma, a presença de AGC exige investigação
+diagnóstica rigorosa, mesmo na ausência de lesão visível à colposcopia 2,4,15,49 Devido à possibilidade de a doença glandular ser
+concomitante à doença escamosa49 ou se apresentar sob diferentes aspectos colposcópicos, incluindo achados anormais menores,
+maiores ou inespecíficos,50 preconiza-se que qualquer aspecto anormal à colposcopia deve ser biopsiado.
+Nesse contexto, as diretrizes canadenses recomendam que mulheres encaminhadas por alterações glandulares, incluindo
+AGC-SOE(AGC), devem ser submetidas a uma amostragem endocervical obrigatória em razão do risco de lesões glandulares
+endocervicais não visíveis e das limitações da colposcopia isolada. Quando a investigação inicial não identifica lesões de alto
+grau ou malignidade, a mesma diretriz descreve seguimento estruturado no âmbito do serviço de colposcopia, com reavaliações
+em seis e 18 meses, utilizando teste de DNA-HPV oncogênico associado à citologia, antes da consideração de alta para a APS.15
+De forma convergente, o Cancer Council Australia (2022) recomenda que mulheres com citologia glandular
+indeterminada, colposcopia normal e investigação do canal negativa sejam submetidas a citologia e teste de DNA-HPV
+oncogênico em seis a 12 meses, com repetição anual. Após dois controles consecutivos negativos, o retorno ao rastreamento de
+rotina baseado em teste de DNA-HPV oncogênico a cada cinco anos é considerado seguro.4 Embora a diretriz australiana utilize
+intervalos expressos como “seis a 12 meses” e “anual”, o esquema operacional de seis, 18 e 30 meses como proposto no capítulo
+
+(página 41)
+Vigilância pós-tratamento de lesões precursoras (vide Capítulo 5) representa uma adaptação prática, que preserva o princípio
+central dessas recomendações: vigilância intensiva inicial, seguida de retorno ao rastreamento populacional apenas após
+negatividade sustentada.
+Um fluxograma resumindo as recomendações para mulheres com citologia com atipias glandulares encontra-se na Figura
+14.
+
+(página 42)
+Figura 14 – Fluxograma de cuidado de mulheres com citologia com atipias glandulares.
+3.3 A investigação de canal deverá ser feita, preferencialmente, por escovado endocervical (recomendação forte –
+nível de certeza baixo a moderado). Adaptada.1,2,15
+(O fluxograma desta página é uma imagem e não acompanha o texto.)
+
+(página 43)
+3.4 Todas as mulheres com 35 anos ou mais e que apresentem atipia glandular à citologia ou doença glandular
+cervical confirmada histologicamente precisam se submeter à avaliação de cavidade uterina (por ultrassonografia
+transvaginal, histeroscopia com biópsia dirigida ou outras formas de biópsia endometrial, conforme recursos
+disponíveis). Essa recomendação deve ser estendida para mulheres < 35 anos com fatores de risco para doença
+endometrial (obesidade, síndrome dos ovários policísticos, sangramento uterino anormal) (recomendação forte – nível de
+certeza baixo a moderado). Adaptada.1,2,15
+3.5 Na citologia mostrando AGC de origem endometrial deve-se priorizar a investigação endometrial. A
+colposcopia deve ser realizada, preferencialmente na avaliação inicial. Recomenda-se a colposcopia associada ao escovado
+endocervical nos casos em que nenhuma patologia endometrial seja confirmada histologicamente e a colposcopia não
+tenha integrado a investigação inicial (recomendação forte – nível de certeza baixo). Adaptada.2
+A amostragem do canal endocervical, fortemente recomendada em diretrizes de outros países e nas Diretrizes Brasileiras
+para o Rastreamento do Câncer do Colo do Útero, publicadas em 2016, para todas as mulheres com AGC, baseado em estudos
+observacionais, aumenta a acurácia diagnóstica e reduz o risco de um câncer oculto passar despercebido. 1,3,15,23,51 A justificativa
+inclui lesões multifocais (“skip lesions”) em 10% a 15% dos casos2 e lesões localizadas no canal (nível de certeza baixo).52–55
+Para AGC de origem endometrial, a investigação inicial deve priorizar o endométrio. 2,4,15,49 Em mulheres com 35 anos ou
+mais ou com fatores de risco para câncer de endométrio, a probabilidade de lesão endometrial é elevada, enquanto a incidência
+de lesão cervical é menor (nível de certeza baixo).45,56 Há forte associação entre AGC endometrial e lesões endometriais
+clinicamente significativas (nível de certeza baixo).45,47 Um estudo chinês mostrou que, em AGC endometrial, 90% eram lesões
+endometriais, 3,3% cervicais e 6,7% outras lesões (nível de certeza baixo). 47 Outro estudo mostrou 88,9% de concordância de
+AGC endometrial e sítio de lesão em mulheres com mais de 50 anos (nível de certeza baixo). 57 O teste de DNA-HPV oncogênico
+não exclui risco endometrial nem altera o cuidado inicial quando a origem é endometrial (nível de certeza baixo). 45,47
+A biópsia ambulatorial por Pipelle é alternativa à curetagem do endométrio ou histeroscopia, com amostra adequada,
+sensibilidade semelhante à curetagem, menor desconforto e menor custo (nível de certeza moderado).58 Suas limitações incluem:
+lesões focais, estenose cervical e atrofia, mas a ultrassonografia transvaginal aumenta sua sensibilidade para doença endometrial
+(nível de certeza moderado).59 A histeroscopia com biópsia dirigida tem sido recomendada como o padrão-ouro quando há lesão
+focal na ultrassonografia transvaginal.56
+A cureta de Novak pode ser utilizada como método alternativo para obtenção de amostra endometrial quando a Pipelle
+não estiver disponível, especialmente em contextos de restrição de insumos. Trata-se de método historicamente validado, com
+desempenho diagnóstico semelhante quanto à adequação da amostra endometrial (nível de certeza moderado). 60 No entanto,
+associa-se a maior desconforto e dispõe de menor volume de evidências contemporâneas e padronizadas em comparação à Pipelle
+(nível de certeza moderado).61
+Apesar das limitações da ultrassonografia transvaginal na detecção do câncer de endométrio, esse exame encontra-se
+amplamente disponível no país e é capaz de identificar espessamentos endometriais que justificam investigação adicional, por
+meio de biópsia dirigida por histeroscopia ou outros métodos. Ademais, possibilita a detecção de alterações anexiais
+potencialmente associadas a patologias que podem estar presentes em mulheres com citologia evidenciando atipias glandulares.
+Entretanto, considerando as limitações operacionais e de acesso a exames diagnósticos de média complexidade no Sistema
+Único de Saúde — incluindo ultrassonografia transvaginal, biópsia endometrial e histeroscopia —, recomenda-se que, nos casos
+em que a investigação da cavidade uterina não possa ser realizada de forma oportuna, seja priorizado o tratamento da doença
+cervical identificada, conforme as recomendações deste documento.
+
+(página 44)
+A investigação endometrial deverá ser realizada posteriormente, de forma programada, tão logo haja disponibilidade de
+recursos diagnósticos, especialmente em mulheres assintomáticas e sem sinais clínicos sugestivos de doença endometrial. Essa
+estratégia tem como objetivo reduzir atrasos no cuidado da doença cervical, sem prejuízo da avaliação integral da mulher.
+3.6 Todas as mulheres com citologia sugestiva de adenocarcinoma in situ (AIS) ou AGC-FN (na citologia reflexa
+ou em escovado endocervical) devem ser submetidas obrigatoriamente aos seguintes procedimentos: (1) colposcopia
+inicial para avaliação de possível diagnóstico de invasão, e (2) excisão tipo 3 com finalidade diagnóstica, para excluir a
+presença de adenocarcinoma endocervical, mesmo quando houver planejamento de histerectomia definitiva. A biópsia
+só deverá ser realizada durante a colposcopia nos casos de suspeita de invasão (recomendação forte – nível de certeza
+moderado a alto). Adaptada.1,2,4,15
+3.7 Na presença de invasão na biópsia, a mulher deverá ser encaminhada para unidade de referência terciária (ou
+centro oncológico) (declaração de boas práticas). Adaptada.1,2,4,15
+3.8 Quando o AIS é diagnosticado em peça de excisão realizada por outro motivo, deve-se considerar a excisão tipo
+3, em peça única, com finalidade diagnóstica e seguir as recomendações de tratamento do AIS (vide a adiante) (consenso
+de especialistas). Adaptada.1,2,4,15
+Quanto aos achados citológicos de AGC-FN e AIS, o risco de lesão glandular pré-invasiva ou invasiva é de
+aproximadamente 13% e 21%, respectivamente, valores substancialmente superiores aos observados em AGC-SOE(AGC) (2,9%
+a 5,2%) (nível de certeza muito baixo).34
+Diversas diretrizes recomendam fortemente a realização de excisão diagnóstica tipo 3 em mulheres com citologia
+sugestiva de AGC-FN ou AIS, mesmo quando a colposcopia e as biópsias iniciais são negativas, com o objetivo de excluir
+doença invasiva. Essa conduta é mantida inclusive quando há planejamento de histerectomia, devendo o procedimento excisional
+assegurar margens passíveis de adequada interpretação histopatológica. 2,49,62
+A colposcopia, embora útil, apresenta limitações importantes na avaliação de lesões glandulares, especialmente aquelas
+localizadas no canal endocervical.2,15 A presença de HPV 16/18 aumenta significativamente o risco de AIS ou adenocarcinoma;
+entretanto, sua ausência não afasta a necessidade de excisão diagnóstica, uma vez que casos HPV-negativos também podem estar
+associados a lesões glandulares significativas.2,15,51
+Adicionalmente, as lesões glandulares podem localizar-se profundamente no canal endocervical e apresentar
+multifocalidade em até 20% das pacientes, o que pode levar à subestimação da gravidade pelas biópsias dirigidas (nível de
+certeza muito baixo)34,63–65 Nesse contexto, a excisão diagnóstica é necessária para excluir invasão e avaliar possível
+multifocalidade.
+Por outro lado, condições benignas podem estar associadas à citologia AGC — como metaplasia tubária, adenose,
+hiperplasia microglandular, pólipos, inflamação, uso de DIU, alterações pós-radiação, mudanças reacionais pós-procedimento e
+artefatos de amostragem — devendo ser consideradas para evitar sobretratamento (nível de certeza baixo a moderado). 34,46
+3.9 A modalidade de procedimento excisional escolhida deve assegurar a obtenção de espécime adequado — peça
+única e íntegra, com margens passíveis de interpretação adequada — permitindo ao patologista avaliar as margens de
+excisão e evitando ou minimizando artefatos térmicos. Excisões eletrocirúrgicas ou por bisturi a frio são aceitáveis, desde
+que atendam a esses critérios. Excisões realizadas em dois tempos não são recomendadas, pois podem comprometer a
+avaliação das margens (recomendação forte – nível de certeza baixo a moderado). Adaptada.1,2,4,15
