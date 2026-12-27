@@ -467,6 +467,38 @@ S.falhaLer = false; clica(doc.querySelector('#temas-lista [data-tm-retry]')); aw
 await comeca(['ped']); segura({ get_meus_temas: 1 }); T.painel(); await espera(); S.segurar = {}; S.sai(); S.falhaLer = true; S.entra('u1'); await espera(20); await solta(0);
 confere(!$('dash-temas').innerHTML && !$('temas-lista').innerHTML, 'catálogo de outra sessão não aparece');
 
+grupo('MF-39 releitura vencida não mexe no catálogo');
+// Fixa ped, prende a gravação e uma leitura comum (painel ou Temas), falha a gravação e deixa a releitura passar dos 4 s.
+// S.presos: 0 = leitura comum, 1 = releitura vencida. O defeito só aparece na próxima resposta.
+const comCatalogo = (ids, foco) => { const r = S.temas(foco ? { foco } : {}); r.data.temas = r.data.temas.filter((t) => ids.includes(t.tema_id)); return r; };
+const MENOS = (id) => IDS.filter((i) => i !== id);
+async function vence(onde) {
+  await comeca(['ped']); segura({ set_meu_foco: 1, get_meus_temas: 2 }); await toca('cir');
+  if (onde === 'painel') T.painel(); else clica($('mnav-temas'));
+  await espera(); const grava = S.presos.shift(); S.tira('cir'); grava.solta(ERRO); await espera();
+  confere(S.presos.length === 2, onde + ': leitura comum e releitura presas', S.presos.map((x) => x.nome)); await avanca(4100);
+}
+for (const onde of ['painel', 'Temas']) {
+  for (const [nome, ids] of [['vazio', []], ['parcial', MENOS('ped')]]) {
+    await vence(onde); confere(/Não foi possível confirmar/.test(aviso()), onde + ', ' + nome + ': operação encerrada com aviso', aviso());
+    a = foto(); await solta(1, comCatalogo(ids)); confere(foto() === a, onde + ', ' + nome + ': a vencida não muda nada na hora');
+    await solta(0);
+    if (onde === 'painel') confere($('dash-temas').style.display !== 'none' && igual(painel(), N(['ped'])), 'painel, ' + nome + ': cartão e foco preservados', [$('dash-temas').style.display, painel()]);
+    else confere(igual(bloco(), N(['ped'])) && T.catalogo().length === 8 && on('ped'), 'Temas, ' + nome + ': lista e foco preservados', [bloco(), T.catalogo()]);
+  }
+}
+await vence('Temas'); let velha39 = comCatalogo(IDS), nova39 = comCatalogo(MENOS('pre')); await solta(1, velha39); await solta(0, nova39);
+confere(!T.catalogo().includes('pre') && T.catalogo().length === 7, 'catálogo antigo: tema retirado não volta', T.catalogo());
+await vence('painel'); await solta(1, { data: { acesso: false }, error: null }); await solta(0); confere(igual(painel(), N(['ped'])), 'vencida com acesso negado não esconde o cartão', painel());
+await vence('painel'); velha39 = S.presos[1]; S.segurar = { set_meu_foco: 1 }; await toca('dm'); velha39.solta(comCatalogo([])); await espera(); await solta(0);
+confere(igual(painel(), N(['ped', 'dm'])), 'com outra operação a caminho, a vencida não vale', painel());
+S.presos.filter((x) => x.nome === 'set_meu_foco').forEach((x) => x.solta()); await espera(); await abrePainel(); confere(igual(painel(), N(['ped', 'dm'])), 'e o painel seguinte mostra os dois', painel());
+await vence('painel'); velha39 = S.presos.splice(0); S.segurar = {}; S.sai(); S.fixa(['dm'], 'u2'); S.entra('u2'); await espera(20); await abrePainel(); await abreTemas(); a = foto();
+for (const x of velha39.reverse()) { x.solta(comCatalogo(['ped'], ['ped'])); await espera(); } await abrePainel();
+confere(igual(painel(), N(['dm'])) && T.catalogo().length === 8, 'nova sessão: nada da anterior aparece', [painel(), T.catalogo()]);
+await comeca(['ped']); segura({ set_meu_foco: 1, get_meus_temas: 2 }); await toca('cir'); T.painel(); await espera(); S.presos.shift().solta(ERRO); await espera(); S.fixa(['ped', 'cir']); await solta(1, comCatalogo(IDS, ['ped', 'cir'])); await solta(0, comCatalogo(MENOS('cir'), ['ped']));
+confere(igual(painel().slice().sort(), N(['ped', 'cir']).sort()), 'releitura dentro do prazo continua valendo para o catálogo', painel());
+
 // ── sequencias sorteadas, com semente fixa ────────────────────────────────────
 grupo('sorteio: ' + SORTEIOS + ' sequências');
 const sorte = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
