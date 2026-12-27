@@ -10,7 +10,7 @@
 <script src="/consent.js?v=4"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.222">
+<meta name="app-version" content="1.6.224">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -338,6 +338,22 @@ body.sim-active .app{max-width:1180px}
 .tm-fim{font-size:.78rem;color:var(--text3)}
 .tm-dest{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;font-size:.86rem;color:var(--text2)}
 .tm-dest span{flex:1;min-width:180px}
+.mf-pin{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;border:1px solid transparent;border-radius:10px;background:none;color:var(--text3);cursor:pointer;padding:0}
+.mf-pin:hover{color:var(--accent);border-color:var(--border2)}
+.mf-pin:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mf-pin[aria-pressed="true"]{color:var(--accent)}
+.mf-pin[aria-pressed="true"] svg{fill:currentColor}
+.mf-box{background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--accent);border-radius:12px;padding:.85rem 1rem .6rem;margin:1rem 0 .5rem}
+.mf-h{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.mf-it{display:flex;align-items:center;gap:.5rem;padding:.35rem 0;border-top:1px solid var(--border)}
+.mf-h + .mf-it{border-top:0}
+.mf-it .tm-txt{min-width:0}
+.mf-dica{font-size:.82rem;color:var(--text3);margin:.9rem 0 0}
+.mf-msg{font-size:.82rem;color:var(--gold,#fbbf24);margin:.5rem 0 0}
+.mf-msg:empty{display:none}
+#meu-foco-msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:.7rem 1rem;border-radius:10px;background:var(--bg3);border:1px solid var(--border2);box-shadow:0 10px 30px rgba(0,0,0,.45);color:var(--text)}
+.tm-row > .mf-pin{margin:-.4rem -.5rem -.4rem 0}
+@media(max-width:560px){.tm-row{position:relative}.tm-row .tm-txt.mf-esp{padding-right:44px}.tm-row > .mf-pin{position:absolute;top:.55rem;right:.6rem;margin:0}.tm-row .mf-esp + .tm-acts{flex-basis:100%}}
 .inep-ed.zero{color:var(--text3);opacity:.75}
 .perf-ult100{font-size:.68rem;color:var(--text3);margin-top:.45rem}
 .pl-link{background:none;border:none;padding:0;color:var(--text3);font-size:.72rem;text-decoration:underline;cursor:pointer}
@@ -1646,6 +1662,7 @@ html.entr-decidindo #s-login{display:none!important}
     <div style="font-family:var(--mono);font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.35rem">Resumo do tema</div>
     <h1 id="tema-nome"></h1>
     <div id="tema-meta" style="margin-top:.6rem;display:flex;gap:.4rem;flex-wrap:wrap"></div>
+    <div id="meu-foco-resumo" style="display:none;margin-top:.75rem"></div>
   </div>
   <div id="tema-foco" class="tema-foco" style="display:none"></div>
   <div id="tema-corpo" class="rd"></div>
@@ -1858,6 +1875,7 @@ html.entr-decidindo #s-login{display:none!important}
 
 
 <!-- HISTORY -->
+<p id="meu-foco-msg" class="mf-msg" role="status" aria-live="polite"></p>
 <!-- v1.6.188: TELA TEMAS (assinante e admin) — preenchida por abrirTemas -->
 <div id="s-temas" class="screen" style="padding-top:.5rem">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
@@ -1869,6 +1887,7 @@ html.entr-decidindo #s-login{display:none!important}
     <button class="btn" id="btn-temas-back" style="flex-shrink:0;padding:7px 12px;font-size:.82rem">&larr; Painel</button>
   </div>
   <div class="area-cards" id="temas-areas"></div>
+  <div id="meu-foco"></div>
   <div id="temas-lista"></div>
 </div>
 
@@ -2110,9 +2129,9 @@ html.entr-decidindo #s-login{display:none!important}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.222',
-  date: '2026-12-26',
-  notes: '1.6.222: Resumo de tema: resposta que chega atrasada nao aparece mais por cima do tema aberto depois, nem marca como lido um resumo que o aluno fechou antes de carregar. A abertura normal continua igual. | 1.6.220: O impresso entregue e o que foi pedido: exame do abdome nao traz o ultrassom, laboratorio nao traz a imagem, urina nao traz o ultrassom de vias urinarias, aferir a pressao nao traz a medida de casa e tomografia comum nao traz a angiotomografia. Exame recusado na fala (nao vou solicitar, sem ECG, em vez do preventivo) nao e mais entregue. | 1.6.219: A IA passa a saber o que o sistema ja respondeu: relato de achados, conduta registrada e impresso entregue entram no historico que ela le. A transcricao da tela de resultado mostra todas as falas, com o Chefe de estacao em rotulo proprio e os exames na posicao certa. | 1.6.218: Quem descreve a coleta com especulo, espatula ou escova e ouvido pelo Chefe da estacao. Antes a fala recebia Conduta registrada e a IA nao a via, e o Chefe pedia para repetir. Diagnostico e prescricao continuam registrados como conduta. | 1.6.217: A tag de publicidade recebe o endereco da pagina sem parametros proprios do simulador (consent.js v1.3). Banner, escolha de cookies e conversoes iguais. | 1.6.216: O link de acesso do e-mail so entra depois de um toque no botao Entrar, na tela Seu link de acesso. Antes a pagina entrava sozinha ao carregar, e um robo que abria o link derrubava a sessao do assinante. Quem ja esta logado na mesma conta abre direto. | 1.6.215: Mensagem de entrada nao concluida orienta quem esta em aba privada a abrir o simulador em uma aba normal. | 1.6.214: Erros de cadastro, login, link de nova senha e troca de senha agora em portugues, dizendo o que fazer (antes vinha o texto em ingles do servidor). Aviso de senha comum abaixo do campo de senha, mensagem do cadastro sempre visivel no celular e botao Criar conta travado durante o envio. | 1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  version: '1.6.224',
+  date: '2026-12-27',
+  notes: '1.6.224: Meu foco: a releitura que passa do prazo e descartada por inteiro. Antes ela ainda trocava o catalogo guardado, e o cartao do painel ou a lista de Temas podia sumir ou mostrar tema antigo na resposta seguinte. | 1.6.223: Meu foco: assinante e admin fixam ate 5 temas, que ficam no topo da tela Temas e no cartao Estudo por tema do painel. O marcador fica em cada tema da lista e no cabecalho do resumo. Vale o que o servidor confirmou, e ao sair ou trocar de conta nada fica na tela. Sem tema fixado o painel e o mesmo de antes; o periodo gratis nao ve nada novo. | 1.6.222: Resumo de tema: resposta que chega atrasada nao aparece mais por cima do tema aberto depois, nem marca como lido um resumo que o aluno fechou antes de carregar. A abertura normal continua igual. | 1.6.220: O impresso entregue e o que foi pedido: exame do abdome nao traz o ultrassom, laboratorio nao traz a imagem, urina nao traz o ultrassom de vias urinarias, aferir a pressao nao traz a medida de casa e tomografia comum nao traz a angiotomografia. Exame recusado na fala (nao vou solicitar, sem ECG, em vez do preventivo) nao e mais entregue. | 1.6.219: A IA passa a saber o que o sistema ja respondeu: relato de achados, conduta registrada e impresso entregue entram no historico que ela le. A transcricao da tela de resultado mostra todas as falas, com o Chefe de estacao em rotulo proprio e os exames na posicao certa. | 1.6.218: Quem descreve a coleta com especulo, espatula ou escova e ouvido pelo Chefe da estacao. Antes a fala recebia Conduta registrada e a IA nao a via, e o Chefe pedia para repetir. Diagnostico e prescricao continuam registrados como conduta. | 1.6.217: A tag de publicidade recebe o endereco da pagina sem parametros proprios do simulador (consent.js v1.3). Banner, escolha de cookies e conversoes iguais. | 1.6.216: O link de acesso do e-mail so entra depois de um toque no botao Entrar, na tela Seu link de acesso. Antes a pagina entrava sozinha ao carregar, e um robo que abria o link derrubava a sessao do assinante. Quem ja esta logado na mesma conta abre direto. | 1.6.215: Mensagem de entrada nao concluida orienta quem esta em aba privada a abrir o simulador em uma aba normal. | 1.6.214: Erros de cadastro, login, link de nova senha e troca de senha agora em portugues, dizendo o que fazer (antes vinha o texto em ingles do servidor). Aviso de senha comum abaixo do campo de senha, mensagem do cadastro sempre visivel no celular e botao Criar conta travado durante o envio. | 1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -2157,6 +2176,7 @@ function show(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
   document.getElementById(id).classList.add('active');
   document.body.classList.toggle('sim-active', id==='s-sim');   // v1.6.78: dirige o shell largo (desktop) e o full-height (mobile)
+  if(!_mfTela(id)) _mfAvisa('');   // aviso do Meu foco nunca entra na estacao
   document.body.setAttribute('data-screen', id);   // v1.6.82: expõe a tela ativa p/ o CSS de largura por tela (acervo/dashboard/histórico)
   if(id!=='s-sim' && typeof activateSimTab==='function'){ activateSimTab('chat'); }   // sai limpo (painel Instruções não persiste)
   if(id!=='s-sim'){ document.body.classList.remove('sim-reading'); if(typeof readInt!=='undefined' && readInt){ clearInterval(readInt); readInt = null; } }   // v1.6.102: sair do s-sim encerra a fase de leitura
@@ -2859,6 +2879,7 @@ async function logout(){
   // da estação (401 em tudo). A trava de sessão única é nossa (active_sessions).
   if(supabaseClient) await supabaseClient.auth.signOut({ scope: 'local' });
   currentUser = null; currentSession = null;
+  _temasSair();
   show('s-login');
 }
 
@@ -3014,6 +3035,7 @@ async function onLoginSuccess(){
   if(!currentUser) return;
   if(_loginHandled) return;
   _loginHandled = true;
+  _temasSair();   // sessao nova comeca limpa, mesmo que seja a mesma conta
   _voltaConcluida();   // v1.6.213
   if(window.__entrando) window.__entrando.mostrar();   // v1.6.212: se o login ainda esta na tela, vira Entrando ate o destino abrir
   if(window.location.hash && window.location.hash.indexOf('access_token') >= 0){
@@ -4250,6 +4272,8 @@ async function initAuth(){
     var prevUser = currentUser;
     currentSession = session;
     currentUser    = session ? session.user : null;
+    // Saiu, caiu ou trocou de conta por qualquer caminho. Renovar o token nao passa por aqui.
+    if(event === 'SIGNED_OUT' || (prevUser ? prevUser.id : null) !== (currentUser ? currentUser.id : null)) _temasSair();
     if(event === 'SIGNED_IN'){
       // O Supabase dispara SIGNED_IN em 3 cenários:
       //   1. Login real (queremos onLoginSuccess)
@@ -8921,6 +8945,7 @@ async function abrirTema(temaId, voltarPara, boxId){
   if(nm) nm.textContent = 'Carregando...';
   if(mt) mt.innerHTML = '';
   if(corpo) corpo.innerHTML = '';
+  if($('meu-foco-resumo')) $('meu-foco-resumo').style.display = 'none';
   var lst = document.getElementById('tema-estacoes');
   if(lst) lst.innerHTML = '';
   show('s-tema');
@@ -8940,6 +8965,8 @@ async function abrirTema(temaId, voltarPara, boxId){
     }
     _temaAtual = d;
     if(nm) nm.textContent = d.nome || '';
+    if(_temaAberto) _temaAberto.pronto = true;
+    _mfResumoAbrir();
     var feitas = 0, total = (d.estacoes||[]).length;
     (d.estacoes||[]).forEach(function(s){ if(s.feita) feitas++; });
     // v1.6.166: destaque dos trechos ligados aos itens perdidos + leitura por seções
@@ -9117,22 +9144,38 @@ window.assinarDoTema = assinarDoTema;   // v1.6.152 — onclick inline do cadead
 // So assinante e admin. O resumo continua liberando so depois da 1a estacao do tema:
 // Ler resumo so aparece com resumo_disponivel e desbloqueado, e o servidor decide.
 // Nunca mostrar o campo `escopo` (lista os diagnosticos e entrega as estacoes).
-var _temasDados = null, _temasOrdem = [], _temasArea = '', _temasTok = 0;
-var _dashTemasTok = 0, _dashTemaDest = null;
+var _temasCarregando = false, _temasDados = null, _temasOrdem = [], _temasArea = '', _temasTok = 0;
+var _dashTemasTok = 0, _dashTemaDest = null, _dashDados = null, _dashFoco = [], _dashHtml = '';
 var _TEMAS_AREAS = ['Clínica Médica','Cirurgia Geral','Ginecologia e Obstetrícia','Pediatria','Medicina de Família e Comunidade'];
 var _TEMAS_CURTO = { 'Clínica Médica':'Clínica', 'Cirurgia Geral':'Cirurgia', 'Ginecologia e Obstetrícia':'GO', 'Pediatria':'Pediatria', 'Medicina de Família e Comunidade':'MFC' };
 function _temasPode(){ var m = window.__accessMode; return m === 'subscriber' || m === 'admin'; }
 // v1.6.196: item Temas da barra inferior (celular), mesma regra do topo; chamada no show() e onde o __accessMode muda
 function _mnavTemasSync(){ var b = document.getElementById('mnav-temas'); if(b) b.style.display = _temasPode() ? '' : 'none'; }
 // null em qualquer falha ou acesso:false: quem chama mostra o erro ou esconde o cartao
-async function _temasBuscar(){
+// `op`: a operacao do Meu foco que pediu esta releitura, se houver
+async function _temasBuscar(op){
   try{
     if(!supabaseClient || !currentUser || !_temasPode()) return null;
+    _mfLigado();                                                     // garante o dono antes de marcar a saida desta leitura
+    var ini = { uid: _mfUid(), mf: _mf, op: op || null, n: ++_mfLeitura, ver: _mf.ver };
     var r = await supabaseClient.rpc('get_meus_temas');
+    if(_mfFora(ini)) return null;                                    // nao mexe em nada: nem no foco, nem no catalogo
     var d = (r && !r.error) ? r.data : null;
+    if(d) _mfLeu(d, ini);
     if(!d || d.acesso === false || !Array.isArray(d.temas)) return null;
-    return d.temas.filter(function(t){ return t && t.tema_id != null; });
+    // O catalogo tambem tem ordem: resposta mais velha que a ultima desta sessao devolve o catalogo mais novo (R-01)
+    if(_temasUlt.mf !== _mf || ini.n >= _temasUlt.n) _temasUlt = { mf: _mf, n: ini.n, temas: d.temas.filter(function(t){ return t && t.tema_id != null; }) };
+    return _temasUlt.temas;
   }catch(e){ return null; }
+}
+// Entrada ou saida da conta: nada de uma sessao fica para a seguinte. Pode ser chamada mais de uma vez.
+function _temasSair(){
+  _mfZera(null); _mfAvisa(''); _temasTok++; _dashTemasTok++; _temasCarregando = false;
+  _temaTok++;                              // resumo pedido por uma conta nao abre nem e marcado como lido na outra
+  _temasUlt = { mf: null, n: 0, temas: null };
+  _temasDados = null; _dashTemaDest = null; _dashDados = null; _dashHtml = ''; _dashFoco = []; _temaAberto = null; _temaAtual = null;
+  ['meu-foco', 'temas-lista', 'temas-resumo', 'meu-foco-resumo', 'dash-temas'].forEach(function(i){ var e = $(i); if(e) e.innerHTML = ''; });
+  if($('dash-temas')) $('dash-temas').style.display = 'none';
 }
 function _temaEstado(t){ return !t.resumo_disponivel ? 'sem' : (!t.desbloqueado ? 'bloq' : (t.resumo_lido ? 'lido' : 'ler')); }
 function _temaPct(t){ var m = Number(t.media); return (t.media == null || t.media === '' || !isFinite(m)) ? null : Math.round(m); }
@@ -9142,17 +9185,157 @@ function _temasConta(temas){
   return { treinados: tr, para_ler: pl,
     linha: tr + ' de ' + temas.length + ' temas treinados · ' + pl + (pl === 1 ? ' resumo' : ' resumos') + ' para ler' };
 }
+// ── Meu foco: ate 5 temas fixados (set_meu_foco) ─────────────────────────────
+// O estado mora AQUI, nunca no objeto do tema: `conf` e o que o servidor confirmou, `pend` e o unico toque a caminho.
+// Pertence a uma conta (uid): outra conta, saida ou falta do campo foco_em na resposta apagam tudo.
+// Cada sessao tem o seu objeto _mf: comparar com ele diz se uma resposta ainda e desta sessao, mesmo na mesma conta.
+// Resumo, lista e painel sao desenhados daqui: mudou o estado, _mfPinta() redesenha os tres.
+// Prazos: gravar + reler nunca prendem os marcadores por mais de 12 s.
+var _MF_MAX = 5, _MF_GRAVA = 8000, _MF_RELE = 4000;
+var _mf = { uid: null, sup: false, conf: {}, pend: null, ver: 0, lido: 0 }, _mfLeitura = 0, _mfAvisoT = null, _temasUlt = { mf: null, n: 0, temas: null };
+var _MF_IC = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>';
+function _mfUid(){ return currentUser && currentUser.id ? String(currentUser.id) : null; }
+// `lido` alem da ultima leitura pedida: nenhuma leitura que ja saiu volta a valer
+function _mfZera(uid){ _mf = { uid: uid, sup: false, conf: {}, pend: null, ver: _mf.ver + 1, lido: _mfLeitura + 1 }; }
+function _mfLigado(){ var u = _mfUid(); if(_mf.uid !== u) _mfZera(u); return !!u && _mf.sup && _temasPode(); }
+// Resposta de outra sessao, ou releitura cuja operacao ja acabou (prazo vencido): vale para o foco e para o catalogo (P116-01)
+function _mfFora(ini){ return ini.mf !== _mf || ini.uid !== _mfUid() || !!(ini.op && ini.op !== _mf.pend); }
+// Toda leitura de get_meus_temas passa por aqui. `ini` = { uid, mf, op, n, ver } de quando ela saiu.
+// Nao vale: a que esta fora (_mfFora); a que saiu antes de uma gravacao; a mais velha.
+// Vale para ligar, para desligar e para trocar a lista.
+function _mfLeu(d, ini){
+  if(_mfFora(ini) || ini.ver !== _mf.ver || ini.n < _mf.lido) return;
+  _mf.lido = ini.n;
+  var antes = JSON.stringify([_mf.sup, _mf.conf]);
+  var tem = !!d && d.acesso !== false && d.catalogo_completo === true && Array.isArray(d.temas) && d.temas.some(function(t){ return t && 'foco_em' in t; });
+  if(!tem){ _mf.sup = false; _mf.conf = {}; }                        // banco sem o recurso, ou assinatura vencida
+  else {
+    _mf.sup = true; _mf.conf = {};
+    d.temas.forEach(function(t){ if(t && t.foco_em) _mf.conf[String(t.tema_id)] = String(t.foco_em); });
+  }
+  if(JSON.stringify([_mf.sup, _mf.conf]) !== antes) _mfPinta();
+}
+// Ha vaga para este tema, contando so o confirmado?
+function _mfVaga(id){ return Object.keys(_mf.conf).filter(function(k){ return k !== id; }).length < _MF_MAX; }
+// Fixado na tela: o confirmado, com o toque a caminho por cima. Inclusao sem vaga nao aparece antes do servidor.
+function _mfOn(id){ id = String(id); var p = _mf.pend; return p && p.id === id && (!p.fixar || _mfVaga(id)) ? p.fixar : !!_mf.conf[id]; }
+function _mfLista(temas){
+  if(!_mfLigado()) return [];
+  var k = function(t){ return _mf.conf[String(t.tema_id)] || '9'; };   // o que esta a caminho vai para o fim
+  return (temas || []).filter(function(t){ return _mfOn(t.tema_id); }).sort(function(a, b){ return k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0; });
+}
+function _mfErro(e){ return e === 'limite' ? 'Você já tem 5 temas no foco. Tire um para incluir este.' : e === 'sem_acesso' ? 'O Meu foco é do plano completo.' : e === 'salvo' ? 'Tema salvo, mas a lista não atualizou. Abra Temas de novo.' : e === 'duvida' ? 'Não foi possível confirmar. Abra Temas de novo para conferir.' : 'Não foi possível salvar. Tente de novo.'; }
+function _mfPin(t, attr){ var on = _mfOn(t.tema_id), oc = !!_mf.pend; return '<button type="button" class="mf-pin" ' + attr + ' aria-pressed="' + on + '"' + (oc ? ' aria-disabled="true"' : '') + ' aria-label="' + (on ? 'Tirar do foco: ' : 'Fixar no foco: ') + esc(t.nome || '').replace(/"/g, '&quot;') + '" title="' + (on ? 'Tirar do foco' : 'Fixar no foco') + '">' + _MF_IC + '</button>'; }
+// Redesenha lista, resumo e painel, sempre a partir do estado. Nada guarda referencia a tema antigo.
+function _mfPinta(){
+  if(_temasDados && !_temasCarregando) _mfTemas();
+  _mfResumo();
+  _dashPinta();
+}
+// Espera no maximo `ms`; falha e demora viram null. A resposta tardia nao mexe em nada.
+function _mfPrazo(p, ms){
+  return new Promise(function(ok){
+    var T = setTimeout(function(){ ok(null); }, ms), fim = function(v){ clearTimeout(T); ok(v || null); };
+    Promise.resolve(p).then(fim, function(){ fim(null); });
+  });
+}
+// Uma alteracao por vez. Muda na hora quando ha vaga; com 5, quem decide e o servidor.
+async function _mfMudar(id, origem){
+  id = String(id);
+  if(!_mfLigado() || _mf.pend) return;
+  var uid = _mf.uid, fixar = !_mf.conf[id], op = _mf.pend = { id: id, fixar: fixar };
+  var minha = function(){                                            // saiu, trocou de conta ou ja acabou: nada a fazer
+    if(_mf.pend !== op) return false;
+    if(_mfUid() !== uid){ _mfZera(null); return false; }             // nunca deixa uma operacao presa
+    return true;
+  };
+  _mf.ver++;
+  _mfAvisa(''); _mfPinta();
+  var r = await _mfPrazo(supabaseClient.rpc('set_meu_foco', { p_tema_id: id, p_fixar: fixar }), _MF_GRAVA);
+  if(!minha()) return;
+  _mf.ver++;
+  var d = r && !r.error ? r.data : null, erro = d ? (d.ok === true ? '' : (d.erro || 'falha')) : 'falha', certo = true;
+  if(erro === 'sem_acesso') _mfDesliga();
+  else if(!erro && _mf.sup && (!fixar || _mfVaga(id))){ if(fixar) _mf.conf[id] = new Date().toISOString(); else delete _mf.conf[id]; }
+  else {
+    // recusa, falha, 5 que viraram vaga ou recurso desligado no meio: vale o que o servidor tem agora
+    var antes = _mfLeitura;
+    await _mfPrazo(_temasBuscar(op), _MF_RELE);
+    if(!minha()) return;
+    certo = _mf.lido > antes;                                        // a releitura chegou e valeu?
+    if(erro === 'falha' && certo && _mf.sup && !!_mf.conf[id] === fixar) erro = '';   // tinha gravado, so a resposta se perdeu
+    else if(erro === 'falha' && !certo) erro = 'duvida';
+  }
+  _mf.pend = null;
+  _mfPinta();
+  if(erro || !certo) _mfAvisa(_mfErro(erro || 'salvo'));
+  if(erro) return;
+  var det = { tema_id: id, acao: fixar ? 'fixar' : 'tirar', origem: origem };
+  if(certo && _mf.sup) det.total = Object.keys(_mf.conf).length;     // sem confirmacao, o total nao e registrado
+  logUxResumo('tema_foco', null, det);
+}
+// Acesso perdido: so uma leitura pedida depois daqui religa
+function _mfDesliga(){ _mf.sup = false; _mf.conf = {}; _mf.lido = _mfLeitura + 1; }
+function _mfSub(t){ var tot = parseInt(t.estacoes, 10) || 0, p = _temaPct(t); return (parseInt(t.estacoes_feitas, 10) || 0) + ' de ' + tot + (tot === 1 ? ' estação' : ' estações') + (p != null ? ' · média ' + p + '%' : ''); }
+// Uma acao por tema: ler o resumo liberado; senao treinar; senao rever
+function _mfAcao(t){ var e = _temaEstado(t); return e === 'ler' ? { acao: 'ler', txt: 'Ler' } : (t.proxima && t.proxima.id != null) ? { acao: 'treinar', txt: 'Treinar' } : e === 'lido' ? { acao: 'rever', txt: 'Rever' } : null; }
+function _mfBotao(t, attrs, est){ var a = _mfAcao(t); return a ? '<button type="button" class="btn" style="' + est + ';flex-shrink:0" ' + attrs(a.acao) + '>' + a.txt + '</button>' : '<span class="tm-fim">Você já fez todas</span>'; }
+function _mfBloco(){
+  var el = $('meu-foco'); if(!el) return;
+  if(!_mfLigado()){ el.innerHTML = ''; return; }
+  var l = _mfLista(_temasDados);
+  if(!l.length){ el.innerHTML = '<p class="mf-dica">Fixe até 5 temas para deixar no topo.</p>'; return; }
+  el.innerHTML = '<div class="mf-box"><div class="mf-h">Meu foco &middot; ' + l.length + ' de ' + _MF_MAX + '</div>' + l.map(function(t){
+    var i = _temasDados.indexOf(t);
+    return '<div class="mf-it"><div class="tm-txt"><div class="tm-nm">' + esc(t.nome || '') + '</div><div class="tm-sub" style="margin-bottom:0">' + _mfSub(t) + '</div></div>'
+      + _mfBotao(t, function(a){ return 'data-tm-i="' + i + '" data-tm-acao="' + a + '"'; }, 'padding:.45rem .9rem;font-size:.82rem')
+      + _mfPin(t, 'data-mf-i="' + i + '" data-mf-onde="bloco"') + '</div>';
+  }).join('') + '</div>';
+}
+// A linha tocada nao pula e o foco do teclado fica nela
+function _mfTemas(){
+  var at = document.activeElement, i = at && at.getAttribute ? at.getAttribute('data-mf-i') : null, onde = i != null ? at.getAttribute('data-mf-onde') : null;
+  var y = i != null ? at.getBoundingClientRect().top : null;
+  renderTemas();
+  if(i == null) return;
+  var n = document.querySelector('#s-temas [data-mf-i="' + i + '"][data-mf-onde="' + onde + '"]') || document.querySelector('#s-temas [data-mf-i="' + i + '"]');
+  if(!n) return;
+  if(onde === 'lista') window.scrollBy(0, n.getBoundingClientRect().top - y);
+  try{ n.focus({ preventScroll: true }); }catch(e){}
+}
+// Aviso curto, visivel de qualquer ponto da tela; some sozinho, e na hora ao sair das tres telas (show)
+function _mfTela(id){ return id === 's-temas' || id === 's-tema' || id === 's-dashboard'; }
+function _mfAvisa(m){ var el = $('meu-foco-msg'); if(!el) return; clearTimeout(_mfAvisoT); if(m && !_mfTela(document.body.getAttribute('data-screen'))) m = ''; el.textContent = m || ''; if(m) _mfAvisoT = setTimeout(function(){ el.textContent = ''; }, 5000); }
+// Botao no cabecalho do resumo: vale para o tema aberto (_temaAberto) e so depois que o texto dele chegou
+function _mfResumo(){
+  var el = $('meu-foco-resumo'); if(!el) return;
+  var id = _temaAberto && _temaAberto.pronto ? String(_temaAberto.tema_id) : null;
+  if(!id || !_mfLigado()){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  var on = _mfOn(id), tinha = document.activeElement && document.activeElement.id === 'meu-foco-btn';
+  el.innerHTML = '<button type="button" class="btn" id="meu-foco-btn" aria-pressed="' + on + '"' + (_mf.pend ? ' aria-disabled="true"' : '') + ' style="min-height:44px;font-size:.84rem' + (on ? ';color:var(--accent);border-color:rgba(0,201,255,.4)' : '') + '">' + (on ? _MF_IC.replace('fill="none"', 'fill="currentColor"') : _MF_IC) + (on ? 'No meu foco' : 'Fixar no foco') + '</button>';
+  el.style.display = '';
+  if(tinha) try{ $('meu-foco-btn').focus({ preventScroll: true }); }catch(e){}
+}
+async function _mfResumoAbrir(){
+  if(!_temasPode()) return;
+  if(!_mfLigado()){ var ab = _temaAberto; await _temasBuscar(); if(ab !== _temaAberto) return; }
+  _mfResumo();
+}
 async function abrirTemas(modo){
   if(!_temasPode()){ show('s-dashboard'); if(window.renderDashboard) renderDashboard(); return; }
   var lista = $('temas-lista'), res = $('temas-resumo'), ar = $('temas-areas');
   show('s-temas');
   window.scrollTo(0,0);
   var tok = ++_temasTok;
+  _temasCarregando = true;
   if(lista) lista.innerHTML = '<div style="color:var(--text3);font-size:.85rem">Carregando temas...</div>';
   if(res) res.textContent = '';
   if(ar) ar.innerHTML = '';
+  if($('meu-foco')) $('meu-foco').innerHTML = '';
+  _mfAvisa('');
   var temas = await _temasBuscar();
   if(tok !== _temasTok) return;
+  _temasCarregando = false;
   _temasDados = temas;
   try{
     if(!temas) throw new Error('sem dados');
@@ -9182,6 +9365,7 @@ function renderTemas(){
         return '<button type="button" class="area-card' + (a === _temasArea ? ' active' : '') + '" data-tm-area="' + i + '" title="' + esc(a) + '" aria-label="' + esc(a) + '">' + esc(_TEMAS_CURTO[a] || a) + '</button>';
       }).join('');
   areaAtivaVisivel(ar);
+  _mfBloco();
   if(!lista) return;
   if(!temas.length){ lista.innerHTML = '<div style="color:var(--text2);font-size:.85rem">Nenhum tema disponível.</div>'; return; }
   lista.innerHTML = _temasOrdem.filter(function(a){ return !_temasArea || a === _temasArea; }).map(function(a){
@@ -9205,8 +9389,9 @@ function _temaLinha(t){
   var acts = est === 'ler' ? ((t.proxima && t.proxima.id != null) ? '' : treinar) + bt('ler', 'Ler resumo', true)
     : est === 'lido' ? treinar + '<button type="button" class="tm-link" data-tm-i="' + i + '" data-tm-acao="rever">Rever resumo</button>'
     : treinar;
-  return '<div class="tm-row"><div class="tm-txt"><div class="tm-nm">' + esc(t.nome || '') + '</div>'
-    + '<div class="tm-sub">' + sub + '</div>' + tag + '</div><div class="tm-acts">' + acts + '</div></div>';
+  var pin = _mfLigado() ? _mfPin(t, 'data-mf-i="' + i + '" data-mf-onde="lista"') : '';
+  return '<div class="tm-row"><div class="tm-txt' + (pin ? ' mf-esp' : '') + '"><div class="tm-nm">' + esc(t.nome || '') + '</div>'
+    + '<div class="tm-sub">' + sub + '</div>' + tag + '</div><div class="tm-acts">' + acts + '</div>' + pin + '</div>';
 }
 // origem: 'temas' (tela) ou 'dash' (destaque do painel)
 function _temaAcao(t, acao, origem){
@@ -9228,7 +9413,7 @@ async function carregarDashTemas(){
   var box = $('dash-temas');
   if(!box) return;
   var tok = ++_dashTemasTok;
-  var esconder = function(){ box.style.display = 'none'; box.innerHTML = ''; _dashTemaDest = null; };
+  var esconder = function(){ box.style.display = 'none'; box.innerHTML = ''; _dashTemaDest = null; _dashDados = null; _dashHtml = ''; };
   try{
     if(!_temasPode()){ esconder(); return; }
     var temas = await _temasBuscar();
@@ -9241,28 +9426,53 @@ async function carregarDashTemas(){
       if(!dest || (p != null && (destPct == null || p < destPct))){ dest = t; destPct = p; }
     });
     _dashTemaDest = dest;
+    _dashDados = { temas: temas, pct: destPct };
+    _dashHtml = '';
+    _dashPinta();
+    box.style.display = '';
+  }catch(e){ esconder(); }
+}
+// Desenha o cartao a partir do que ja chegou. Sem foco, e o cartao de sempre. Chamada tambem quando o foco muda.
+function _dashPinta(){
+    var box = $('dash-temas');
+    if(!box || !_dashDados) return;
+    var temas = _dashDados.temas, dest = _dashTemaDest, destPct = _dashDados.pct;
+    _dashFoco = _mfLista(temas);
     var min = dest ? (parseInt(dest.leitura_min, 10) || 5) : 0;
-    box.innerHTML = '<div class="mural-card-h"><span class="dot"></span>Estudo por tema</div>'
+    var h = '<div class="mural-card-h"><span class="dot"></span>Estudo por tema</div>'
       + '<div style="font-size:.86rem;color:var(--text2)">' + esc(_temasConta(temas).linha) + '</div>'
-      + (dest ? '<div class="tm-dest"><span>'
+      + (_dashFoco.length ? '<div class="mf-h" style="margin-top:.7rem">Meu foco &middot; ' + _dashFoco.length + ' de ' + _MF_MAX + '</div>' + _dashFoco.map(function(t, i){
+          return '<div class="mf-it"><div class="tm-txt"><div class="tm-nm" style="font-size:.86rem">' + esc(t.nome || '') + '</div></div>' + _mfBotao(t, function(a){ return 'data-dmf-i="' + i + '" data-dmf-id="' + esc(String(t.tema_id)) + '" data-dmf-acao="' + a + '"'; }, 'padding:.4rem .8rem;font-size:.8rem;min-height:44px') + '</div>';
+        }).join('') : dest ? '<div class="tm-dest"><span>'
           + (destPct != null ? 'Você tirou ' + destPct + '% em ' + esc(dest.nome || '') + '. O resumo leva ' + min + ' min.'
                              : 'O resumo de ' + esc(dest.nome || '') + ' está liberado. Leva ' + min + ' min.')
           + '</span><button type="button" class="btn btn-p" style="padding:.45rem .9rem;font-size:.82rem" data-dtm-ler="1">Ler resumo</button></div>' : '');
-    box.style.display = '';
-  }catch(e){ esconder(); }
+    if(h === _dashHtml) return;                                      // nada mudou: nao mexe no foco do teclado
+    var at = document.activeElement, id = at && box.contains(at) && at.getAttribute('data-dmf-id');
+    box.innerHTML = _dashHtml = h;
+    if(id) _dashFoco.forEach(function(t, i){ if(String(t.tema_id) === id) try{ box.querySelector('[data-dmf-i="' + i + '"]').focus({ preventScroll: true }); }catch(e){} });
 }
 // Delegacao com guarda (sem onclick inline, nada novo em window)
 (function(){
   var tela = $('s-temas');
   if(tela) tela.addEventListener('click', function(ev){
     try{
-      var b = ev.target && ev.target.closest ? ev.target.closest('[data-tm-area],[data-tm-acao],[data-tm-retry]') : null;
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-tm-area],[data-tm-acao],[data-tm-retry],[data-mf-i]') : null;
       if(!b) return;
+      if(b.hasAttribute('data-mf-i')){
+        var tf = _temasDados ? _temasDados[parseInt(b.getAttribute('data-mf-i'), 10)] : null;
+        if(tf) _mfMudar(tf.tema_id, 'temas');
+        return;
+      }
       if(b.hasAttribute('data-tm-retry')){ abrirTemas(); return; }
       if(b.hasAttribute('data-tm-area')){ _temasArea = _temasOrdem[parseInt(b.getAttribute('data-tm-area'), 10)] || ''; renderTemas(); return; }
       var t = _temasDados ? _temasDados[parseInt(b.getAttribute('data-tm-i'), 10)] : null;
       if(t) _temaAcao(t, b.getAttribute('data-tm-acao'), 'temas');
     }catch(e){}
+  });
+  var mr = $('meu-foco-resumo');
+  if(mr) mr.addEventListener('click', function(ev){
+    try{ if(ev.target.closest('#meu-foco-btn') && _temaAberto && _temaAberto.pronto) _mfMudar(_temaAberto.tema_id, 'resumo'); }catch(e){}
   });
   var bk = $('btn-temas-back');
   if(bk) bk.addEventListener('click', function(){ show('s-dashboard'); if(window.renderDashboard) renderDashboard(); });
@@ -9270,6 +9480,13 @@ async function carregarDashTemas(){
   if(dc) dc.addEventListener('click', function(ev){
     try{
       var ler = ev.target && ev.target.closest ? ev.target.closest('[data-dtm-ler]') : null;
+      var bf = ev.target && ev.target.closest ? ev.target.closest('[data-dmf-i]') : null;
+      if(bf){
+        var td = _dashFoco[parseInt(bf.getAttribute('data-dmf-i'), 10)];
+        logUx('dash_click', { alvo: 'meu_foco', modo: window.__accessMode || null });
+        if(td) _temaAcao(td, bf.getAttribute('data-dmf-acao'), 'dash');
+        return;
+      }
       if(ler && _dashTemaDest){
         logUx('dash_click', { alvo: 'tema_ler', modo: window.__accessMode || null });
         _temaAcao(_dashTemaDest, 'ler', 'dash');
