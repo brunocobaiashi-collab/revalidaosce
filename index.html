@@ -190,7 +190,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 1.5rem;
 /* ── STATS ── */
 .stats-bar{border-top:1px solid var(--border);border-bottom:1px solid var(--border);
   background:var(--bg2);padding:2.5rem 0}
-.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;text-align:center}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;text-align:center}
 .stat-n{font-family:var(--serif);font-size:2.5rem;color:var(--accent)}
 .stat-l{font-size:.82rem;color:var(--text2);margin-top:.25rem}
 
@@ -310,7 +310,7 @@ footer{background:var(--bg2);border-top:1px solid var(--border);padding:2.5rem 0
   .hero-grid,.solucao-split,.dores-grid{grid-template-columns:1fr}
   .hero-mockup{display:none}
   .stats-bar{padding:1rem 0}
-  .stats-grid{gap:.6rem}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:.9rem .6rem}
   .stat-n{font-size:1.75rem;line-height:1.2}
   .stat-l{font-size:.7rem;line-height:1.3}
   .hero-btns{flex-direction:column}
@@ -738,10 +738,11 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
 <div class="stats-bar">
   <div class="container">
     <div class="stats-grid">
-      <!-- piso de 16/11/2026; banco em 17/12/2026: 299 ativas = 106 INEP + 193 curadoria -->
-      <div><div class="stat-n" data-count="270" data-suffix="+">0</div><div class="stat-l">Estações no banco</div></div>
+      <!-- piso de 27/12/2026; banco em 27/12/2026: 305 ativas = 107 INEP + 198 curadoria; 35 resumos de tema ativos -->
+      <div><div class="stat-n" data-count="300" data-suffix="+">0</div><div class="stat-l">Estações no banco</div></div>
       <div><div class="stat-n" data-count="100" data-suffix="+">0</div><div class="stat-l">Estações oficiais do INEP</div></div>
       <div><div class="stat-n" data-count="10">0</div><div class="stat-l">Edições oficiais, de 2020 a 2025/2</div></div>
+      <div><div class="stat-n" data-count="35">0</div><div class="stat-l">Resumos de tema</div></div>
     </div>
   </div>
 </div>
@@ -899,7 +900,7 @@ nav.footer-links{position:static;padding:0;background:none;backdrop-filter:none;
           <div class="preco-features">
           <div class="preco-feat"><span class="preco-feat-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Acesso ilimitado a todas as estações</div>
           <div class="preco-feat"><span class="preco-feat-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Mais de 100 estações das provas oficiais do INEP (2020 a 2025)</div>
-          <div class="preco-feat"><span class="preco-feat-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Mais de 170 estações criadas pela curadoria médica do RevalidaOSCE</div>
+          <div class="preco-feat"><span class="preco-feat-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Mais de 190 estações criadas pela curadoria médica do RevalidaOSCE</div>
           <div class="preco-feat"><span class="preco-feat-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Modo Maratona, com várias estações em sequência</div>
           <div class="preco-feat"><span class="preco-feat-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> <span><strong>Desempenho, Sua semana e resumos por tema</strong></span></div>
           <div class="preco-feat"><span class="preco-feat-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Cancele quando quiser</div>

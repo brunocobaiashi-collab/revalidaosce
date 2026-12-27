@@ -9,9 +9,13 @@
 // - Vitrine (index.html, planos.html) usa piso: "mais de N", N = piso do JSON.
 // - Número exato só no FAQ e no Quem somos, sempre com a data (mês e ano).
 // - Preço mensal único em todas as páginas.
+// - Resumos de tema (27/12/2026): o número é exato e igual ao "resumos" do JSON, no
+//   contador da landing (sem "+") e em qualquer "N resumos" das páginas.
 // - Número de quem refaz estação (landing): os quatro números e o mês do JSON (17/12/2026).
 
-export const ANTIGOS = [74, 177, 251, 236, 161];
+// 27/12/2026: os pisos subiram (270/170 → 300/190) e os exatos de novembro (281/103/178)
+// saíram do FAQ e do Quem somos; entram aqui para não voltarem.
+export const ANTIGOS = [74, 177, 251, 236, 161, 270, 170, 281, 103, 178];
 // "PEP oficial": o PEP das estações de curadoria não é oficial (Bruno, 17/11/2026).
 export const FRASES_PROIBIDAS = ['banco completo', 'todas as estacoes do inep', 'pep oficial'];
 export const VITRINE = ['index.html', 'planos.html'];
@@ -209,6 +213,26 @@ export function verificar(paginas, cfg) {
         const suf = /data-suffix="([^"]*)"/.exec(m[1]);
         if (!dc || +dc[1] !== cfg.piso_total) err(`data-count do contador = ${dc ? dc[1] : 'ausente'}, esperado ${cfg.piso_total}`);
         if (!suf || suf[1] !== '+') err('contador sem data-suffix="+" (piso tem de aparecer como "N+")');
+      }
+    }
+
+    // 3a. Resumos de tema (27/12/2026). O contador da landing, quando existe, traz o número
+    // exato do JSON e não leva "+": resumo não é piso. Contador ausente não reprova.
+    if (nome === 'index.html') {
+      const mr = /<div class="stat-n"([^>]*)>[^<]*<\/div>\s*<div class="stat-l">\s*Resumos de tema/.exec(a.semComentario.normalize('NFC'));
+      if (mr) {
+        const dc = /data-count="(\d+)"/.exec(mr[1]);
+        if (cfg.resumos == null) err('contador "Resumos de tema" na página, mas o JSON não tem "resumos"');
+        else if (!dc || +dc[1] !== cfg.resumos) err(`data-count do contador de resumos = ${dc ? dc[1] : 'ausente'}, esperado ${cfg.resumos}`);
+        if (/data-suffix=/.test(mr[1])) err('contador de resumos com data-suffix (o número de resumos é exato, sem "+")');
+      }
+    }
+    // "N resumos" em qualquer página da vitrine, do FAQ ou do Quem somos é o número do JSON.
+    if (ehVitrine || ehExato) {
+      const reRes = /\b(\d{2,4})\s+resumos\b/g;
+      let r;
+      while ((r = reRes.exec(a.publico))) {
+        if (+r[1] !== cfg.resumos) err(`${r[1]} resumos diferente do JSON (${cfg.resumos ?? 'sem "resumos"'}): "…${a.publico.slice(Math.max(0, r.index - 30), r.index + r[0].length + 30)}…"`);
       }
     }
 
