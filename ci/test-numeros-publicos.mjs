@@ -6,7 +6,8 @@
 // frase proibida (com e sem acento, qualquer caixa); contador fora do piso;
 // piso errado; exato na vitrine; preço diferente; FAQ com exato sem data, com
 // número fora do JSON, com JSON-LD inválido ou divergente; número de quem refaz estação
-// trocado ou sem o mês (17/12/2026). E os casos bons passam.
+// trocado ou sem o mês (17/12/2026); piso e exato aposentados em 27/12/2026 (270/170 e
+// 281/103/178); contador e texto de resumos fora do JSON. E os casos bons passam.
 
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -23,14 +24,15 @@ const INDEX_ANTIGO = `
 <div class="preco-feat"><span class="preco-feat-check"></span> 177 estações criadas pela curadoria médica do RevalidaOSCE</div>
 <p>Tudo isso por R$ 197/mês</p>`;
 
-const CONTADOR_OK = '<div><div class="stat-n" data-count="270" data-suffix="+">0</div><div class="stat-l">Estações no banco</div></div>';
+const CONTADOR_OK = '<div><div class="stat-n" data-count="300" data-suffix="+">0</div><div class="stat-l">Estações no banco</div></div>';
 const INDEX_BOM = `${CONTADOR_OK}
 <div>Mais de 100 estações das provas oficiais do INEP, nas 5 áreas.</div>
-<div>São mais de 170 estações criadas pela curadoria médica do RevalidaOSCE, somadas a mais de 100 das provas oficiais do INEP — mais de 270 no total.</div>
+<div>São mais de 190 estações criadas pela curadoria médica do RevalidaOSCE, somadas a mais de 100 das provas oficiais do INEP — mais de 300 no total.</div>
 <p>Sem cartão · ou assine por R$ 197/mês. Assinatura mensal R$ 197.</p>
 <p>Teste grátis com 3 estações.</p>`;
 
-const FRASE_EXATA = '281 estações no total (103 das provas oficiais do INEP e 178 de curadoria), números de novembro de 2026';
+const FRASE_EXATA = '305 estações no total (107 das provas oficiais do INEP e 198 de curadoria), números de dezembro de 2026';
+const CONTADOR_RESUMOS = '<div><div class="stat-n" data-count="35">0</div><div class="stat-l">Resumos de tema</div></div>';
 function faq(visivel, ld) {
   const json = ld ?? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
     { '@type': 'Question', name: 'Quantas estações há?', acceptedAnswer: { '@type': 'Answer', text: visivel } }] });
@@ -74,22 +76,39 @@ export function autoteste(cfg, { silencioso = false } = {}) {
     '<p>Nas estações das provas oficiais do INEP, formato, tempo, impressos e PEP seguem as provas. Não inventamos regra de prova.</p>' +
     '<p>As estações das provas oficiais do INEP seguem o caderno e o PEP publicados pelo INEP.</p>'), false);
   caso('frase proibida em meta reprova', pg('quem-somos.html', '<meta name="description" content="banco completo INEP">'), true, ['banco completo']);
-  caso('contador 260 reprova', pg('index.html', INDEX_BOM.replace('data-count="270"', 'data-count="260"')), true, ['data-count do contador = 260']);
+  caso('contador 260 reprova', pg('index.html', INDEX_BOM.replace('data-count="300"', 'data-count="260"')), true, ['data-count do contador = 260']);
   caso('contador sem sufixo reprova', pg('index.html', INDEX_BOM.replace(' data-suffix="+"', '')), true, ['data-suffix']);
   caso('contador ausente reprova', pg('index.html', INDEX_BOM.replace(CONTADOR_OK, '')), true, ['não encontrado']);
   caso('piso errado reprova', pg('planos.html', '<li>Mais de 250 estações das provas oficiais do INEP</li>'), true, ['"mais de 250"']);
-  caso('exato na vitrine reprova', pg('planos.html', '<li>103 estações das provas oficiais do INEP</li>'), true, ['número exato 103']);
+  caso('exato na vitrine reprova', pg('planos.html', '<li>107 estações das provas oficiais do INEP</li>'), true, ['número exato 107']);
   caso('preço diferente reprova', pg('faq.html', faq('Custa R$ 97/mês.')), true, ['R$ 97']);
   caso('preço em tags (R$<sup>) diferente reprova', pg('planos.html', '<div><sup>R$</sup>187<span>/mês</span></div>'), true, ['R$ 187']);
   caso('FAQ com exato e data aprova', pg('faq.html', faq(`São ${FRASE_EXATA}.`)), false);
-  caso('FAQ com exato sem data reprova', pg('faq.html', faq('São 281 estações no total (103 das provas oficiais do INEP e 178 de curadoria).')), true, ['sem a data']);
-  caso('FAQ com número fora do JSON reprova', pg('faq.html', faq(`São ${FRASE_EXATA.replace('178', '179')}.`)), true, ['179']);
+  caso('FAQ com exato sem data reprova', pg('faq.html', faq('São 305 estações no total (107 das provas oficiais do INEP e 198 de curadoria).')), true, ['sem a data']);
+  caso('FAQ com número fora do JSON reprova', pg('faq.html', faq(`São ${FRASE_EXATA.replace('198', '199')}.`)), true, ['199']);
   caso('Quem somos com 236/161 reprova', pg('quem-somos.html', '<li>161 estações curadas pela Equipe — 236 estações no total</li>'), true, ['161', '236']);
   caso('FAQ com JSON-LD inválido reprova', pg('faq.html', faq(`São ${FRASE_EXATA}.`, '{"@type": "FAQPage",}')), true, ['JSON-LD inválido']);
   caso('FAQ com JSON-LD divergente reprova', pg('faq.html',
     `<h3>Quantas estações há?</h3><p>São ${FRASE_EXATA}.</p><script type="application/ld+json">` +
     JSON.stringify({ '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Quantas estações há?', acceptedAnswer: { text: 'Banco com 300 questões.' } }] }) +
     '</script>'), true, ['resposta diverge']);
+  // Pisos e exatos aposentados em 27/12/2026 não voltam.
+  caso('piso antigo 270 no contador reprova', pg('index.html', INDEX_BOM.replace('data-count="300"', 'data-count="270"')), true, ['data-count do contador = 270']);
+  caso('"mais de 170" (piso antigo de curadoria) reprova', pg('index.html', INDEX_BOM.replace('mais de 190 estações', 'mais de 170 estações')), true, ['número antigo 170']);
+  caso('"mais de 270" (piso antigo do total) reprova', pg('planos.html', '<li>Mais de 270 estações no banco</li>'), true, ['número antigo 270']);
+  caso('FAQ com os exatos de novembro (281/103/178) reprova', pg('faq.html',
+    faq('São 281 estações no total (103 das provas oficiais do INEP e 178 de curadoria), números de dezembro de 2026.')), true,
+    ['número antigo 281', 'número antigo 103', 'número antigo 178']);
+  caso('FAQ com os exatos novos e o mês antigo reprova', pg('faq.html', faq(`São ${FRASE_EXATA.replace('dezembro', 'novembro')}.`)), true, ['sem a data']);
+  // Resumos de tema (27/12/2026): número exato do JSON, sem "+".
+  caso('contador de resumos igual ao JSON aprova', pg('index.html', INDEX_BOM + CONTADOR_RESUMOS), false);
+  caso('contador de resumos ausente aprova', pg('index.html', INDEX_BOM), false);
+  caso('contador de resumos diferente do JSON reprova', pg('index.html', INDEX_BOM + CONTADOR_RESUMOS.replace('data-count="35"', 'data-count="40"')), true,
+    ['data-count do contador de resumos = 40']);
+  caso('contador de resumos com "+" reprova', pg('index.html', INDEX_BOM + CONTADOR_RESUMOS.replace('data-count="35"', 'data-count="35" data-suffix="+"')), true,
+    ['contador de resumos com data-suffix']);
+  caso('"36 resumos" no texto reprova', pg('planos.html', '<li>36 resumos de estudo por tema</li>'), true, ['36 resumos diferente do JSON']);
+  caso('"35 resumos" no texto aprova', pg('faq.html', faq('Hoje são 35 resumos de tema.')), false);
   // Número de quem refaz estação (bloco "Resultado de quem treina" da landing, 17/12/2026).
   const REFAZER_OK = '<div class="res-num" data-numero="refazer">De 54% para 81%</div>' +
     '<p class="res-txt" data-numero="refazer">É a nota média de quem refez a mesma estação: 54% na primeira tentativa e 81% na última. ' +

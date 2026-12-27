@@ -1,3 +1,4 @@
-{ "data": "2026-11-17", "piso_total": 270, "piso_inep": 100, "piso_curadoria": 170,
-  "exato": { "ativas": 281, "inep": 103, "curadoria": 178 }, "preco_mensal": 197,
+{ "data": "2026-12-27", "piso_total": 300, "piso_inep": 100, "piso_curadoria": 190,
+  "exato": { "ativas": 305, "inep": 107, "curadoria": 198 }, "preco_mensal": 197,
+  "resumos": 35,
   "refazer": { "data": "2026-12", "repeticoes": 184, "candidatos": 34, "primeira": 54, "ultima": 81 } }

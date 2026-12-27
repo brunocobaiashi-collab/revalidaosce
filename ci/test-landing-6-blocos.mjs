@@ -13,6 +13,8 @@
 //  6. em jsdom, com fetch e IntersectionObserver simulados, nenhum <script> da página lança exceção;
 //  7. com 0 depoimentos na resposta simulada, #depoimentos fica escondido; com 1 ou mais, aparece;
 //  8. o texto visível não tem "dois resumos", "18 perguntas" nem "Novo ·".
+//  9. a faixa de números tem 4 itens; "Estações no banco" chega ao piso do numeros-publicos.json com "+"
+//     e "Resumos de tema" chega ao número exato do JSON, sem "+" (27/12/2026).
 // Requer jsdom:  cd ci && npm install
 import fs from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -125,9 +127,17 @@ confere(qs.length === ld.length && qs.every((x, i) => ld[i] && x.q === ld[i].q &
 // 6. scripts sem exceção
 const nScripts = d.querySelectorAll('script:not([src]):not([type="application/ld+json"])').length;
 confere(erros.length === 0, `nenhum dos ${nScripts} scripts inline lança exceção`, erros.join(' | ').slice(0, 400));
-const cont = d.querySelector('.stat-n[data-count="270"]');
+// Os números da faixa vêm do numeros-publicos.json (27/12/2026: o piso deixou de estar fixo aqui).
+// O arquivo passado por argumento pode ser o index.html de outra versão: o piso é sempre o de hoje.
+const NUM = JSON.parse(fs.readFileSync(new URL('./numeros-publicos.json', import.meta.url), 'utf8'));
+const itens = [...d.querySelectorAll('.stats-grid > div')];
+const rot = (el) => limpa(el.querySelector('.stat-l') && el.querySelector('.stat-l').textContent);
+const cont = (itens.find((el) => rot(el) === 'Estações no banco') || d).querySelector('.stat-n');
+const contRes = (itens.find((el) => rot(el) === 'Resumos de tema') || d.createElement('div')).querySelector('.stat-n');
 await new Promise((r) => w.setTimeout(r, 1500)); // count-up (1,3 s) via requestAnimationFrame
-confere(!!cont && cont.textContent === '270+', 'contador "Estações no banco" chega a 270+ (o script do fim da página rodou)', cont && cont.textContent);
+confere(!!cont && cont.textContent === NUM.piso_total + '+', `contador "Estações no banco" chega a ${NUM.piso_total}+ (o script do fim da página rodou)`, cont && cont.textContent);
+confere(itens.length === 4, 'a faixa de números tem 4 itens', String(itens.length));
+confere(!!contRes && contRes.textContent === String(NUM.resumos), `contador "Resumos de tema" chega a ${NUM.resumos}, sem "+"`, contRes && contRes.textContent);
 confere(d.querySelector('.faq-item') && (d.querySelector('.faq-q').click(), d.querySelector('.faq-item').classList.contains('open')),
   'FAQ abre ao toque (acordeão rodou)');
 
