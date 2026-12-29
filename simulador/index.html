@@ -10,7 +10,7 @@
 <script src="/consent.js?v=4"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.224">
+<meta name="app-version" content="1.6.225">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -326,6 +326,19 @@ body.sim-active .app{max-width:1180px}
 .inep-ed{display:flex;justify-content:space-between;gap:.5rem;font-size:.8rem;color:var(--text2);padding:.2rem 0;border-bottom:1px solid var(--border)}
 .inep-ed span:last-child{font-family:var(--mono)}
 .inep-ed.ok{color:var(--green)}
+/* v1.6.225: busca nos resumos */
+#temas-q{display:block;width:100%;margin-bottom:1rem;min-height:44px}
+#s-temas.tb-on #temas-areas,#s-temas.tb-on #meu-foco,#s-temas.tb-on #temas-lista{display:none}
+.tb-it{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem;margin-bottom:.5rem;cursor:pointer;font-family:var(--sans);color:var(--text)}
+.tb-it:hover{border-color:var(--border2)}
+.tb-it:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tb-it > span{display:block}
+.tb-sec{font-size:.76rem;color:var(--accent);margin-top:.15rem}
+.tb-tr{margin-top:.35rem;font-size:.86rem;line-height:1.5;color:var(--text2);overflow-wrap:anywhere}
+.tb-tr mark{background:rgba(0,201,255,.18);color:var(--text);border-radius:3px;padding:0 .1em}
+.tb-av{font-size:.84rem;color:var(--text2);margin:.6rem 0}
+.tb-ops{display:flex;flex-wrap:wrap;gap:.5rem}
+.tb-ops .btn{min-height:44px}
 /* v1.6.188: tela Temas e cartao Estudo por tema */
 #dash-temas{cursor:pointer}
 .tm-grp{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin:1.25rem 0 .5rem}
@@ -1667,6 +1680,7 @@ html.entr-decidindo #s-login{display:none!important}
   <div id="tema-foco" class="tema-foco" style="display:none"></div>
   <div id="tema-corpo" class="rd"></div>
   <div id="tema-fim" style="height:1px"></div>
+  <div id="tema-lido"></div>
   <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-top:2rem">
     <div style="font-family:var(--mono);font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.18em;margin-bottom:.5rem">Seu progresso no tema</div>
     <div class="tema-prog"><i id="tema-prog-bar" style="width:0%"></i></div>
@@ -1886,6 +1900,8 @@ html.entr-decidindo #s-login{display:none!important}
     </div>
     <button class="btn" id="btn-temas-back" style="flex-shrink:0;padding:7px 12px;font-size:.82rem">&larr; Painel</button>
   </div>
+  <input type="search" id="temas-q" class="hist-busca" placeholder="Buscar tema ou palavra nos resumos" aria-label="Buscar tema ou palavra nos resumos" autocomplete="off" enterkeyhint="search">
+  <div id="temas-busca"></div>
   <div class="area-cards" id="temas-areas"></div>
   <div id="meu-foco"></div>
   <div id="temas-lista"></div>
@@ -2129,9 +2145,9 @@ html.entr-decidindo #s-login{display:none!important}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.224',
-  date: '2026-12-27',
-  notes: '1.6.224: Meu foco: a releitura que passa do prazo e descartada por inteiro. Antes ela ainda trocava o catalogo guardado, e o cartao do painel ou a lista de Temas podia sumir ou mostrar tema antigo na resposta seguinte. | 1.6.223: Meu foco: assinante e admin fixam ate 5 temas, que ficam no topo da tela Temas e no cartao Estudo por tema do painel. O marcador fica em cada tema da lista e no cabecalho do resumo. Vale o que o servidor confirmou, e ao sair ou trocar de conta nada fica na tela. Sem tema fixado o painel e o mesmo de antes; o periodo gratis nao ve nada novo. | 1.6.222: Resumo de tema: resposta que chega atrasada nao aparece mais por cima do tema aberto depois, nem marca como lido um resumo que o aluno fechou antes de carregar. A abertura normal continua igual. | 1.6.220: O impresso entregue e o que foi pedido: exame do abdome nao traz o ultrassom, laboratorio nao traz a imagem, urina nao traz o ultrassom de vias urinarias, aferir a pressao nao traz a medida de casa e tomografia comum nao traz a angiotomografia. Exame recusado na fala (nao vou solicitar, sem ECG, em vez do preventivo) nao e mais entregue. | 1.6.219: A IA passa a saber o que o sistema ja respondeu: relato de achados, conduta registrada e impresso entregue entram no historico que ela le. A transcricao da tela de resultado mostra todas as falas, com o Chefe de estacao em rotulo proprio e os exames na posicao certa. | 1.6.218: Quem descreve a coleta com especulo, espatula ou escova e ouvido pelo Chefe da estacao. Antes a fala recebia Conduta registrada e a IA nao a via, e o Chefe pedia para repetir. Diagnostico e prescricao continuam registrados como conduta. | 1.6.217: A tag de publicidade recebe o endereco da pagina sem parametros proprios do simulador (consent.js v1.3). Banner, escolha de cookies e conversoes iguais. | 1.6.216: O link de acesso do e-mail so entra depois de um toque no botao Entrar, na tela Seu link de acesso. Antes a pagina entrava sozinha ao carregar, e um robo que abria o link derrubava a sessao do assinante. Quem ja esta logado na mesma conta abre direto. | 1.6.215: Mensagem de entrada nao concluida orienta quem esta em aba privada a abrir o simulador em uma aba normal. | 1.6.214: Erros de cadastro, login, link de nova senha e troca de senha agora em portugues, dizendo o que fazer (antes vinha o texto em ingles do servidor). Aviso de senha comum abaixo do campo de senha, mensagem do cadastro sempre visivel no celular e botao Criar conta travado durante o envio. | 1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  version: '1.6.225',
+  date: '2026-12-29',
+  notes: '1.6.225: Busca nos resumos na tela Temas, para assinante e admin: acha o tema pelo nome e o trecho no texto dos resumos liberados, e abre o resumo no ponto certo. O termo digitado nao e gravado. | 1.6.224: Meu foco: a releitura que passa do prazo e descartada por inteiro. Antes ela ainda trocava o catalogo guardado, e o cartao do painel ou a lista de Temas podia sumir ou mostrar tema antigo na resposta seguinte. | 1.6.223: Meu foco: assinante e admin fixam ate 5 temas, que ficam no topo da tela Temas e no cartao Estudo por tema do painel. O marcador fica em cada tema da lista e no cabecalho do resumo. Vale o que o servidor confirmou, e ao sair ou trocar de conta nada fica na tela. Sem tema fixado o painel e o mesmo de antes; o periodo gratis nao ve nada novo. | 1.6.222: Resumo de tema: resposta que chega atrasada nao aparece mais por cima do tema aberto depois, nem marca como lido um resumo que o aluno fechou antes de carregar. A abertura normal continua igual. | 1.6.220: O impresso entregue e o que foi pedido: exame do abdome nao traz o ultrassom, laboratorio nao traz a imagem, urina nao traz o ultrassom de vias urinarias, aferir a pressao nao traz a medida de casa e tomografia comum nao traz a angiotomografia. Exame recusado na fala (nao vou solicitar, sem ECG, em vez do preventivo) nao e mais entregue. | 1.6.219: A IA passa a saber o que o sistema ja respondeu: relato de achados, conduta registrada e impresso entregue entram no historico que ela le. A transcricao da tela de resultado mostra todas as falas, com o Chefe de estacao em rotulo proprio e os exames na posicao certa. | 1.6.218: Quem descreve a coleta com especulo, espatula ou escova e ouvido pelo Chefe da estacao. Antes a fala recebia Conduta registrada e a IA nao a via, e o Chefe pedia para repetir. Diagnostico e prescricao continuam registrados como conduta. | 1.6.217: A tag de publicidade recebe o endereco da pagina sem parametros proprios do simulador (consent.js v1.3). Banner, escolha de cookies e conversoes iguais. | 1.6.216: O link de acesso do e-mail so entra depois de um toque no botao Entrar, na tela Seu link de acesso. Antes a pagina entrava sozinha ao carregar, e um robo que abria o link derrubava a sessao do assinante. Quem ja esta logado na mesma conta abre direto. | 1.6.215: Mensagem de entrada nao concluida orienta quem esta em aba privada a abrir o simulador em uma aba normal. | 1.6.214: Erros de cadastro, login, link de nova senha e troca de senha agora em portugues, dizendo o que fazer (antes vinha o texto em ingles do servidor). Aviso de senha comum abaixo do campo de senha, mensagem do cadastro sempre visivel no celular e botao Criar conta travado durante o envio. | 1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -2177,6 +2193,7 @@ function show(id){
   document.getElementById(id).classList.add('active');
   document.body.classList.toggle('sim-active', id==='s-sim');   // v1.6.78: dirige o shell largo (desktop) e o full-height (mobile)
   if(!_mfTela(id)) _mfAvisa('');   // aviso do Meu foco nunca entra na estacao
+  if(id !== 's-temas' && id !== 's-tema' && _tb && _tb.termo) _tbZera();   // v1.6.225: a busca so sobrevive entre Temas e resumo
   document.body.setAttribute('data-screen', id);   // v1.6.82: expõe a tela ativa p/ o CSS de largura por tela (acervo/dashboard/histórico)
   if(id!=='s-sim' && typeof activateSimTab==='function'){ activateSimTab('chat'); }   // sai limpo (painel Instruções não persiste)
   if(id!=='s-sim'){ document.body.classList.remove('sim-reading'); if(typeof readInt!=='undefined' && readInt){ clearInterval(readInt); readInt = null; } }   // v1.6.102: sair do s-sim encerra a fase de leitura
@@ -8925,14 +8942,15 @@ async function carregarResumoCTA(stationId, boxId, voltarPara, evalItems){
 // Cada abertura tem o seu numero. Resposta de abertura antiga, ou que chega com o resumo ja fechado, e descartada:
 // nao desenha, nao registra e nao marca como lido.
 var _temaTok = 0;
-async function abrirTema(temaId, voltarPara, boxId){
+// `abertura` (so a busca usa): { linha, trecho, secao } do resultado tocado
+async function abrirTema(temaId, voltarPara, boxId, abertura){
   if(!supabaseClient || !temaId) return;
   var tok = ++_temaTok;
   var velha = function(){ return tok !== _temaTok || document.body.getAttribute('data-screen') !== 's-tema'; };
   _temaVoltarPara = voltarPara || 's-eval';
   // v1.6.166: estado guardado pelo card (itens perdidos + âncoras), só se for do mesmo tema
   var _ctx = (boxId && _resumoCtx[boxId] && _resumoCtx[boxId].tema_id === temaId) ? _resumoCtx[boxId] : null;
-  var _origem = _ctx ? _ctx.origem : _resumoOrigem(_temaVoltarPara);
+  var _origem = abertura ? 'busca' : _ctx ? _ctx.origem : _resumoOrigem(_temaVoltarPara);
   var _sidTema = _ctx ? _ctx.station_id : null;
   if(_ctx) logUxResumo('resumo_card_click', _sidTema, _ctx.detail);
   _temaAberto = { tema_id: temaId, station_id: _sidTema, secoes: {} };
@@ -8948,6 +8966,7 @@ async function abrirTema(temaId, voltarPara, boxId){
   if($('meu-foco-resumo')) $('meu-foco-resumo').style.display = 'none';
   var lst = document.getElementById('tema-estacoes');
   if(lst) lst.innerHTML = '';
+  if($('tema-lido')) $('tema-lido').innerHTML = '';
   show('s-tema');
   window.scrollTo(0,0);
   try{
@@ -8971,6 +8990,8 @@ async function abrirTema(temaId, voltarPara, boxId){
     (d.estacoes||[]).forEach(function(s){ if(s.feita) feitas++; });
     // v1.6.166: destaque dos trechos ligados aos itens perdidos + leitura por seções
     var _anc = _temaLinhasAncora(d.corpo_md || '', _ctx ? _ctx.ancoras : null);
+    var _ln = abertura ? _tbLinha(d.corpo_md, abertura) : -1;
+    if(_ln >= 0){ _anc.hl = _anc.hl || {}; _anc.hl[_ln] = true; }
     var _rd = _temaRender(d.corpo_md || '', _anc.hl);
     if(mt){
       mt.innerHTML = (_rd.estruturado
@@ -9048,6 +9069,7 @@ async function abrirTema(temaId, voltarPara, boxId){
     if(prog) prog.style.width = (total ? Math.round(feitas*100/total) : 0) + '%';
     var pt = document.getElementById('tema-prog-txt');
     if(pt) pt.textContent = feitas + ' de ' + total + ' feitas';
+    if(abertura){ _tbLido(temaId); _tbVai(d.corpo_md, _ln); return; }
     try{ await supabaseClient.rpc('marcar_resumo_lido', { p_tema_id: temaId }); }catch(_){}
   }catch(e){
     if(velha()) return;
@@ -9170,6 +9192,7 @@ async function _temasBuscar(op){
 }
 // Entrada ou saida da conta: nada de uma sessao fica para a seguinte. Pode ser chamada mais de uma vez.
 function _temasSair(){
+  _tbZera();
   _mfZera(null); _mfAvisa(''); _temasTok++; _dashTemasTok++; _temasCarregando = false;
   _temaTok++;                              // resumo pedido por uma conta nao abre nem e marcado como lido na outra
   _temasUlt = { mf: null, n: 0, temas: null };
@@ -9324,6 +9347,7 @@ async function _mfResumoAbrir(){
 async function abrirTemas(modo){
   if(!_temasPode()){ show('s-dashboard'); if(window.renderDashboard) renderDashboard(); return; }
   var lista = $('temas-lista'), res = $('temas-resumo'), ar = $('temas-areas');
+  if(modo !== 'volta') _tbZera();
   show('s-temas');
   window.scrollTo(0,0);
   var tok = ++_temasTok;
@@ -9340,11 +9364,13 @@ async function abrirTemas(modo){
   try{
     if(!temas) throw new Error('sem dados');
     renderTemas();
+    if(_tb.y != null){ window.scrollTo(0, _tb.y); _tb.y = null; }    // voltou do resultado: mesma posicao
     if(modo !== 'volta'){
       var c = _temasConta(temas);
       logUxResumo('temas_view', null, { modo: window.__accessMode || null, temas: temas.length, treinados: c.treinados, para_ler: c.para_ler });
     }
   }catch(e){
+    _tbPinta();                                                      // a lista some debaixo da busca: o aviso vai para a parte visivel
     if(ar) ar.innerHTML = '';
     if(lista) lista.innerHTML = '<div class="card" style="text-align:center"><p style="color:var(--text2);margin-bottom:.75rem">Não foi possível carregar os temas.</p>'
       + '<button type="button" class="btn" data-tm-retry="1">Tentar de novo</button></div>';
@@ -9366,6 +9392,7 @@ function renderTemas(){
       }).join('');
   areaAtivaVisivel(ar);
   _mfBloco();
+  _tbPinta();
   if(!lista) return;
   if(!temas.length){ lista.innerHTML = '<div style="color:var(--text2);font-size:.85rem">Nenhum tema disponível.</div>'; return; }
   lista.innerHTML = _temasOrdem.filter(function(a){ return !_temasArea || a === _temasArea; }).map(function(a){
@@ -9406,6 +9433,7 @@ function _temaAcao(t, acao, origem){
   }
   if((acao !== 'ler' && acao !== 'rever') || !t.resumo_disponivel || !t.desbloqueado) return;
   logUxResumo('tema_click', null, { tema_id: t.tema_id, acao: acao, estado: est, origem: origem });
+  if(_tbAtiva()) _tb.y = window.scrollY || 0;
   abrirTema(String(t.tema_id), origem === 'dash' ? 's-dashboard' : 's-temas');
 }
 // Cartao do painel. Silencioso: sem dados, falha ou trial, fica escondido.
@@ -9464,7 +9492,7 @@ function _dashPinta(){
         if(tf) _mfMudar(tf.tema_id, 'temas');
         return;
       }
-      if(b.hasAttribute('data-tm-retry')){ abrirTemas(); return; }
+      if(b.hasAttribute('data-tm-retry')){ abrirTemas(_tbAtiva() ? 'volta' : undefined); return; }   // com busca aberta, o termo fica
       if(b.hasAttribute('data-tm-area')){ _temasArea = _temasOrdem[parseInt(b.getAttribute('data-tm-area'), 10)] || ''; renderTemas(); return; }
       var t = _temasDados ? _temasDados[parseInt(b.getAttribute('data-tm-i'), 10)] : null;
       if(t) _temaAcao(t, b.getAttribute('data-tm-acao'), 'temas');
@@ -9495,6 +9523,157 @@ function _dashPinta(){
       logUx('dash_click', { alvo: 'temas', modo: window.__accessMode || null });
       abrirTemas();
     }catch(e){}
+  });
+})();
+
+// ── Busca nos resumos (v1.6.225): campo da tela Temas ───────────────────────
+// Nome do tema: filtrado aqui, no catalogo ja carregado. Texto: buscar_nos_resumos, que so le resumo liberado.
+// O termo nunca vai para log, evento, endereco ou armazenamento: vive em _tb e some ao sair das telas de Temas e de resumo.
+var _TB_MIN = 2, _TB_MAX = 100, _TB_ESPERA = 350, _TB_PRAZO = 10000;
+var _tb = { termo: '', tok: 0, fase: '', dados: null, y: null }, _tbT = null, _tbLogT = null;   // fase: '' | busca | ok | erro
+function _tbLimpa(t){ return String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); }
+function _tbNorm(t){ return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function _tbAtiva(){ return Array.from(_tb.termo).length >= _TB_MIN; }
+function _tbZera(){
+  clearTimeout(_tbT); clearTimeout(_tbLogT);
+  _tb = { termo: '', tok: _tb.tok + 1, fase: '', dados: null, y: null };   // resposta a caminho perde a vez
+  var c = $('temas-q'); if(c) c.value = '';
+  _tbPinta();
+}
+// `ja`: Enter ou opcao tocada, sem esperar a pausa da digitacao
+function _tbMudou(ja){
+  var c = $('temas-q'), t = _tbLimpa(c ? c.value : '');
+  if(t === _tb.termo && !(ja && (_tb.fase === 'erro' || _tb.fase === 'espera'))) return;
+  clearTimeout(_tbT); clearTimeout(_tbLogT);
+  _tb.termo = t; _tb.tok++; _tb.dados = null; _tb.y = null;
+  _tb.fase = !_tbAtiva() ? '' : Array.from(t).length > _TB_MAX ? 'longo' : 'espera';
+  _tbPinta();
+  if(_tb.fase !== 'espera') return;
+  if(ja) _tbPede(); else _tbT = setTimeout(_tbPede, _TB_ESPERA);
+}
+async function _tbPede(){
+  if(!supabaseClient || !_temasPode() || !_tbAtiva()) return;
+  var tok = ++_tb.tok, d = null, r;
+  _tb.fase = 'busca'; _tbPinta();
+  try{ r = await _mfPrazo(supabaseClient.rpc('buscar_nos_resumos', { p_termo: _tb.termo }), _TB_PRAZO); d = r && !r.error ? r.data : null; }catch(e){}
+  if(tok !== _tb.tok) return;                                        // digitou mais, saiu ou trocou de conta
+  _tb.fase = d && d.acesso === true && Array.isArray(d.resultados) ? (d.longo ? 'longo' : 'ok') : 'erro';
+  _tb.dados = _tb.fase === 'ok' ? d : null;
+  _tbPinta();
+  if(_tb.fase === 'ok') _tbLogT = setTimeout(function(){             // so quando a pessoa parou no resultado; so quantidades
+    logUxResumo('temas_busca', null, { total: d.total || 0, secoes: d.total_secoes || 0, opcoes: (d.alternativas || []).length, liberados: d.liberados || 0 });
+  }, 1500);
+}
+function _tbNomes(){
+  var ps = _tbNorm(_tb.termo).split(' ');
+  return (_temasDados || []).filter(function(t){ var n = _tbNorm(t.nome); return ps.every(function(p){ return n.indexOf(p) >= 0; }); })
+    .sort(function(a, b){ return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'); });
+}
+// Trecho do servidor em HTML. As marcas contam caracteres do trecho SEM asteriscos (Array.from, nunca .length do texto).
+// As trocas sao 1 por 1, para a posicao nao andar. Cada pedaco passa por esc().
+function _tbTrecho(trecho, marcas){
+  var c = Array.from(String(trecho || '').replace(/\*/g, '')), n = c.length;
+  var ms = (Array.isArray(marcas) ? marcas : []).filter(function(m){ return Array.isArray(m) && m[0] >= 0 && m[1] > m[0] && m[1] <= n; })
+    .sort(function(a, b){ return a[0] - b[0]; });
+  var m0 = ms[0] ? ms[0][0] : 0, k, ini = 0, fim = n;
+  c = c.map(function(x){ return x === '|' ? '·' : /[`\n\r\t]/.test(x) ? ' ' : x; });
+  for(k = 0; k < n && /[\s·>#-]/.test(c[k]) && !(ms[0] && k >= m0); k++) c[k] = '';   // sinal de lista, citacao, titulo ou tabela
+  if(n > 180){
+    ini = Math.max(0, m0 - 60); fim = Math.max(Math.min(n, ini + 180), ms[0] ? ms[0][1] : 0);
+    while(ini > 0 && ini > m0 - 80 && c[ini - 1] !== ' ') ini--;                       // nao corta palavra
+    while(fim < n && fim < ini + 210 && c[fim] !== ' ') fim++;
+  }
+  var h = ini > 0 ? '… ' : '', p = ini;
+  ms.forEach(function(m){
+    if(m[0] < p || m[1] > fim) return;
+    h += esc(c.slice(p, m[0]).join('')) + '<mark>' + esc(c.slice(m[0], m[1]).join('')) + '</mark>'; p = m[1];
+  });
+  return h + esc(c.slice(p, fim).join('')) + (fim < n ? ' …' : '');
+}
+function _tbTexto(){
+  var d = _tb.dados, p = function(t){ return '<p class="tb-av">' + t + '</p>'; }, h = '';
+  if(_tb.fase === 'longo') return p('Use até ' + _TB_MAX + ' caracteres.');
+  if(_tb.fase === 'erro') return p('Não foi possível buscar no texto agora.') + '<button type="button" class="btn" data-tb-de-novo="1">Tentar de novo</button>';
+  if(_tb.fase !== 'ok') return p('Buscando nos resumos...');
+  if(!d.liberados) return p('Você ainda não tem resumo liberado. Treine uma estação do tema para liberar o resumo dele.');
+  var item = function(x, lista, i){
+    return '<button type="button" class="tb-it" data-tb-l="' + lista + '" data-tb-i="' + i + '"><span class="tm-nm">' + esc(x.nome || '') + '</span>'
+      + (x.secao ? '<span class="tb-sec">' + esc(x.secao) + '</span>' : '')
+      + (lista === 'resultados' ? '<span class="tb-tr">' + _tbTrecho(x.trecho, x.marcas) + '</span>' : '') + '</button>';
+  };
+  var de = d.resultados.length ? 'resultados' : 'secoes', itens = d[de] || [], tot = (de === 'resultados' ? d.total : d.total_secoes) || itens.length;
+  if(de === 'secoes' && itens.length) h = p('Nenhum trecho com essa combinação. Estas seções têm todas as palavras, em pontos separados:');
+  h += itens.map(function(x, i){ return item(x, de, i); }).join('');
+  if(tot > itens.length) h += p('Mostrando ' + itens.length + ' de ' + tot + '. Acrescente uma palavra para refinar.');
+  if(!d.resultados.length){
+    if(/[0-9%<>=≤≥±\/+]/.test(_tb.termo)) h += p('Doses, valores e símbolos não entram na busca. Procure pelas palavras.');
+    else if(!itens.length) h += p('Nada encontrado no texto dos seus resumos liberados.');
+    if((d.alternativas || []).length) h += p('Buscar só por:') + '<div class="tb-ops">' + d.alternativas.map(function(a, i){
+      return '<button type="button" class="btn" data-tb-op="' + i + '">' + esc(a.termo) + '</button>'; }).join('') + '</div>';
+  }
+  return h + p('Busca em ' + d.liberados + (d.liberados === 1 ? ' resumo liberado.' : ' resumos liberados.') + (d.liberados < (_temasDados || []).length ? ' Treine novos temas para ampliar.' : ''));
+}
+function _tbPinta(){
+  var tela = $('s-temas'), box = $('temas-busca'); if(!tela || !box) return;
+  var on = _tbAtiva();
+  tela.classList.toggle('tb-on', on);
+  if(!on){ box.innerHTML = ''; return; }
+  var nomes = _tbNomes(), semLista = !_temasDados && !_temasCarregando;   // sem catalogo, nenhum botao que dependa dele
+  box.innerHTML = (semLista ? '<div class="tm-grp">Temas</div><p class="tb-av">Não foi possível carregar os temas.</p><button type="button" class="btn" data-tm-retry="1">Tentar de novo</button>' : nomes.length ? '<div class="tm-grp">Temas</div>' + nomes.map(_temaLinha).join('') : '')
+    + '<div class="tm-grp">No texto dos resumos</div>' + _tbTexto();
+}
+function _tbAbre(lista, i){
+  var x = _tb.dados && _tb.dados[lista] ? _tb.dados[lista][i] : null; if(!x) return;
+  clearTimeout(_tbLogT);
+  logUxResumo('temas_busca_abrir', null, { tema_id: x.tema_id, posicao: i + 1, tipo: lista === 'resultados' ? 'trecho' : 'secao' });
+  _tb.y = window.scrollY || 0;
+  abrirTema(String(x.tema_id), 's-temas', null, { linha: x.linha, trecho: x.trecho == null ? null : String(x.trecho), secao: x.secao || null });
+}
+// Linha do resultado no texto de agora. O resumo pode ter mudado depois da busca: ai procura o mesmo trecho.
+function _tbLinha(md, ab){
+  var L = String(md || '').replace(/\r/g, '').split('\n'), alvo = ab.trecho != null ? ab.trecho : ab.secao;
+  if(alvo == null) return -1;
+  var bate = function(l){ return ab.trecho != null ? l === alvo : /^##\s/.test(l) && l.replace(/^##\s+/, '') === alvo; };
+  if(L[ab.linha] != null && bate(L[ab.linha])) return ab.linha;
+  for(var k = 0; k < L.length; k++) if(bate(L[k])) return k;
+  return -1;
+}
+function _tbVai(md, ln){
+  if(ln < 0) return;
+  var alvo = document.querySelector('#tema-corpo [data-hl~="' + ln + '"]');
+  if(!alvo){                                                         // titulo de secao recolhida: nao leva data-hl
+    var t = String(md).replace(/\r/g, '').split('\n')[ln].replace(/^##\s+/, '').trim();
+    document.querySelectorAll('#tema-corpo [data-sec]').forEach(function(e){ if(!alvo && e.getAttribute('data-sec') === t) alvo = e; });
+  }
+  if(!alvo) return;
+  var dt = alvo.closest('details'); if(dt) dt.open = true;
+  if(alvo.scrollIntoView) alvo.scrollIntoView({ block: alvo.hasAttribute('data-sec') ? 'start' : 'center' });
+}
+// Aberto pela busca nao conta como lido sozinho: a pessoa caiu no meio do texto
+function _tbLido(id){
+  var el = $('tema-lido'); if(!el) return;
+  var t = (_temasUlt.temas || []).filter(function(x){ return String(x.tema_id) === String(id); })[0];
+  el.innerHTML = t && t.resumo_lido ? '' : '<button type="button" class="btn" style="min-height:44px;margin-top:1.25rem" data-tema-lido="1">Marcar como lido</button>';
+}
+(function(){
+  var c = $('temas-q'), box = $('temas-busca'), li = $('tema-lido');
+  if(c){
+    c.addEventListener('input', function(){ _tbMudou(false); });
+    c.addEventListener('search', function(){ _tbMudou(false); });    // o X do campo, no Safari
+    c.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); _tbMudou(true); c.blur(); } });
+  }
+  if(box) box.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-tb-i],[data-tb-op],[data-tb-de-novo]') : null; if(!b) return;
+    if(b.hasAttribute('data-tb-i')){ _tbAbre(b.getAttribute('data-tb-l'), parseInt(b.getAttribute('data-tb-i'), 10)); return; }
+    if(b.hasAttribute('data-tb-op') && c && _tb.dados) c.value = _tb.dados.alternativas[parseInt(b.getAttribute('data-tb-op'), 10)].termo;
+    _tbMudou(true);
+  });
+  if(li) li.addEventListener('click', async function(ev){
+    var b = ev.target.closest('[data-tema-lido]'), ab = _temaAberto; if(!b || b.disabled || !ab) return;
+    b.disabled = true;
+    var r = await _mfPrazo(supabaseClient.rpc('marcar_resumo_lido', { p_tema_id: ab.tema_id }), _MF_GRAVA);
+    if(ab !== _temaAberto) return;
+    if(r && !r.error) li.innerHTML = '<p class="tb-av">Marcado como lido.</p>'; else { b.disabled = false; b.textContent = 'Não salvou. Tentar de novo'; }
   });
 })();
 
