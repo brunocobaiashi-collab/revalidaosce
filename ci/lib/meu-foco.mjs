@@ -33,6 +33,7 @@ export function servidor(w, catalogo) {
     catalogo: copia(catalogo), focos: {}, uid: null, perfil: 'subscriber', cb: null, relogio: 0,
     semCampo: false, vencido: false, falhaLer: false, falhaGravar: false, recusa: null,
     segurar: {}, presos: [], gravacoes: [], leituras: 0, eventos: [], lidos: [], erros: [],
+    buscas: [], falhaBusca: false, corpos: {}, responde: () => ({ acesso: true, liberados: 5, total: 0, resultados: [], secoes: [], total_secoes: 0, alternativas: [] }),
   };
   const PERFIS = {
     subscriber: { role: 'user', subscription_status: 'active', subscription_expires_at: null },
@@ -74,8 +75,10 @@ export function servidor(w, catalogo) {
       return entrega(nome, { data: { ok: true, fixado: a.p_fixar }, error: null });
     }
     if (nome === 'log_ux_event') { S.eventos.push({ ev: a.p_event, d: a.p_detail }); return Promise.resolve({ data: null, error: null }); }
+    if (nome === 'buscar_nos_resumos') { S.buscas.push(a.p_termo); return entrega(nome, S.falhaBusca ? ERRO : { data: copia(S.responde(a.p_termo)), error: null }); }
     if (nome === 'get_tema_resumo') {
       const t = S.catalogo.find((x) => x.tema_id === a.p_tema_id);
+      if (S.corpos[a.p_tema_id]) return entrega(nome, { data: { nome: t.nome, leitura_min: 6, corpo_md: S.corpos[a.p_tema_id], estacoes: [] }, error: null });
       return entrega(nome, { data: { nome: t.nome, leitura_min: 6, corpo_md: '## Como pensar este tema\n\nTexto do resumo de ' + t.nome + '. Trecho cobrado.',
         estacoes: [{ id: 'e-' + t.tema_id, nome: 'Estação de ' + t.nome, area: t.area, feita: true }] }, error: null });
     }
