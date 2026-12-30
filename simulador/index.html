@@ -10,7 +10,7 @@
 <script src="/consent.js?v=4"></script>
 <!-- ═══ APP VERSION ═══ -->
 <!-- Atualizar SEMPRE que houver mudança no arquivo. Use no console: __appVersion() -->
-<meta name="app-version" content="1.6.225">
+<meta name="app-version" content="1.6.226">
 <meta name="app-deploy-date" content="2026-06-20">
 <meta name="app-notes" content="Sistema de debug log: captura completa de interações IA para diagnóstico">
 <!-- Sentry (v1.6.198): só erros, sem dado pessoal; versão fixa com SRI (não o Loader). Script barrado = sem
@@ -241,6 +241,7 @@ body.sim-active .app{max-width:1180px}
   body[data-screen="s-eval"] .app,
   body[data-screen="s-hist-detail"] .app,
   body[data-screen="s-history"] .app,
+  body[data-screen="s-mural"] .app,
   body[data-screen="s-temas"] .app{max-width:1140px}
   body[data-screen="s-account"] .acct-grid{grid-template-columns:1fr 1.5fr}
   /* Acervo: grade de estações em vez de coluna única */
@@ -326,6 +327,34 @@ body.sim-active .app{max-width:1180px}
 .inep-ed{display:flex;justify-content:space-between;gap:.5rem;font-size:.8rem;color:var(--text2);padding:.2rem 0;border-bottom:1px solid var(--border)}
 .inep-ed span:last-child{font-family:var(--mono)}
 .inep-ed.ok{color:var(--green)}
+/* v1.6.226: anotacoes do aluno (post-its). Cores claras sobre o fundo escuro: excecao aceita ao padrao visual */
+.nt-zona{margin:.9rem 0 .4rem}
+.rs-aberta .nt-zona{margin-bottom:1.8rem}
+.nt-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:.75rem;align-items:start}
+.nt{color:#1d2430;border-radius:4px 4px 14px 4px;padding:.75rem .85rem;box-shadow:0 3px 10px rgba(0,0,0,.28);font-family:var(--sans);min-width:0;overflow-wrap:anywhere}
+.nt-amarelo{background:#ffe98a}.nt-rosa{background:#ffc2d1}.nt-verde{background:#bfebc0}.nt-azul{background:#bde3ff}
+.nt-r{font-size:.7rem;font-weight:600;line-height:1.4;color:#46505e}
+.nt-t{font-size:.92rem;line-height:1.5;white-space:pre-wrap;margin:.3rem 0}
+.nt-tema{font-size:.86rem;font-weight:700;line-height:1.35}
+.nt-b{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:center;font-size:.8rem}
+.nt-b button{background:none;border:0;padding:0;min-height:44px;min-width:44px;text-align:left;color:#1d2430;text-decoration:underline;font:inherit;cursor:pointer}
+.nt button:focus-visible,.nt-cor:focus-visible{outline:2px solid #0b3a5c;outline-offset:2px}
+.nt textarea{display:block;width:100%;min-height:110px;resize:vertical;margin:.45rem 0;padding:.6rem;border:1px solid rgba(0,0,0,.35);border-radius:6px;background:rgba(255,255,255,.6);color:#1d2430;font-family:var(--sans);font-size:16px;line-height:1.5}
+.nt-cores{display:flex;gap:.35rem}
+.nt .nt-cor{width:44px;height:44px;border-radius:50%;border:8px solid transparent;background-clip:padding-box;padding:0;cursor:pointer}
+.nt .nt-cor[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #1d2430}
+.nt-ed{max-width:520px;margin-top:.75rem}
+.nt-ed .btn{min-height:44px;background:#04141a;color:#fff;border-color:#04141a}
+.nt-ed .btn:disabled{opacity:.45}
+.nt-ed .btn.nt-2{background:transparent;color:#04141a}
+.nt-ops{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.5rem}
+.nt-dica,.nt-erro{font-size:.78rem;line-height:1.45}
+.nt-erro{font-weight:700;margin-top:.45rem}
+.nt-outra{border-left:3px solid #1d2430;padding-left:.6rem;margin:.45rem 0;white-space:pre-wrap;font-size:.88rem}
+.nt-mais{min-height:44px;margin-top:.6rem;font-size:.82rem}
+.nt-n{font-family:var(--mono);font-size:.68rem;color:var(--accent);white-space:nowrap}
+.nt-flash{outline:3px solid var(--accent);outline-offset:3px}
+#mural-lista{margin-top:1rem}
 /* v1.6.225: busca nos resumos */
 #temas-q{display:block;width:100%;margin-bottom:1rem;min-height:44px}
 #s-temas.tb-on #temas-areas,#s-temas.tb-on #meu-foco,#s-temas.tb-on #temas-lista{display:none}
@@ -1678,6 +1707,7 @@ html.entr-decidindo #s-login{display:none!important}
     <div id="meu-foco-resumo" style="display:none;margin-top:.75rem"></div>
   </div>
   <div id="tema-foco" class="tema-foco" style="display:none"></div>
+  <div id="nt-aviso"></div>
   <div id="tema-corpo" class="rd"></div>
   <div id="tema-fim" style="height:1px"></div>
   <div id="tema-lido"></div>
@@ -1898,13 +1928,28 @@ html.entr-decidindo #s-login{display:none!important}
       <p style="color:var(--text2);font-size:.88rem;margin-top:.35rem">Treine por assunto. O resumo de cada tema libera depois da sua primeira estação nele.</p>
       <div id="temas-resumo" style="font-family:var(--mono);font-size:.78rem;color:var(--text3);margin-top:.5rem"></div>
     </div>
-    <button class="btn" id="btn-temas-back" style="flex-shrink:0;padding:7px 12px;font-size:.82rem">&larr; Painel</button>
+    <div style="display:flex;gap:.5rem;flex-shrink:0">
+      <button class="btn" id="btn-mural" style="padding:7px 12px;font-size:.82rem">Meu mural</button>
+      <button class="btn" id="btn-temas-back" style="flex-shrink:0;padding:7px 12px;font-size:.82rem">&larr; Painel</button>
+    </div>
   </div>
   <input type="search" id="temas-q" class="hist-busca" placeholder="Buscar tema ou palavra nos resumos" aria-label="Buscar tema ou palavra nos resumos" autocomplete="off" enterkeyhint="search">
   <div id="temas-busca"></div>
   <div class="area-cards" id="temas-areas"></div>
   <div id="meu-foco"></div>
   <div id="temas-lista"></div>
+</div>
+
+<!-- v1.6.226: MEU MURAL — as anotacoes do aluno, preenchida por abrirMural -->
+<div id="s-mural" class="screen" style="padding-top:.5rem">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;flex-wrap:wrap">
+    <div style="flex:1;min-width:0">
+      <h1 style="font-size:clamp(1.2rem,5vw,1.6rem)">Meu mural</h1>
+      <p id="mural-sub" style="color:var(--text2);font-size:.88rem;margin-top:.35rem"></p>
+    </div>
+    <button class="btn" id="btn-mural-back" style="flex-shrink:0;padding:7px 12px;font-size:.82rem">&larr; Voltar</button>
+  </div>
+  <div id="mural-lista"></div>
 </div>
 
 <div id="s-history" class="screen" style="padding-top:.5rem">
@@ -2071,6 +2116,11 @@ html.entr-decidindo #s-login{display:none!important}
       </div>
       <div class="small muted" style="margin-top:.9rem;font-size:.75rem">Valores e cobrança são gerenciados na Kiwify.</div>
     </div>
+    <!-- v1.6.226: so para quem perdeu o acesso e tem anotacoes guardadas -->
+    <div class="card" id="acct-notas" style="grid-column:1/-1;display:none">
+      <div class="clabel">Minhas anota&ccedil;&otilde;es</div>
+      <button class="btn" id="acct-notas-btn" type="button" style="margin-top:.6rem;min-height:44px"></button>
+    </div>
     <!-- v1.6.104: PREFERÊNCIAS DA ESTAÇÃO (modo do cronômetro) — card separado da Aparência -->
     <div class="card" style="grid-column:1/-1">
       <div class="clabel">Prefer&ecirc;ncias da esta&ccedil;&atilde;o</div>
@@ -2145,9 +2195,9 @@ html.entr-decidindo #s-login{display:none!important}
 // Verificação rápida: window.__appVersion() no console do navegador
 // ═══════════════════════════════════════════════════════════════════════════
 var APP_VERSION = {
-  version: '1.6.225',
+  version: '1.6.226',
   date: '2026-12-29',
-  notes: '1.6.225: Busca nos resumos na tela Temas, para assinante e admin: acha o tema pelo nome e o trecho no texto dos resumos liberados, e abre o resumo no ponto certo. O termo digitado nao e gravado. | 1.6.224: Meu foco: a releitura que passa do prazo e descartada por inteiro. Antes ela ainda trocava o catalogo guardado, e o cartao do painel ou a lista de Temas podia sumir ou mostrar tema antigo na resposta seguinte. | 1.6.223: Meu foco: assinante e admin fixam ate 5 temas, que ficam no topo da tela Temas e no cartao Estudo por tema do painel. O marcador fica em cada tema da lista e no cabecalho do resumo. Vale o que o servidor confirmou, e ao sair ou trocar de conta nada fica na tela. Sem tema fixado o painel e o mesmo de antes; o periodo gratis nao ve nada novo. | 1.6.222: Resumo de tema: resposta que chega atrasada nao aparece mais por cima do tema aberto depois, nem marca como lido um resumo que o aluno fechou antes de carregar. A abertura normal continua igual. | 1.6.220: O impresso entregue e o que foi pedido: exame do abdome nao traz o ultrassom, laboratorio nao traz a imagem, urina nao traz o ultrassom de vias urinarias, aferir a pressao nao traz a medida de casa e tomografia comum nao traz a angiotomografia. Exame recusado na fala (nao vou solicitar, sem ECG, em vez do preventivo) nao e mais entregue. | 1.6.219: A IA passa a saber o que o sistema ja respondeu: relato de achados, conduta registrada e impresso entregue entram no historico que ela le. A transcricao da tela de resultado mostra todas as falas, com o Chefe de estacao em rotulo proprio e os exames na posicao certa. | 1.6.218: Quem descreve a coleta com especulo, espatula ou escova e ouvido pelo Chefe da estacao. Antes a fala recebia Conduta registrada e a IA nao a via, e o Chefe pedia para repetir. Diagnostico e prescricao continuam registrados como conduta. | 1.6.217: A tag de publicidade recebe o endereco da pagina sem parametros proprios do simulador (consent.js v1.3). Banner, escolha de cookies e conversoes iguais. | 1.6.216: O link de acesso do e-mail so entra depois de um toque no botao Entrar, na tela Seu link de acesso. Antes a pagina entrava sozinha ao carregar, e um robo que abria o link derrubava a sessao do assinante. Quem ja esta logado na mesma conta abre direto. | 1.6.215: Mensagem de entrada nao concluida orienta quem esta em aba privada a abrir o simulador em uma aba normal. | 1.6.214: Erros de cadastro, login, link de nova senha e troca de senha agora em portugues, dizendo o que fazer (antes vinha o texto em ingles do servidor). Aviso de senha comum abaixo do campo de senha, mensagem do cadastro sempre visivel no celular e botao Criar conta travado durante o envio. | 1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
+  notes: '1.6.226: Minhas anotacoes: assinante e admin escrevem post-its em cada secao do resumo e veem todos juntos em Meu mural, na tela Temas. Assinatura vencida so le, por Minha conta. | 1.6.225: Busca nos resumos na tela Temas, para assinante e admin: acha o tema pelo nome e o trecho no texto dos resumos liberados, e abre o resumo no ponto certo. O termo digitado nao e gravado. | 1.6.224: Meu foco: a releitura que passa do prazo e descartada por inteiro. Antes ela ainda trocava o catalogo guardado, e o cartao do painel ou a lista de Temas podia sumir ou mostrar tema antigo na resposta seguinte. | 1.6.223: Meu foco: assinante e admin fixam ate 5 temas, que ficam no topo da tela Temas e no cartao Estudo por tema do painel. O marcador fica em cada tema da lista e no cabecalho do resumo. Vale o que o servidor confirmou, e ao sair ou trocar de conta nada fica na tela. Sem tema fixado o painel e o mesmo de antes; o periodo gratis nao ve nada novo. | 1.6.222: Resumo de tema: resposta que chega atrasada nao aparece mais por cima do tema aberto depois, nem marca como lido um resumo que o aluno fechou antes de carregar. A abertura normal continua igual. | 1.6.220: O impresso entregue e o que foi pedido: exame do abdome nao traz o ultrassom, laboratorio nao traz a imagem, urina nao traz o ultrassom de vias urinarias, aferir a pressao nao traz a medida de casa e tomografia comum nao traz a angiotomografia. Exame recusado na fala (nao vou solicitar, sem ECG, em vez do preventivo) nao e mais entregue. | 1.6.219: A IA passa a saber o que o sistema ja respondeu: relato de achados, conduta registrada e impresso entregue entram no historico que ela le. A transcricao da tela de resultado mostra todas as falas, com o Chefe de estacao em rotulo proprio e os exames na posicao certa. | 1.6.218: Quem descreve a coleta com especulo, espatula ou escova e ouvido pelo Chefe da estacao. Antes a fala recebia Conduta registrada e a IA nao a via, e o Chefe pedia para repetir. Diagnostico e prescricao continuam registrados como conduta. | 1.6.217: A tag de publicidade recebe o endereco da pagina sem parametros proprios do simulador (consent.js v1.3). Banner, escolha de cookies e conversoes iguais. | 1.6.216: O link de acesso do e-mail so entra depois de um toque no botao Entrar, na tela Seu link de acesso. Antes a pagina entrava sozinha ao carregar, e um robo que abria o link derrubava a sessao do assinante. Quem ja esta logado na mesma conta abre direto. | 1.6.215: Mensagem de entrada nao concluida orienta quem esta em aba privada a abrir o simulador em uma aba normal. | 1.6.214: Erros de cadastro, login, link de nova senha e troca de senha agora em portugues, dizendo o que fazer (antes vinha o texto em ingles do servidor). Aviso de senha comum abaixo do campo de senha, mensagem do cadastro sempre visivel no celular e botao Criar conta travado durante o envio. | 1.6.213: Volta do Google ou de link de e-mail que nao abre sessao e refeita sozinha: ate 3 novas tentativas com Entrando na tela e, se a falha for de rede numa volta do Google, uma unica nova ida ao Google. O motivo vai ao Sentry so em tags fixas. | 1.6.212: Tela Entrando no lugar do login enquanto a entrada termina (volta do Google, magic link, sessao guardada e senha), com limite de 15 segundos e mensagem. Botoes do Google travam no clique. Retorno com erro mostra o motivo no login. | 1.6.211: Pergunta com algum outro diagnostico ou algum outro quadro vai para o ator, e nao mais vira Conduta registrada. So o _ANAMNESE_RX ganhou outro/outra opcional. Gatilho forte de conduta continua vencendo. | 1.6.210: Estação indisponível pelo link vira cartão centralizado sobre o acervo, com Ver o acervo, X, clique fora e Esc, sem sumir sozinho. | 1.6.209: Link de estação vai direto para a estação, o paywall ou o acervo com aviso, sem mostrar o painel antes; Voltar do paywall leva ao painel, nunca ao login. | 1.6.208: Link direto para uma estação (?estacao=id), guardado até depois do login e aplicado uma vez, com a mesma regra de acesso do acervo. | 1.6.207: Correção com Opus 5.5 e Fable 5 como reserva.',
 };
 
 // Função global pra inspeção via console
@@ -2193,19 +2243,20 @@ function show(id){
   document.getElementById(id).classList.add('active');
   document.body.classList.toggle('sim-active', id==='s-sim');   // v1.6.78: dirige o shell largo (desktop) e o full-height (mobile)
   if(!_mfTela(id)) _mfAvisa('');   // aviso do Meu foco nunca entra na estacao
+  if(id !== 's-tema' && _nt) _nt.rasc = null;   // v1.6.226: a pergunta sobre texto nao salvo ja foi feita em _ntPodeSair
   if(id !== 's-temas' && id !== 's-tema' && _tb && _tb.termo) _tbZera();   // v1.6.225: a busca so sobrevive entre Temas e resumo
   document.body.setAttribute('data-screen', id);   // v1.6.82: expõe a tela ativa p/ o CSS de largura por tela (acervo/dashboard/histórico)
   if(id!=='s-sim' && typeof activateSimTab==='function'){ activateSimTab('chat'); }   // sai limpo (painel Instruções não persiste)
   if(id!=='s-sim'){ document.body.classList.remove('sim-reading'); if(typeof readInt!=='undefined' && readInt){ clearInterval(readInt); readInt = null; } }   // v1.6.102: sair do s-sim encerra a fase de leitura
   var nav = document.getElementById('mobile-nav');
   if(nav){
-    var hubs = ['s-dashboard','s-select','s-temas','s-history','s-hist-detail','s-marathon','s-account','s-messages'];
+    var hubs = ['s-dashboard','s-select','s-temas','s-mural','s-history','s-hist-detail','s-marathon','s-account','s-messages'];
     nav.classList.toggle('nav-hidden', hubs.indexOf(id) < 0);
     document.body.classList.toggle('has-mobile-nav', hubs.indexOf(id) >= 0);
     // v1.6.84: barra global de topo nas mesmas telas-hub
     document.body.classList.toggle('has-top-nav', hubs.indexOf(id) >= 0);
     if(hubs.indexOf(id) >= 0){
-      var _navMap = { 's-dashboard':'home', 's-select':'stations', 's-temas':'temas', 's-marathon':'marathon', 's-history':'history', 's-account':'account' };
+      var _navMap = { 's-dashboard':'home', 's-select':'stations', 's-temas':'temas', 's-mural':'temas', 's-marathon':'marathon', 's-history':'history', 's-account':'account' };
       var _tt = document.getElementById('tnav-temas'); if(_tt) _tt.style.display = _temasPode() ? '' : 'none';   // v1.6.188
       var _cur = _navMap[id] || '';
       document.querySelectorAll('#top-nav .tnav-link').forEach(function(l){ l.classList.toggle('active', l.getAttribute('data-nav')===_cur); });
@@ -8950,7 +9001,8 @@ async function abrirTema(temaId, voltarPara, boxId, abertura){
   _temaVoltarPara = voltarPara || 's-eval';
   // v1.6.166: estado guardado pelo card (itens perdidos + âncoras), só se for do mesmo tema
   var _ctx = (boxId && _resumoCtx[boxId] && _resumoCtx[boxId].tema_id === temaId) ? _resumoCtx[boxId] : null;
-  var _origem = abertura ? 'busca' : _ctx ? _ctx.origem : _resumoOrigem(_temaVoltarPara);
+  var _nota = abertura && abertura.nota ? abertura.nota : null;         // v1.6.226: veio do mural
+  var _origem = _nota ? 'mural' : abertura ? 'busca' : _ctx ? _ctx.origem : _resumoOrigem(_temaVoltarPara);
   var _sidTema = _ctx ? _ctx.station_id : null;
   if(_ctx) logUxResumo('resumo_card_click', _sidTema, _ctx.detail);
   _temaAberto = { tema_id: temaId, station_id: _sidTema, secoes: {} };
@@ -8963,6 +9015,7 @@ async function abrirTema(temaId, voltarPara, boxId, abertura){
   if(nm) nm.textContent = 'Carregando...';
   if(mt) mt.innerHTML = '';
   if(corpo) corpo.innerHTML = '';
+  _nt.rasc = null; _nt.apagar = null; _ntSecs = null; _ntPinta();
   if($('meu-foco-resumo')) $('meu-foco-resumo').style.display = 'none';
   var lst = document.getElementById('tema-estacoes');
   if(lst) lst.innerHTML = '';
@@ -8990,7 +9043,7 @@ async function abrirTema(temaId, voltarPara, boxId, abertura){
     (d.estacoes||[]).forEach(function(s){ if(s.feita) feitas++; });
     // v1.6.166: destaque dos trechos ligados aos itens perdidos + leitura por seções
     var _anc = _temaLinhasAncora(d.corpo_md || '', _ctx ? _ctx.ancoras : null);
-    var _ln = abertura ? _tbLinha(d.corpo_md, abertura) : -1;
+    var _ln = abertura && !_nota ? _tbLinha(d.corpo_md, abertura) : -1;
     if(_ln >= 0){ _anc.hl = _anc.hl || {}; _anc.hl[_ln] = true; }
     var _rd = _temaRender(d.corpo_md || '', _anc.hl);
     if(mt){
@@ -9000,6 +9053,7 @@ async function abrirTema(temaId, voltarPara, boxId, abertura){
         + '<span class="badge '+(feitas>=total?'bg':'bb')+'">'+feitas+' de '+total+' estações feitas</span>';
     }
     if(corpo) corpo.innerHTML = _rd.html;
+    _ntMonta();
     if(foco && _ctx && _ctx.perdidos.length){
       foco.innerHTML = '<div class="tema-foco-tit">Onde você perdeu pontos nesta estação</div>'
         + _ctx.perdidos.map(function(it){
@@ -9069,7 +9123,7 @@ async function abrirTema(temaId, voltarPara, boxId, abertura){
     if(prog) prog.style.width = (total ? Math.round(feitas*100/total) : 0) + '%';
     var pt = document.getElementById('tema-prog-txt');
     if(pt) pt.textContent = feitas + ' de ' + total + ' feitas';
-    if(abertura){ _tbLido(temaId); _tbVai(d.corpo_md, _ln); return; }
+    if(abertura){ _tbLido(temaId); if(_nota) _ntVai(_nota); else _tbVai(d.corpo_md, _ln); return; }
     try{ await supabaseClient.rpc('marcar_resumo_lido', { p_tema_id: temaId }); }catch(_){}
   }catch(e){
     if(velha()) return;
@@ -9116,9 +9170,11 @@ async function abrirTema(temaId, voltarPara, boxId, abertura){
 })();
 
 function voltarDoTema(){
+  if(!_ntPodeSair()) return;
   _temaTok++;                              // resposta que ainda nao chegou perde a vez
   // v1.6.188: Temas e painel recarregam, para o tema lido sair de "Para ler"
   if(_temaVoltarPara === 's-temas'){ abrirTemas('volta'); return; }
+  if(_temaVoltarPara === 's-mural'){ abrirMural('volta'); return; }
   show(_temaVoltarPara || 's-eval');
   if(_temaVoltarPara === 's-dashboard' && window.renderDashboard) renderDashboard();
   window.scrollTo(0,0);
@@ -9127,7 +9183,7 @@ function voltarDoTema(){
 // Entra direto no atendimento, como o clique no acervo (§4 do contrato).
 // Chamado de dentro do onclick — mantém o gesto do usuário, que o iOS exige p/ o áudio.
 function treinarDoTema(stationId){
-  if(!stationId) return;
+  if(!stationId || !_ntPodeSair()) return;
   // v1.6.152: defesa em profundidade. Se por qualquer motivo um botão "Treinar"
   // for renderizado para estação bloqueada, o clique vai para o PAYWALL — nunca
   // para o loadStation, que cairia no "Estação não encontrada" da RLS.
@@ -9192,7 +9248,7 @@ async function _temasBuscar(op){
 }
 // Entrada ou saida da conta: nada de uma sessao fica para a seguinte. Pode ser chamada mais de uma vez.
 function _temasSair(){
-  _tbZera();
+  _tbZera(); _ntZera();
   _mfZera(null); _mfAvisa(''); _temasTok++; _dashTemasTok++; _temasCarregando = false;
   _temaTok++;                              // resumo pedido por uma conta nao abre nem e marcado como lido na outra
   _temasUlt = { mf: null, n: 0, temas: null };
@@ -9327,7 +9383,7 @@ function _mfTemas(){
   try{ n.focus({ preventScroll: true }); }catch(e){}
 }
 // Aviso curto, visivel de qualquer ponto da tela; some sozinho, e na hora ao sair das tres telas (show)
-function _mfTela(id){ return id === 's-temas' || id === 's-tema' || id === 's-dashboard'; }
+function _mfTela(id){ return id === 's-temas' || id === 's-mural' || id === 's-tema' || id === 's-dashboard'; }
 function _mfAvisa(m){ var el = $('meu-foco-msg'); if(!el) return; clearTimeout(_mfAvisoT); if(m && !_mfTela(document.body.getAttribute('data-screen'))) m = ''; el.textContent = m || ''; if(m) _mfAvisoT = setTimeout(function(){ el.textContent = ''; }, 5000); }
 // Botao no cabecalho do resumo: vale para o tema aberto (_temaAberto) e so depois que o texto dele chegou
 function _mfResumo(){
@@ -9524,6 +9580,242 @@ function _dashPinta(){
       abrirTemas();
     }catch(e){}
   });
+})();
+
+// ── Minhas anotações (v1.6.226): post-its nos resumos e mural ───────────────
+// Tudo mora em _nt e pertence a uma conta: troca ou saida cria outro objeto, e resposta que chega para o antigo e ignorada.
+// O texto da nota nunca vai para log, evento, endereco ou armazenamento do navegador.
+var _NT_CORES = { amarelo: 'Amarelo', rosa: 'Rosa', verde: 'Verde', azul: 'Azul' }, _NT_MAX = 1000, _NT_PRAZO = 10000;
+// fase: '' | 'ok' | 'erro' | 'sem' (banco sem o recurso). apagar: { id, base } da nota em confirmacao, na versao que a pessoa viu. rasc: a unica nota aberta para escrever. ver: gravacoes ja feitas.
+function _ntNova(){ return { uid: null, fase: '', notas: [], editavel: false, rasc: null, apagar: null, ver: 0, n: 0 }; }
+var _nt = _ntNova(), _ntSecs = null, _ntY = null, _ntDe = 's-temas', _ntMuralHtml = '';   // _ntSecs: as secoes do resumo aberto, uma zona em cada
+function _ntZera(){
+  (_ntSecs || []).forEach(function(z){ z.el.innerHTML = ''; if(z.cont) z.cont.textContent = ''; });   // o resumo fica na pagina; as notas, nao
+  _nt = _ntNova(); _ntSecs = null; _ntY = null; _ntMuralHtml = ''; if($('mural-lista')) $('mural-lista').innerHTML = ''; if($('acct-notas')) $('acct-notas').style.display = 'none'; _ntPinta();
+}
+function _ntAttr(t){ return esc(t).replace(/"/g, '&quot;'); }
+function _ntLimpo(t){ return String(t || '').replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, ''); }   // igual ao btrim do servidor
+function _ntTam(t){ return Array.from(_ntLimpo(t)).length; }                              // conta como o servidor conta
+function _ntAcha(id){ return _nt.notas.filter(function(x){ return x.id === id; })[0] || null; }
+function _ntId(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  return Array.from(b, function(x){ return (x + 256).toString(16).slice(1); }).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+}
+// O titulo muda quando o resumo e reescrito; a chave diz de que parte ele era
+function _ntChave(titulo){
+  var t = _tbNorm(titulo), c = function(l){ return l.some(function(p){ return t.indexOf(p) === 0; }); };
+  return c(['roteiro']) ? 'roteiro' : c(['tabela', 'a sequencia', 'a pergunta que separa']) ? 'tabela'
+    : c(['como pensar', 'o que a banca']) ? 'inicio' : c(['conduta', 'o que muda em cada']) ? 'conduta'
+    : c(['o que a prova espera', 'o que mudou desde']) ? 'sus' : c(['na prova', 'armadilhas', 'os quatro erros']) ? 'prova' : 'geral';
+}
+// Mesma secao pelo titulo; senao a primeira da mesma parte; senao a ultima zona ("Outras anotacoes deste tema")
+function _ntZona(n){
+  var i, s = _ntSecs;
+  for(i = 0; i < s.length - 1; i++) if(s[i].titulo === n.secao_titulo) return i;
+  if(n.secao !== 'geral') for(i = 0; i < s.length - 1; i++) if(s[i].chave === n.secao) return i;
+  return s.length - 1;
+}
+// Leitura: vale a ultima pedida desta conta, e so se nada foi gravado enquanto ela vinha
+async function _ntBusca(){
+  var u = _mfUid(), r, d; if(!supabaseClient || !u) return false;
+  if(_nt.uid !== u){ _nt = _ntNova(); _nt.uid = u; }
+  var st = _nt, n = ++st.n, ver = st.ver;
+  try{ r = await _mfPrazo(supabaseClient.rpc('get_minhas_notas'), _NT_PRAZO); }catch(e){ r = null; }
+  if(_nt !== st || n !== st.n || u !== _mfUid()) return false;
+  if(ver !== st.ver) return true;                                    // o que foi gravado aqui e mais novo
+  d = r && !r.error ? r.data : null;
+  if(d && Array.isArray(d.notas)){ st.notas = d.notas; st.editavel = d.editavel === true; st.fase = 'ok'; }
+  else if(r && r.error && r.error.code === 'PGRST202') st.fase = 'sem';
+  else if(st.fase !== 'ok') st.fase = 'erro';
+  _ntPinta();
+  return true;
+}
+// Chamada quando o texto do resumo chega: cria uma zona no fim de cada secao e uma no fim do resumo
+function _ntMonta(){
+  _ntSecs = null;
+  var corpo = $('tema-corpo'); if(!corpo || !_temasPode()) return;
+  var secs = [], poe = function(pai, titulo, sm){
+    var z = document.createElement('div'); z.className = 'nt-zona'; z.setAttribute('data-nt-z', secs.length); pai.appendChild(z);
+    var c = null; if(sm){ c = document.createElement('span'); c.className = 'nt-n'; sm.appendChild(c); }
+    secs.push({ el: z, cont: c, titulo: titulo, chave: _ntChave(titulo), html: '' });
+  };
+  corpo.querySelectorAll('.rs-sec').forEach(function(s){ poe(s.querySelector('.rs-det') || s, (s.getAttribute('data-sec') || '').slice(0, 200), s.querySelector('summary')); });
+  poe(corpo, '');
+  _ntSecs = secs;
+  _ntPinta(); _ntBusca();
+}
+function _ntData(n){ try{ return new Date(n.criado_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }); }catch(e){ return ''; } }
+function _ntBt(acao, txt, cls, mais){ return '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' data-nt-acao="' + acao + '"' + (mais || '') + '>' + txt + '</button>'; }
+function _ntCard(n, mural){
+  var pode = _nt.editavel, sec = n.secao_titulo || 'Resumo', abre = mural && pode && n.tema_id && _temasPode();
+  return '<div class="nt nt-' + (_NT_CORES[n.cor] ? n.cor : 'amarelo') + '" data-nt-id="' + _ntAttr(n.id) + '">'
+    + (mural ? '<div class="nt-tema">' + esc(n.tema_nome || 'Tema retirado') + '</div>' : '')
+    + '<div class="nt-r">Minha anotação · ' + (mural ? esc(sec) + ' · ' : '') + _ntData(n) + '</div><div class="nt-t">' + esc(n.texto) + '</div>'
+    + (!pode ? '' : '<div class="nt-b">' + (_nt.apagar && _nt.apagar.id === n.id && _nt.apagar.base === n.atualizado_em ? '<span>Apagar?</span>' + _ntBt('apaga-sim', 'Sim, apagar') + _ntBt('apaga-nao', 'Não')
+        : (mural ? (abre ? _ntBt('abrir', 'Abrir no resumo') : '') : _ntBt('editar', 'Editar')) + _ntBt('apagar', 'Apagar')) + '</div>') + '</div>';
+}
+// O texto do editor nao entra no HTML: vive em rasc.texto, e digitar nao redesenha nada
+function _ntEditor(r){
+  var oc = r.ocupado ? ' disabled' : '', h = '<div class="nt nt-ed nt-' + r.cor + '"><div class="nt-r">Minha anotação</div>';
+  if(r.erro === 'mudou') return h + '<div class="nt-erro">Esta anotação foi mudada em outro aparelho. O texto que está salvo:</div><div class="nt-outra">' + esc(r.outra.texto) + '</div><div class="nt-dica">O seu texto:</div>'
+    + '<textarea aria-label="Texto da anotação"' + (oc && ' readonly') + '></textarea><div class="nt-ops">' + _ntBt('minha', 'Salvar o meu', 'btn', ' data-nt-salva="1"') + _ntBt('outra', 'Ficar com o salvo', 'btn nt-2', oc) + '</div></div>';
+  return h + '<textarea aria-label="Texto da anotação" placeholder="Escreva sua anotação"' + (oc && ' readonly') + '></textarea>'
+    + '<div class="nt-dica"><span data-nt-conta></span> · Não escreva dados de pacientes.</div>'
+    + '<div class="nt-cores" role="group" aria-label="Cor">' + Object.keys(_NT_CORES).map(function(c){ return '<button type="button" class="nt-cor nt-' + c + '" data-nt-acao="cor" data-nt-cor="' + c + '" aria-label="' + _NT_CORES[c] + '" aria-pressed="' + (r.cor === c) + '"' + oc + '></button>'; }).join('') + '</div>'
+    + (r.erro ? '<div class="nt-erro" role="alert">' + _ntErro(r.erro) + '</div>' : '')
+    + '<div class="nt-ops">' + _ntBt('salvar', r.ocupado ? 'Salvando...' : r.erro === 'apagada' ? 'Salvar como nova' : 'Salvar', 'btn', ' data-nt-salva="1"') + _ntBt('cancelar', 'Cancelar', 'btn nt-2', oc) + '</div></div>';
+}
+function _ntErro(e){
+  return e === 'limite' ? 'Você já tem 300 anotações. Apague uma para salvar esta.' : e === 'sem_acesso' ? 'Sua assinatura venceu. Copie o texto se quiser guardar: esta anotação não foi salva.'
+    : e === 'apagada' ? 'Esta anotação foi apagada em outro aparelho.' : 'Não salvou. Seu texto continua aqui. Tente de novo.';
+}
+function _ntSujo(){ var r = _nt.rasc; return !!r && (_ntLimpo(r.texto) !== r.texto0 || r.cor !== r.cor0); }
+function _ntPodeSair(){ return !_ntSujo() || confirm('Sua anotação não foi salva. Sair e perder o texto?'); }
+// Contador e botao Salvar acompanham a digitacao
+function _ntDigita(){
+  var r = _nt.rasc, ed = document.querySelector('#tema-corpo .nt-ed'); if(!r || !ed) return;
+  var n = _ntTam(r.texto), c = ed.querySelector('[data-nt-conta]'), b = ed.querySelector('[data-nt-salva]');
+  if(c) c.textContent = n > _NT_MAX ? n + ' de ' + _NT_MAX + ' caracteres: encurte para salvar' : n + ' de ' + _NT_MAX;
+  if(b) b.disabled = !!r.ocupado || !n || n > _NT_MAX;
+}
+// Redesenha so a zona que mudou; o texto e o cursor do editor voltam para o lugar
+function _ntPinta(){
+  var av = $('nt-aviso'), bm = $('btn-mural'), t = _temaAberto ? String(_temaAberto.tema_id) : null;
+  if(av) av.innerHTML = _ntSecs && _nt.fase === 'erro' ? '<p class="tb-av">Não foi possível carregar suas anotações. <button type="button" class="tm-link" data-nt-acao="reler">Tentar de novo</button></p>' : '';
+  if(bm) bm.style.display = _nt.fase === 'sem' ? 'none' : '';
+  if(document.body.getAttribute('data-screen') === 's-mural') _ntMural();
+  if(!_ntSecs) return;
+  var r = _nt.rasc, por = _ntSecs.map(function(){ return []; });
+  if(_nt.fase === 'ok') _nt.notas.forEach(function(n){ if(String(n.tema_id) === t) por[_ntZona(n)].push(n); });
+  _ntSecs.forEach(function(s, i){
+    var l = por[i].slice().reverse(), ult = i === _ntSecs.length - 1, ed = r && r.zona === i;   // no resumo, na ordem em que foram escritas
+    var h = l.map(function(n){ return ed && r.id === n.id ? '' : _ntCard(n, false); }).join('');
+    h = (h ? (ult && _ntSecs.length > 1 ? '<div class="rs-recolhidas-tit">Outras anotações deste tema</div>' : '') + '<div class="nt-lista">' + h + '</div>' : '')
+      + (ed ? _ntEditor(r) : _nt.fase === 'ok' && _nt.editavel && (!ult || _ntSecs.length === 1) ? _ntBt('nova', '+ Anotar', 'btn nt-mais') : '');
+    if(s.cont) s.cont.textContent = l.length ? l.length + (l.length === 1 ? ' nota' : ' notas') : '';
+    if(h !== s.html){
+      var a = document.activeElement, tinha = a && a.tagName === 'TEXTAREA' && s.el.contains(a) ? [a.selectionStart, a.selectionEnd] : null;
+      s.el.innerHTML = s.html = h;
+      var tx = ed && s.el.querySelector('textarea');
+      if(tx){ tx.value = r.texto; if(tinha || r.foca) try{ tx.focus({ preventScroll: true }); if(tinha) tx.setSelectionRange(tinha[0], tinha[1]); }catch(e){} r.foca = false; }
+    }
+  });
+  _ntDigita();
+}
+function _ntAbreEditor(zona, n){
+  if(_ntSujo() || (_nt.rasc && _nt.rasc.ocupado)){
+    _mfAvisa('Salve ou cancele a anotação que está aberta.');
+    var tx = document.querySelector('#tema-corpo .nt-ed textarea'), dt = tx && tx.closest('details'); if(dt) dt.open = true; if(tx) tx.focus();
+    return;
+  }
+  var s = _ntSecs[zona];
+  _nt.apagar = null;
+  _nt.rasc = n ? { id: n.id, base: n.atualizado_em, texto: n.texto, cor: n.cor, secao: n.secao, titulo: n.secao_titulo }
+               : { id: _ntId(), base: null, texto: '', cor: 'amarelo', secao: s.chave, titulo: s.titulo };
+  var r = _nt.rasc; r.tema = String(_temaAberto.tema_id); r.zona = zona; r.texto0 = _ntLimpo(r.texto); r.cor0 = r.cor; r.foca = true;
+  _ntPinta();
+}
+// Repetir e seguro: o id nasce aqui, e o servidor reconhece o mesmo texto
+async function _ntSalva(){
+  var st = _nt, r = st.rasc, tam = r ? _ntTam(r.texto) : 0, x, d, e;
+  if(!r || r.ocupado || !tam || tam > _NT_MAX) return;
+  if(r.erro === 'apagada'){ r.id = _ntId(); r.base = null; }
+  r.ocupado = true; r.erro = ''; _ntPinta();
+  var nova = !r.base, texto = _ntLimpo(r.texto);
+  try{ x = await _mfPrazo(supabaseClient.rpc('salvar_nota', { p_id: r.id, p_tema_id: r.tema, p_secao: r.secao, p_secao_titulo: r.titulo, p_texto: texto, p_cor: r.cor, p_base: r.base }), _NT_PRAZO); }catch(_e){ x = null; }
+  if(_nt !== st) return;                                             // saiu ou trocou de conta
+  r.ocupado = false;
+  d = x && !x.error ? x.data : null; e = d && d.ok === true && d.nota ? '' : (d && d.erro) || 'falha';
+  if(!e){
+    var velha = _ntAcha(d.nota.id); st.ver++;
+    if(velha) st.notas[st.notas.indexOf(velha)] = d.nota; else st.notas.unshift(d.nota);
+    if(st.rasc === r) st.rasc = null;
+    logUxResumo('nota_salvar', null, { acao: nova ? 'criar' : 'editar', tema_id: r.tema, secao: r.secao, cor: r.cor, tamanho: tam });
+  } else {
+    r.erro = e;
+    if(st.rasc !== r) _mfAvisa('A anotação não foi salva.');          // fechou o resumo enquanto salvava
+    if(e === 'mudou' && d.nota) r.outra = d.nota; else if(e === 'mudou') r.erro = 'falha';
+    if(e === 'sem_acesso') st.editavel = false;
+    if(e === 'apagada'){ var a = _ntAcha(r.id); st.ver++; if(a) st.notas.splice(st.notas.indexOf(a), 1); }
+  }
+  _ntPinta();
+}
+async function _ntApaga(id){
+  var st = _nt, n = _ntAcha(id), alvo = st.apagar, x, d; if(!n || !alvo || alvo.id !== id || alvo.base !== n.atualizado_em || st.apagando) return;
+  st.apagando = true;
+  try{ x = await _mfPrazo(supabaseClient.rpc('apagar_nota', { p_id: id, p_base: alvo.base }), _NT_PRAZO); }catch(e){ x = null; }
+  if(_nt !== st) return;
+  st.apagando = false; st.apagar = null;
+  d = x && !x.error ? x.data : null;
+  if(d && d.ok === true){
+    n = _ntAcha(id); st.ver++; if(n) st.notas.splice(st.notas.indexOf(n), 1);
+    logUxResumo('nota_salvar', null, { acao: 'apagar', tema_id: n ? n.tema_id : null });
+  } else if(d && d.erro === 'mudou' && d.nota){                       // mudou em outro aparelho: mostra o texto de la e so apaga com outra confirmacao
+    n = _ntAcha(id); st.ver++;
+    if(n) st.notas[st.notas.indexOf(n)] = d.nota; else st.notas.unshift(d.nota);
+    _mfAvisa('Não apagou: esta anotação foi mudada em outro aparelho. Confira o texto novo.');
+  } else {
+    if(d && d.erro === 'sem_acesso') st.editavel = false;
+    _mfAvisa(d && d.erro === 'sem_acesso' ? 'Sua assinatura venceu: as anotações continuam guardadas, só para leitura.' : 'Não foi possível apagar. Tente de novo.');
+  }
+  _ntPinta();
+}
+// Toque no mural: abre a secao e mostra a nota
+function _ntVai(id){
+  var el = null; document.querySelectorAll('#tema-corpo [data-nt-id]').forEach(function(e){ if(e.getAttribute('data-nt-id') === id) el = e; });
+  if(!el) return;
+  var dt = el.closest('details'); if(dt) dt.open = true;
+  if(el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+  el.classList.add('nt-flash'); setTimeout(function(){ el.classList.remove('nt-flash'); }, 1600);
+}
+function _ntMural(){
+  var l = $('mural-lista'), s = $('mural-sub'), n = _nt.notas.length, h; if(!l) return;
+  if(s) s.textContent = _nt.fase !== 'ok' ? '' : !_nt.editavel && n ? 'Sua assinatura venceu. Suas anotações continuam guardadas, só para leitura.' : n ? n + (n === 1 ? ' anotação' : ' anotações') + ', da mais recente para a mais antiga.' : '';
+  h = _nt.fase === 'erro' || _nt.fase === 'sem' ? '<p class="tb-av">Não foi possível carregar suas anotações.</p><button type="button" class="btn" data-nt-acao="reler">Tentar de novo</button>'
+    : _nt.fase !== 'ok' ? '<p class="tb-av">Carregando anotações...</p>'
+    : !n ? '<p class="tb-av">Você ainda não tem anotações. Abra um resumo e toque em "+ Anotar" no fim de uma seção.</p>'
+    : '<div class="nt-lista">' + _nt.notas.map(function(x){ return _ntCard(x, true); }).join('') + '</div>';
+  if(h !== _ntMuralHtml) l.innerHTML = _ntMuralHtml = h;
+}
+async function abrirMural(modo){
+  if(modo !== 'volta'){ _ntDe = modo === 'conta' ? 's-account' : 's-temas'; _ntY = null; }
+  _nt.apagar = null;
+  show('s-mural'); _ntMural(); window.scrollTo(0, _ntY || 0);
+  var ok = await _ntBusca();
+  if(ok && modo !== 'volta' && _nt.fase === 'ok') logUxResumo('mural_view', null, { total: _nt.notas.length });
+}
+// Quem perdeu o acesso nao chega a Temas: le as anotacoes por Minha conta
+async function _ntConta(){
+  var c = $('acct-notas'), b = $('acct-notas-btn'); if(!c || !b) return;
+  c.style.display = 'none';
+  if(_temasPode() || !(await _ntBusca()) || _temasPode() || _nt.fase !== 'ok' || !_nt.notas.length) return;
+  b.textContent = 'Ver minhas anotações (' + _nt.notas.length + ')'; c.style.display = '';
+}
+(function(){
+  var toque = function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-nt-acao]') : null; if(!b || b.disabled) return;
+    var a = b.getAttribute('data-nt-acao'), r = _nt.rasc, c = b.closest('[data-nt-id]'), id = c ? c.getAttribute('data-nt-id') : null, z = b.closest('[data-nt-z]'), n = id ? _ntAcha(id) : null;
+    if(a === 'reler'){ _ntBusca(); return; }
+    if(a === 'nova' || a === 'editar'){ if(z && (a === 'nova' || n)) _ntAbreEditor(parseInt(z.getAttribute('data-nt-z'), 10), n); return; }
+    if(a === 'apagar' || a === 'apaga-nao'){ _nt.apagar = a === 'apagar' && n ? { id: id, base: n.atualizado_em } : null; _ntPinta();
+      this.querySelectorAll('[data-nt-id]').forEach(function(e){ var f = e.getAttribute('data-nt-id') === id && e.querySelector(a === 'apagar' ? '[data-nt-acao="apaga-nao"]' : '[data-nt-acao="apagar"]'); if(f) f.focus({ preventScroll: true }); });
+      return; }
+    if(a === 'apaga-sim'){ _ntApaga(id); return; }
+    if(a === 'abrir'){ if(n){ _ntY = window.scrollY || 0; abrirTema(n.tema_id, 's-mural', null, { nota: n.id }); } return; }
+    if(!r || r.ocupado) return;
+    if(a === 'cor'){ r.cor = b.getAttribute('data-nt-cor'); _ntPinta(); }
+    else if(a === 'salvar') _ntSalva();
+    else if(a === 'cancelar'){ if(!_ntSujo() || confirm('Descartar o que você escreveu?')){ _nt.rasc = null; _ntPinta(); } }
+    else if(a === 'minha'){ r.base = r.outra.atualizado_em; _ntSalva(); }
+    else if(a === 'outra'){ var v = _ntAcha(r.outra.id); _nt.ver++; if(v) _nt.notas[_nt.notas.indexOf(v)] = r.outra; else _nt.notas.unshift(r.outra); _nt.rasc = null; _ntPinta(); }
+  };
+  ['tema-corpo', 'nt-aviso', 'mural-lista'].forEach(function(i){ var e = $(i); if(e) e.addEventListener('click', toque); });
+  var co = $('tema-corpo'); if(co) co.addEventListener('input', function(ev){ if(_nt.rasc && ev.target.tagName === 'TEXTAREA'){ _nt.rasc.texto = ev.target.value; _ntDigita(); } });
+  var bm = $('btn-mural'); if(bm) bm.addEventListener('click', function(){ abrirMural(); });
+  var ba = $('acct-notas-btn'); if(ba) ba.addEventListener('click', function(){ abrirMural('conta'); });
+  var bb = $('btn-mural-back'); if(bb) bb.addEventListener('click', function(){ if(_ntDe === 's-account') renderAccountScreen(); else abrirTemas('volta'); });
+  window.addEventListener('beforeunload', function(ev){ if(_ntSujo()){ ev.preventDefault(); ev.returnValue = ''; } });
 })();
 
 // ── Busca nos resumos (v1.6.225): campo da tela Temas ───────────────────────
@@ -12011,6 +12303,7 @@ async function renderHistory(){
 async function renderAccountScreen(){
   show('s-account');
   try{ renderCookiesStatus(); }catch(_){ /* v1.6.182: nunca quebra a tela Conta */ }
+  _ntConta();
   var mode = window.__accessMode;
   var nameEl=$('acct-name'), emailEl=$('acct-email');
   var fnEl=$('user-full-name');
