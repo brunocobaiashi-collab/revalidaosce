@@ -33,7 +33,7 @@ export function servidor(w, catalogo) {
     catalogo: copia(catalogo), focos: {}, uid: null, perfil: 'subscriber', cb: null, relogio: 0,
     semCampo: false, vencido: false, falhaLer: false, falhaGravar: false, recusa: null,
     segurar: {}, presos: [], gravacoes: [], leituras: 0, eventos: [], lidos: [], erros: [],
-    buscas: [], falhaBusca: false, corpos: {}, responde: () => ({ acesso: true, liberados: 5, total: 0, resultados: [], secoes: [], total_secoes: 0, alternativas: [] }),
+    buscas: [], falhaBusca: false, notas: {}, falhaNotas: false, falhaNota: false, semNotas: false, corpos: {}, responde: () => ({ acesso: true, liberados: 5, total: 0, resultados: [], secoes: [], total_secoes: 0, alternativas: [] }),
   };
   const PERFIS = {
     subscriber: { role: 'user', subscription_status: 'active', subscription_expires_at: null },
@@ -55,6 +55,12 @@ export function servidor(w, catalogo) {
       return t;
     }) }, error: null };
   };
+  const pleno = () => (S.perfil === 'subscriber' || S.perfil === 'admin') && !S.vencido;
+  S.pedidos = [];
+  S.hora = () => '2026-12-30T12:00:00.' + String(++S.relogio).padStart(6, '0') + '+00:00';
+  S.mural = (uid) => (S.notas[uid || S.uid] = S.notas[uid || S.uid] || []);
+  S.anota = (n, uid) => { const h = S.hora(), t = S.catalogo.find((x) => x.tema_id === n.tema_id);
+    S.mural(uid).unshift(Object.assign({ secao: 'geral', secao_titulo: '', cor: 'amarelo', criado_em: h, atualizado_em: h, tema_nome: t ? t.nome : null }, n)); };
   const ERRO = { data: null, error: { message: 'dublado' } };
   // a resposta e calculada na hora do pedido; se estiver segura, so chega quando o teste soltar
   const entrega = (nome, resp) => {
@@ -73,6 +79,26 @@ export function servidor(w, catalogo) {
         S.poe(a.p_tema_id);
       } else if (!a.p_fixar) S.tira(a.p_tema_id);
       return entrega(nome, { data: { ok: true, fixado: a.p_fixar }, error: null });
+    }
+    // anotacoes (26_notas.sql): mesmas respostas do servidor
+    if (nome === 'get_minhas_notas') {
+      if (S.semNotas) return entrega(nome, { data: null, error: { code: 'PGRST202', message: 'dublado' } });
+      return entrega(nome, S.falhaNotas ? ERRO : { data: { editavel: pleno(), maximo: 300, notas: copia(S.mural()) }, error: null });
+    }
+    if (nome === 'salvar_nota' || nome === 'apagar_nota') {
+      S.pedidos.push({ nome, a: copia(a), uid: S.uid });
+      if (S.falhaNota === true) return entrega(nome, ERRO);
+      const l = S.mural(), i = l.findIndex((n) => n.id === a.p_id), ok = (n) => ({ ok: true, nota: copia(n) });
+      let d;
+      if (!pleno()) d = { ok: false, erro: 'sem_acesso' };
+      else if (nome === 'apagar_nota') { if (i >= 0 && a.p_base !== l[i].atualizado_em) d = { ok: false, erro: 'mudou', nota: copia(l[i]) }; else { if (i >= 0) l.splice(i, 1); d = { ok: true }; } }
+      else if (i >= 0 && l[i].texto === a.p_texto && l[i].cor === a.p_cor) d = ok(l[i]);
+      else if (i >= 0 && a.p_base !== l[i].atualizado_em) d = { ok: false, erro: 'mudou', nota: copia(l[i]) };
+      else if (i >= 0) { Object.assign(l[i], { texto: a.p_texto, cor: a.p_cor, atualizado_em: S.hora() }); d = ok(l[i]); }
+      else if (a.p_base) d = { ok: false, erro: 'apagada' };
+      else if (l.length >= 300) d = { ok: false, erro: 'limite', maximo: 300 };
+      else { S.anota({ id: a.p_id, tema_id: a.p_tema_id, secao: a.p_secao, secao_titulo: a.p_secao_titulo, texto: a.p_texto, cor: a.p_cor }); d = ok(l[0]); }
+      return entrega(nome, S.falhaNota === 'gravou' ? ERRO : { data: d, error: null });
     }
     if (nome === 'log_ux_event') { S.eventos.push({ ev: a.p_event, d: a.p_detail }); return Promise.resolve({ data: null, error: null }); }
     if (nome === 'buscar_nos_resumos') { S.buscas.push(a.p_termo); return entrega(nome, S.falhaBusca ? ERRO : { data: copia(S.responde(a.p_termo)), error: null }); }

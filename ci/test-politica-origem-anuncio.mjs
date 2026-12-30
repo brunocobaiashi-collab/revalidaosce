@@ -32,7 +32,7 @@ for (const [nome, t] of TRECHOS) {
   const n = conta(t);
   confere(n === 1, nome + ' aparece uma vez', 'encontrado ' + n + 'x');
 }
-confere(conta('Última atualização: <strong>27 de dezembro de 2026</strong>') === 1, 'data 27/12/2026');
+confere(conta('Última atualização: <strong>29 de dezembro de 2026</strong>') === 1, 'data 29/12/2026');
 
 const doc = new JSDOM(html).window.document;
 const cookies = doc.querySelectorAll('#cookies');
